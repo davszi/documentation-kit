@@ -553,6 +553,12 @@ function checkFrame() {
   page.assertCentred(1, 'The island previous arrow');
   page.click(page.control('pair'));
   assert.equal(page.control('place').textContent, '2–3 of 8', 'In Two chapters the island names both');
+  // A link sends the selected column to another chapter: the two no longer
+  // follow each other, and a dash would read as a range that runs backwards.
+  page.location.hash = '#' + page.sections[4].id;
+  page.window.emit('hashchange');
+  assert.equal(page.control('place').textContent, '5 and 3 of 8', 'Two chapters that do not follow each other are named one by one');
+  assert.equal(page.control('count').textContent, 'Chapters 5 and 3 of 8', 'The status says the same');
 
   // The island steps back while a chapter scrolls and returns when it stops;
   // the "Full chapter" row belongs to the top of its chapter.

@@ -1,12 +1,16 @@
 /* Optional real-browser regression for the shared review helpers, and for the plot toggle
  * chips in the lightbox, which need a real browser to compute colours and line breaks.
  * Run as one owned, serialized job; requires the same Playwright/Chromium
- * environment as visual_review.cjs. No site build or application runtime. */
+ * environment as visual_review.cjs. No site build or application runtime.
+ * DOCS_BROWSER=firefox or webkit runs the reviews of the zoom view and of the
+ * reader's work in that engine, by hand; the helpers are checked in Chromium. */
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const {chromium} = require('../node_modules/playwright');
+const engine = process.env.DOCS_BROWSER || 'chromium';
+if (!['chromium', 'firefox', 'webkit'].includes(engine)) throw new Error('DOCS_BROWSER must be chromium, firefox or webkit');
+const chromium = require('../node_modules/playwright')[engine];
 const {visibleMedia, measureOverflow, assertHorizontalContainment, checkLayout, readerChecks, captureElement,
   settle, slideFaces, assertSlideFaces, smallText, assertTextSize, goHash} = require('../tooling/browser_checks.cjs');
 
@@ -133,6 +137,123 @@ async function reviewReaderEdges(browser) {
   } finally {await page.close();}
 }
 
+// The work the reader's scripts do, counted on the real components. Each of these was once
+// done once per chapter or once per event, which made the browser lay the page out again
+// each time: faces are all measured before any is given its room; every bridge is in the
+// page before the first is measured; a scrolled chapter looks only at its own face; All
+// chapters looks for the chapter at the top once per frame, and a view chosen before that
+// frame still starts from it. A carousel the window does not show does not turn.
+async function reviewReaderWork(browser) {
+  const components = path.join(__dirname, '../theme/components');
+  const [controls, css, script, faceCss, faceScript, carousel] = await Promise.all(['chapter-reader.html', 'chapter-reader.css',
+    'chapter-reader.js', 'slide-face.css', 'slide-face.js', 'carousel.js'].map(file => fs.readFile(path.join(components, file), 'utf8')));
+  const url = 'http://reader-fixture.test/work.html';
+  const page = await browser.newPage({viewport:{width:1600, height:900}, reducedMotion:'reduce'});
+  try {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    // What the scripts measure and change, in the order they do it.
+    await page.addInitScript(() => {
+      const log = window.__work = [];
+      const part = node => node.closest?.('section[id]')?.id || '';
+      const rect = Element.prototype.getBoundingClientRect;
+      Element.prototype.getBoundingClientRect = function () {
+        const bridge = this.classList.contains('slide-bridge') || this.previousElementSibling?.classList.contains('slide-bridge');
+        const what = this.matches('[data-slide-face]') ? 'face' : bridge ? 'bridge' : this.matches('section[data-reader-chapter], section.topic-card') ? 'chapter' : 'other';
+        log.push(['measure', what, part(this)]);
+        return rect.call(this);
+      };
+      const set = CSSStyleDeclaration.prototype.setProperty;
+      CSSStyleDeclaration.prototype.setProperty = function (name, ...rest) {
+        if (name === '--reader-face-lift') log.push(['room']);
+        return set.call(this, name, ...rest);
+      };
+      const insert = Element.prototype.insertAdjacentElement;
+      Element.prototype.insertAdjacentElement = function (where, node) {
+        if (node.classList?.contains('slide-bridge')) log.push(['bridge in', '', part(this)]);
+        return insert.call(this, where, node);
+      };
+    });
+    const chapter = (id) => `<section class="card" id="${id}" data-reader-chapter><div class="slide-face" data-slide-face><div class="slide-canvas">
+      <p class="slide-title">A finding</p><div class="slide-main"><p>Short text.</p></div></div></div><h2>${id}</h2>${'<p>Text of the chapter.</p>'.repeat(60)}</section>`;
+    await page.route(url, route => route.fulfill({contentType:'text/html', body:`<!doctype html>
+      <style>:root{--bg:#101720;--bg2:#19222d;--panel:#141b24;--border:#334051;--text:#dce5ef;--muted:#bac5d5;--bright:#fff;--accent:#39d2c0;--mono:monospace}
+      *{box-sizing:border-box}body{margin:0}.layout{display:grid}.content{min-width:0}.card{padding:20px;background:var(--panel)}${css}${faceCss}
+      .slide-face{max-width:700px}</style>
+      <div id="backdrop" class="backdrop"></div><div class="layout"><aside id="sidebar" class="sidebar"><nav id="toc" class="toc">
+      <a href="#one">One</a><a href="#two">Two</a><a href="#three">Three</a></nav></aside>
+      <main class="content"><span data-reader-title="Work" data-reader-adapted hidden></span>${controls}
+      ${chapter('one')}${chapter('two')}${chapter('three')}</main></div><script>${script}</script><script>${faceScript}</script>`}));
+    await page.goto(url + '#two', {waitUntil:'load'});
+    await settle(page);
+
+    // 1. Every bridge is in the page before the first is measured.
+    const start = await page.evaluate(() => window.__work.map(entry => entry.join(' ')));
+    const firstIn = start.findIndex(entry => entry.startsWith('bridge in')), lastIn = start.findLastIndex(entry => entry.startsWith('bridge in'));
+    assert.equal(start.filter(entry => entry.startsWith('bridge in')).length, 3, 'Each face gets its bridge');
+    assert.deepEqual(start.slice(firstIn, lastIn).filter(entry => entry.startsWith('measure')), [],
+      'Nothing is measured between the first bridge and the last');
+    assert.ok(start.slice(lastIn).some(entry => entry.startsWith('measure bridge')), 'The bridges are measured once all are in');
+
+    // 2. Faces are all measured before any is given its room.
+    const fitted = await page.evaluate(() => {
+      document.querySelectorAll('.chapter-body').forEach(body => body.style.setProperty('--reader-dock', '20px'));
+      window.__work.length = 0;
+      window.dispatchEvent(new Event('resize'));
+      return window.__work.filter(entry => entry[0] === 'room' || entry[1] === 'face').map(entry => entry[0]);
+    });
+    const rooms = fitted.filter(entry => entry === 'room').length;
+    assert.ok(rooms >= 2 && fitted.includes('measure'), 'Several faces are measured and get new room: ' + fitted.join(' '));
+    assert.equal(fitted.lastIndexOf('measure') < fitted.indexOf('room'), true,
+      'Every face is measured before the first gets its room, or the page is laid out once per chapter: ' + fitted.join(' '));
+
+    // 3. A chapter that scrolls looks only at its own face.
+    await settle(page);
+    await page.evaluate(() => { window.__work.length = 0; document.querySelector('#two .chapter-body').scrollTop = 40; });
+    await page.waitForFunction(() => window.__work.some(entry => entry[1] === 'bridge'));
+    await settle(page);
+    assert.deepEqual(await page.evaluate(() => [...new Set(window.__work.filter(entry => entry[1] === 'bridge').map(entry => entry[2]))]), ['two'],
+      'Only the bridge of the chapter that scrolled is measured');
+
+    // 4. All chapters: many scroll events in one frame are one look for the chapter at the top.
+    await page.click('[data-reader-view="full"]');
+    await settle(page);
+    const looks = await page.evaluate(async () => {
+      window.__work.length = 0;
+      for (let i = 0; i < 20; i += 1) window.dispatchEvent(new Event('scroll'));
+      const before = window.__work.filter(entry => entry[1] === 'chapter').length;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return [before, window.__work.filter(entry => entry[1] === 'chapter').length];
+    });
+    assert.deepEqual(looks, [0, 3], 'Twenty scroll events measure the three chapters once, in the next frame');
+    // A view chosen before that frame still starts from the chapter the reader scrolled to.
+    const chosen = await page.evaluate(() => {
+      window.scrollTo(0, document.getElementById('three').getBoundingClientRect().top + window.scrollY);
+      window.dispatchEvent(new Event('scroll'));
+      document.querySelector('[data-reader-view="single"]').click();
+      return document.querySelector('.topic-card.topic-active').id;
+    });
+    assert.equal(chosen, 'three', 'One chapter opens the chapter that was at the top of All chapters');
+    assert.deepEqual(errors, []);
+  } finally {await page.close();}
+
+  // A carousel below the window rests; scrolled into it, it turns.
+  const picture = (colour) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="${colour}"/></svg>`);
+  const show = await browser.newPage({viewport:{width:800, height:600}});
+  try {
+    await show.setContent(`<!doctype html><style>body{margin:0}</style><main><div style="height:3000px"></div>
+      <div class="fig-carousel" data-interval="60"><img id="a" alt="" src="${picture('#234')}"><img id="b" alt="" src="${picture('#432')}"></div>
+      </main><script>${carousel}</script>`);
+    // Turns are counted: with two slides, every second turn shows the first again.
+    await show.evaluate(() => { window.__turns = 0;
+      new MutationObserver(() => { window.__turns += 1; }).observe(document.querySelector('.fc-label'), {childList:true, characterData:true, subtree:true}); });
+    await show.waitForTimeout(500);
+    assert.equal(await show.evaluate(() => window.__turns), 0, 'A carousel the window does not show does not turn');
+    await show.evaluate(() => document.querySelector('.fig-carousel').scrollIntoView());
+    await show.waitForFunction(() => window.__turns >= 2, null, {timeout: 5000});
+  } finally {await show.close();}
+}
+
 // Slide faces with the real slide-face stylesheet: a stacked face at 390 px that overflows
 // sideways, clips text or lets a part stick out is reported; a sound face reports nothing; the
 // empty band is information only; a face the page does not show is not measured. A drawing whose
@@ -159,7 +280,9 @@ async function reviewZoom(browser) {
     }
     await page.hover('#mine');
     assert.equal(await page.locator('#mine').evaluate(svg => getComputedStyle(svg).cursor), 'zoom-in', 'The pointer shows that a drawing opens');
-    await page.click('#mine text');
+    // A click on a part of the drawing. Not on the label: the middle of its box can lie between two
+    // letters, and WebKit then gives the click to what is under it.
+    await page.click('#mine rect');
     await page.locator('.lb-overlay svg').waitFor();
     const opened = await page.evaluate(() => {
       const copy = document.querySelector('.lb-overlay svg'), label = copy.querySelector('text');
@@ -228,7 +351,78 @@ async function reviewZoom(browser) {
     await page.click('#large');
     await page.locator('.lb-overlay img').waitFor();
     await page.keyboard.press('Escape');
+
+    // The keyboard: a figure a reader would enlarge has a stop, Enter and Space open it, Tab stays in the view.
+    const stops = await page.evaluate(() => [...document.querySelectorAll('[data-zoom-key]')].map(node => node.id));
+    assert.deepEqual(stops, ['stretched', 'ground', 'large'], 'Figures to enlarge have a stop; icons, switched-off figures and figures inside controls have none');
+    assert.deepEqual(await page.evaluate(() => { const svg = document.getElementById('stretched');
+      return [svg.getAttribute('role'), svg.getAttribute('aria-label'), document.getElementById(svg.getAttribute('aria-describedby')).textContent]; }),
+      ['img', 'Figure', 'Enter opens this figure enlarged.'], 'A drawing with a stop has a role, a name and says what Enter does');
+    for (const [id, key, copy] of [['stretched', 'Enter', 'svg'], ['ground', ' ', 'svg'], ['large', 'Enter', 'img']]) {
+      await page.focus('#' + id);
+      await page.keyboard.press(key);
+      await page.locator('.lb-overlay ' + copy).waitFor();
+      await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(() => document.activeElement.className), 'lb-close', 'Tab stays in the zoom view');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.evaluate(() => document.activeElement.id), id, 'Focus returns to the figure the keyboard opened');
+    }
+    await page.click('#stretched');
+    await page.locator('.lb-overlay svg').waitFor();
+    await page.keyboard.press('Escape');
+    // A figure that shrinks to an icon loses its stop and what the stop brought.
+    await page.evaluate(() => document.querySelector('.face svg').style.setProperty('width', '20px', 'important'));
+    await page.waitForFunction(() => !document.getElementById('stretched').hasAttribute('data-zoom-key'));
+    assert.deepEqual(await page.evaluate(() => ['tabindex', 'role', 'aria-label', 'aria-describedby'].filter(name => document.getElementById('stretched').hasAttribute(name))),
+      [], 'A drawing too small to enlarge keeps no stop, role or name of the zoom view');
+
+    // How far a figure enlarges is counted from the size it opened at, so a
+    // drawing with a small coordinate system goes as far as one with a large one.
+    const reach = async (viewBox) => {
+      await page.setContent(`<!doctype html><style>body{margin:0}</style><main>
+        <svg id="d" viewBox="${viewBox}" style="display:block;width:400px"><rect width="100%" height="100%" fill="#234"/></svg></main><script>${lightbox}</script>`);
+      await page.click('#d');
+      await page.locator('.lb-overlay svg').waitFor();
+      return page.evaluate(() => {
+        const copy = document.querySelector('.lb-overlay svg'), first = copy.getBoundingClientRect().width;
+        const turn = (deltaY) => { for (let i = 0; i < 60; i += 1) copy.dispatchEvent(new WheelEvent('wheel', {deltaY, clientX:800, clientY:500, bubbles:true, cancelable:true})); };
+        turn(-100); const far = copy.getBoundingClientRect().width / first;
+        turn(100); const near = copy.getBoundingClientRect().width / first;
+        return [Math.round(far * 100) / 100, Math.round(near * 100) / 100];
+      });
+    };
+    assert.deepEqual(await reach('0 0 40 20'), [25, 0.25], 'A drawing with a small coordinate system enlarges 25 times from its first size');
+    assert.deepEqual(await reach('0 0 4000 2000'), [25, 0.25], 'A drawing with a large coordinate system enlarges as far');
   } finally { await page.close(); }
+
+  // A phone on its side: the close button and the hint line keep their strips, the figure opens between them.
+  for (const [width, height] of [[844, 390], [390, 844], [1600, 1000]]) {
+    const phone = await browser.newPage({viewport:{width, height}, hasTouch: width < 1000});
+    try {
+      await phone.setContent(`<!doctype html><style>body{margin:0}</style><main>
+        <svg id="tall" viewBox="0 0 800 800" style="display:block;width:300px"><rect width="800" height="800" fill="#234"/></svg>
+        <svg id="wide" viewBox="0 0 2000 500" style="display:block;width:300px"><rect width="2000" height="500" fill="#234"/></svg></main><script>${lightbox}</script>`);
+      for (const id of ['tall', 'wide']) {
+        await phone.evaluate(which => document.getElementById(which).dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true})), id);
+        await phone.locator('.lb-overlay svg').waitFor();
+        const at = await phone.evaluate(() => {
+          const box = (selector) => { const r = document.querySelector(selector).getBoundingClientRect(); return {left:r.left, right:r.right, top:r.top, bottom:r.bottom}; };
+          return {figure: box('.lb-overlay svg'), shut: box('.lb-close'), hint: box('.lb-hint'), lines: document.querySelector('.lb-hint').getClientRects().length};
+        });
+        const where = `${id} at ${width}x${height}: ${JSON.stringify(at)}`;
+        assert.ok(at.figure.top >= at.shut.bottom, 'The figure opens under the close button: ' + where);
+        assert.ok(at.figure.bottom <= at.hint.top, 'The figure opens above the hint line: ' + where);
+        assert.ok(at.figure.left >= 0 && at.figure.right <= width && at.hint.left >= 0 && at.hint.right <= width, 'Figure and hint stay in the window: ' + where);
+        await phone.keyboard.press('Escape');
+      }
+      // A turned phone fits the figure again.
+      await phone.evaluate(() => document.getElementById('tall').dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true})));
+      await phone.locator('.lb-overlay svg').waitFor();
+      await phone.setViewportSize({width: height, height: width});
+      await phone.waitForFunction(() => { const r = document.querySelector('.lb-overlay svg').getBoundingClientRect();
+        return r.right <= innerWidth && r.bottom <= document.querySelector('.lb-hint').getBoundingClientRect().top && r.top >= document.querySelector('.lb-close').getBoundingClientRect().bottom; });
+    } finally { await phone.close(); }
+  }
 }
 
 async function reviewSlideFaces(browser) {
@@ -406,8 +600,10 @@ async function reviewSmallText(browser) {
 (async () => {
   const browser = await chromium.launch({headless:true});
   try {
-    await reviewSlideFaces(browser);
+    if (engine === 'chromium') await reviewSlideFaces(browser);
     await reviewZoom(browser);
+    await reviewReaderWork(browser);
+    if (engine !== 'chromium') { console.log(`Verified in ${engine}: the zoom view and the reader's work.`); return; }
     await reviewSmallText(browser);
     await reviewFacesAfterChapterChange(browser);
     await reviewReaderEdges(browser);

@@ -1,6 +1,6 @@
 # Migrate to the current version
 
-This is the kit's one migration guide. The current version is 6.1.1; the
+This is the kit's one migration guide. The current version is 6.1.2; the
 [release notes](releases.md) say what each version changed. The guide holds
 every step from 5.7.0 on, and each step says which versions it is for. A
 project on a version before 5.7.0 reads the guides of its versions in the
@@ -23,7 +23,7 @@ removals.
 
    ```bash
    git -C .docs-kit fetch --tags origin
-   git -C .docs-kit checkout v6.1.1
+   git -C .docs-kit checkout v6.1.2
    ```
 
    `requirements.txt` is unchanged, so the documentation environment needs no
@@ -54,7 +54,7 @@ removals.
    path that has moved, correct the URL in `.gitmodules` and run
    `git submodule sync` first.
 
-Done when `git -C .docs-kit describe --tags` prints `v6.1.1` and the build
+Done when `git -C .docs-kit describe --tags` prints `v6.1.2` and the build
 passes. Lint fails while the pinned commit is on none of the kit's remote
 branches; a tag alone does not count. A project that comes from 5.7.0 sees
 the warning of the next step until it has decided.
@@ -214,6 +214,16 @@ Only for a project that comes from 5.7.0 or 5.8.0; 5.9.0 brought these.
   a `span`. The classes `nav-section` and `nav-group` are unchanged.
   `folded_groups` now names the groups that start closed; every other group
   starts open and can be closed.
+
+## New in 6.1.2
+
+For a project that comes from 6.1.1 or earlier. Nothing a project must do.
+What it meets: every picture and drawing a reader can enlarge is a stop for
+the Tab key, with `tabindex="0"` and, on a drawing that had none, the role
+`img` and the name "Figure". A check of a project's own that counts the
+stops of a page, or the elements with a role, sees more of them. A wrapper
+that a project made a stop only so that a wide drawing could be scrolled
+with the keys is no longer needed where the drawing fits its column.
 
 ## New in 6.1.0
 

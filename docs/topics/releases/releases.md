@@ -30,6 +30,57 @@ gives the step for each. A minor upgrade can therefore need work: the
 [project conformance check](../../../rules/conformance.md) runs strict lint and
 shows the new warnings.
 
+## 6.1.2 — the zoom view from the keyboard and on a phone
+
+6.1.2 is a patch release under
+[what a version number promises](#what-a-version-number-promises): it
+corrects defects of the zoom view of 6.1.0 and one line of the reader, and
+needs no migration step. [New in 6.1.2](migration.md#new-in-612) says what
+a project meets.
+
+The zoom view:
+
+- **It could not be opened from the keyboard.** Only a click or a tap
+  opened a picture or drawing. Each one a reader can enlarge is now a stop
+  for the Tab key; Enter or Space opens it, Tab stays in the view, Esc
+  closes it and focus returns to the figure. A drawing without a role is
+  given the role `img`, one without a name the name "Figure", and each says
+  what Enter does. A figure too small to enlarge, or not shown, has no stop.
+- **The close button and the hint line lay over the figure's edges.** On a
+  phone held sideways, and for any figure as high as the window, the figure
+  opened under both. It now opens between them. The hint line, which broke
+  into four lines on a phone, spans the window, and on a touch screen says
+  only what a finger can do. A turned phone or a resized window fits the
+  figure again.
+- **How far a drawing enlarged depended on its coordinate system.** The
+  limit was 40 px per unit of the drawing: a chart 100 units wide stopped at
+  about 2.7 times the size it opened at, one of 1,200 units at about 32
+  times. Every figure now goes from a quarter of the size it opened at to 25
+  times it.
+
+The reader: in Two chapters, a link or the chapter list can send one column
+to another chapter, so that the left column shows chapter 3 and the right
+one chapter 2. The stepper named that "3–2 of 8", which reads as a range
+that runs backwards. It now says "3 and 2 of 8", as its spoken status did;
+two chapters that follow each other keep the dash. The arrangement itself is
+unchanged: a chosen chapter goes to the selected column.
+
+Checks added, each seen to fail with its change undone: the reader measures
+every slide face before it changes one, the bridges of all faces are in the
+page before the first is measured, a chapter that scrolls looks only at its
+own face, All chapters looks for the chapter at the top once per frame and a
+view chosen before that frame starts from it, a carousel the window does not
+show does not turn, and the build loads the formula renderer, the zoom view
+and the fold rules only on a page that holds what they serve.
+`tests/test_browser_checks.cjs` takes `DOCS_BROWSER=firefox` or `webkit` for
+the reviews of the zoom view and of the reader's work; both pass in Firefox
+153 and WebKit 26.5 on Linux, as does the page lock's suite. Safari and a
+real phone are not tested.
+
+The [open list](../../open/known-open-after-5.0.0.md) lost four points that
+projects have since met, and the record of the frozen-record machinery,
+which is finished, is deleted; Git keeps it at `5c5a911`.
+
 ## 6.1.1 — a drawing's lines keep their width in the zoom view
 
 6.1.1 is a patch release under

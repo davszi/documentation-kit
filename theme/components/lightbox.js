@@ -4,6 +4,7 @@
 // therefore fits its column on the page and is enlarged here. Wired by the
 // `lightbox` component entry; the build adds it to every page with a picture
 // or a drawing. `data-zoom="off"` on a drawing or around it leaves it alone.
+// From the keyboard: Tab reaches a picture or drawing, Enter or Space opens it.
 (() => {
   const style = document.createElement("style");
   style.textContent = `
@@ -28,26 +29,40 @@
        whole chips; centred with left: 50% it shrank to half the window and
        broke long labels inside their chips. Only the chips take clicks, so
        a click beside them still closes the lightbox. */
-    .lb-overlay .fig-chips { position: fixed; top: 12px; left: 4vw;
-      right: 4vw; z-index: 1001; margin: 0; pointer-events: none; }
+    .lb-overlay .fig-chips { position: fixed; top: 12px; left: 60px;
+      right: 60px; z-index: 1001; margin: 0; pointer-events: none; }
     .lb-overlay .fig-chip { pointer-events: auto; cursor: pointer; }
-    .lb-hint { position: fixed; bottom: 14px; left: 50%;
-      transform: translateX(-50%); color: var(--caption, #9aa4b2); font-size: 12px;
-      font-family: inherit; pointer-events: none; }
+    /* The line spans the window and wraps in the middle; centred with
+       left: 50% it shrank to half a phone's width and broke into four lines. */
+    .lb-hint { position: fixed; bottom: 14px; left: 4vw; right: 4vw; text-align: center;
+      color: var(--caption, #9aa4b2); font-size: 12px; font-family: inherit; pointer-events: none; }
+    .lb-how { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     main img, .card img, .ptab-panel img, svg[data-zoomable] { cursor: zoom-in; }
+    [data-zoom-key]:focus-visible { outline: 2px solid var(--accent, #39d2c0); outline-offset: 2px; }
   `;
   document.head.appendChild(style);
 
-  let overlay = null, before = null;
+  let overlay = null, before = null, refit = null;
 
   function close() {
     if (overlay) { overlay.remove(); overlay = null; }
     document.removeEventListener("keydown", onKey);
+    if (refit) window.removeEventListener("resize", refit);
+    refit = null;
     // Focus goes back to where it was when the view opened.
     if (before && before.isConnected) before.focus({ preventScroll: true });
     before = null;
   }
-  function onKey(e) { if (e.key === "Escape") close(); }
+  function onKey(e) {
+    if (e.key === "Escape") return close();
+    if (e.key !== "Tab" || !overlay) return;
+    // Tab stays in the view: the page behind it is covered.
+    const stops = [...overlay.querySelectorAll("button, [tabindex]")].filter(stop => stop.tabIndex >= 0);
+    if (!stops.length) return;
+    const at = stops.indexOf(document.activeElement);
+    e.preventDefault();
+    stops[(at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
+  }
 
   function open(target) {
     close();
@@ -82,6 +97,8 @@
       if (ground && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(ground)) img.style.setProperty("background-color", ground, "important");
       img.classList.remove("inline-fig");
       img.removeAttribute("data-zoomable");
+      // The copy is not a stop of its own: the view's button is.
+      ["tabindex", "data-zoom-key", "aria-describedby"].forEach(name => img.removeAttribute(name));
       const vb = (img.getAttribute("viewBox") || "0 0 1200 600").split(/[\s,]+/);
       natW = parseFloat(vb[2]);
       natH = parseFloat(vb[3]);
@@ -99,7 +116,10 @@
     }
     const hint = document.createElement("div");
     hint.className = "lb-hint";
-    hint.textContent = "scroll or pinch to zoom · drag to pan · double-click to reset · Esc to close";
+    // A finger has no wheel and a phone no Esc key.
+    hint.textContent = window.matchMedia?.("(pointer: coarse)").matches
+      ? "pinch to zoom · drag to pan"
+      : "scroll or pinch to zoom · drag to pan · double-click to reset · Esc to close";
     const shut = document.createElement("button");
     shut.type = "button";
     shut.className = "lb-close";
@@ -112,7 +132,9 @@
     document.addEventListener("keydown", onKey);
     shut.focus({ preventScroll: true });
 
-    let scale = 1, tx = 0, ty = 0;
+    // `first` is the size the view opened at; the zoom limits are counted from it.
+    let scale = 1, tx = 0, ty = 0, first = 1;
+    const within = (wanted) => Math.min(Math.max(wanted, first * NEAR), first * FAR);
     const apply = () => {
       if (!natW) { img.style.setProperty("transform", `translate(${tx}px, ${ty}px) scale(${scale})`, "important"); return; }
       // A drawing is enlarged by its own size, not stretched as a picture: a
@@ -124,21 +146,30 @@
     };
     const fitInit = () => {
       const w = natW || img.naturalWidth, h = natH || img.naturalHeight;
+      if (!w || !h) return;
+      // The close button, the chips and the hint line keep their strips: the
+      // figure opens between them, so neither lies over its edge. A window
+      // too low for that gives the figure its whole height.
+      let top = Math.max(shut.getBoundingClientRect().bottom, chips ? chips.getBoundingClientRect().bottom : 0) + 8;
+      let bottom = window.innerHeight - hint.getBoundingClientRect().top + 8;
+      if (window.innerHeight - top - bottom < window.innerHeight * 0.4) top = bottom = window.innerHeight * 0.03;
+      const room = window.innerHeight - top - bottom;
       // A picture is not enlarged past its own pixels to start with; a drawing has none and fills the window.
-      const fit = Math.min(
-        (window.innerWidth * 0.94) / w,
-        (window.innerHeight * 0.94) / h, natW ? Infinity : 1);
-      scale = fit;
+      const fit = Math.min((window.innerWidth * 0.94) / w, room / h, natW ? Infinity : 1);
+      scale = first = fit;
       tx = (window.innerWidth - w * scale) / 2;
-      ty = (window.innerHeight - h * scale) / 2;
+      ty = top + (room - h * scale) / 2;
       apply();
     };
     if (natW) fitInit();
     img.addEventListener("load", fitInit);
+    // A turned phone or a resized window fits the figure again.
+    refit = fitInit;
+    window.addEventListener("resize", refit);
     overlay.addEventListener("wheel", (e) => {
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
-      const ns = Math.min(Math.max(scale * factor, 0.05), 40);
+      const ns = within(scale * factor);
       // zoom around the cursor
       tx = e.clientX - (e.clientX - tx) * (ns / scale);
       ty = e.clientY - (e.clientY - ty) * (ns / scale);
@@ -166,7 +197,7 @@
       down.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pinch && down.size === 2) {
         const now = between();
-        const ns = Math.min(Math.max(pinch.scale * now.far / pinch.far, 0.05), 40);
+        const ns = within(pinch.scale * now.far / pinch.far);
         tx = now.x - (pinch.x - pinch.tx) * (ns / pinch.scale);
         ty = now.y - (pinch.y - pinch.ty) * (ns / pinch.scale);
         scale = ns;
@@ -203,6 +234,12 @@
   // A picture or drawing inside one of these belongs to it: the click is its own.
   const HOLDERS = "a, button, summary, label, [role=button], [role=tab]";
   const OUTSIDE = ".lb-overlay, .diagram-wrap, .fig-chips, .reader-bar, .reader-rail, .reader-island, nav, [data-zoom=off]";
+  // How far out and in a figure goes, as multiples of the size it opened at.
+  // Counted from there, a drawing with a small coordinate system enlarges as
+  // far as one with a large one.
+  const NEAR = 0.25, FAR = 25;
+  // A figure smaller than this on the page is an icon or a meter, not one to enlarge.
+  const WIDE = 120, HIGH = 48, PICTURE = 48;
 
   // The drawing a click or a pointer is on, if it is one a reader would enlarge:
   // in the page's content, large enough to be a figure and not an icon, and
@@ -216,13 +253,90 @@
     const inlined = svg.classList.contains("inline-fig");
     if (!inlined && (!svg.hasAttribute("viewBox") || !svg.closest("main, .card, .ptab-panel"))) return null;
     if (svg.closest(OUTSIDE)) return null;
+    // The stop this script gave the drawing for the keyboard is not a control of the drawing's own.
     const control = target.closest(CONTROLS);
-    if ((control && svg.contains(control)) || svg.closest(HOLDERS)) return null;
+    const own = control && svg.contains(control) && !(control === svg && svg.hasAttribute("data-zoom-key"));
+    if (own || svg.closest(HOLDERS)) return null;
     if (inlined) return svg;
     // A drawing fitted into a phone column is small; an icon or a meter is smaller still.
     const box = svg.getBoundingClientRect();
-    return box.width >= 120 && box.height >= 48 ? svg : null;
+    return box.width >= WIDE && box.height >= HIGH ? svg : null;
   }
+
+  // The picture a click is on, if it is one a reader would enlarge.
+  function pictureAt(target) {
+    const img = target instanceof Element ? target.closest("main img, .card img, .ptab-panel img") : null;
+    if (!img || img.closest(".lb-overlay, [data-zoom=off]") || img.closest(HOLDERS)) return null;
+    // An icon in a line of text is not a picture to enlarge.
+    const shown = img.getBoundingClientRect();
+    return shown.width >= PICTURE && shown.height >= PICTURE ? img : null;
+  }
+
+  // The keyboard reaches a figure through a stop of its own: Tab, then Enter
+  // or Space. A figure the page gave a stop keeps it, and its keys. Whether a
+  // figure is one to enlarge depends on the size it is shown at, and a chapter
+  // not shown yet has none: each figure is watched, and gets its stop when it
+  // is large enough and loses it when it is not.
+  let how = null;
+  const watched = new WeakSet();
+  function keyStop(figure, large) {
+    if (large === figure.hasAttribute("data-zoom-key")) return;
+    if (!large) {
+      // What the stop brought goes with it.
+      const brought = figure.getAttribute("data-zoom-key");
+      if (brought.includes("role")) figure.removeAttribute("role");
+      if (brought.includes("name")) figure.removeAttribute("aria-label");
+      if (brought.includes("how")) figure.removeAttribute("aria-describedby");
+      figure.removeAttribute("tabindex");
+      figure.removeAttribute("data-zoom-key");
+      return;
+    }
+    if (!how) {
+      how = document.createElement("span");
+      how.id = "lb-how";
+      how.className = "lb-how";
+      how.textContent = "Enter opens this figure enlarged.";
+      document.body.appendChild(how);
+    }
+    const brought = [];
+    if (figure.matches("svg")) {
+      // A drawing without a role is read as nothing; one without a name gets a plain one.
+      if (!figure.hasAttribute("role")) { figure.setAttribute("role", "img"); brought.push("role"); }
+      const named = figure.hasAttribute("aria-label") || figure.hasAttribute("aria-labelledby") || figure.querySelector(":scope > title");
+      if (!named) { figure.setAttribute("aria-label", "Figure"); brought.push("name"); }
+    }
+    if (!figure.hasAttribute("aria-describedby")) { figure.setAttribute("aria-describedby", how.id); brought.push("how"); }
+    figure.setAttribute("tabindex", "0");
+    figure.setAttribute("data-zoom-key", brought.join(" "));
+  }
+  const sizes = window.ResizeObserver ? new ResizeObserver(entries => entries.forEach(({ target, contentRect: { width, height } }) => {
+    if (!target.matches("svg")) return keyStop(target, width >= PICTURE && height >= PICTURE);
+    keyStop(target, target.classList.contains("inline-fig") ? width > 0 && height > 0 : width >= WIDE && height >= HIGH);
+  })) : null;
+  function keyStops() {
+    if (!sizes) return;
+    document.querySelectorAll("main svg, .card svg, .ptab-panel svg, svg.inline-fig, main img, .card img, .ptab-panel img").forEach(figure => {
+      if (watched.has(figure) || figure.hasAttribute("tabindex") || figure.closest(OUTSIDE) || figure.closest(HOLDERS)) return;
+      const drawing = figure.matches("svg");
+      if (drawing && (figure.parentElement.closest("svg") || !(figure.hasAttribute("viewBox") || figure.classList.contains("inline-fig")))) return;
+      watched.add(figure);
+      sizes.observe(figure);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", keyStops);
+  else keyStops();
+  // Scripts have drawn their figures by then.
+  window.addEventListener("load", keyStops);
+
+  document.addEventListener("keydown", (e) => {
+    if (overlay || e.defaultPrevented || (e.key !== "Enter" && e.key !== " ")) return;
+    const figure = e.target;
+    if (!(figure instanceof Element) || !figure.hasAttribute("data-zoom-key")) return;
+    const found = figure.matches("svg") ? drawingAt(figure) : pictureAt(figure);
+    if (!found) return;
+    e.preventDefault();
+    open(found === figure && figure.matches("img") ? figure.currentSrc || figure.src : found);
+  });
 
   // The pointer shows that a drawing opens, once it is over one.
   document.addEventListener("pointerover", (e) => {
@@ -236,11 +350,7 @@
     if (e.defaultPrevented || String(window.getSelection?.() || "")) return;
     const svg = drawingAt(e.target);
     if (svg) return open(svg);
-    const img = e.target.closest("main img, .card img, .ptab-panel img");
-    if (!img || img.closest(".lb-overlay, [data-zoom=off]") || img.closest(HOLDERS)) return;
-    // An icon in a line of text is not a picture to enlarge.
-    const shown = img.getBoundingClientRect();
-    if (shown.width < 48 || shown.height < 48) return;
-    open(img.currentSrc || img.src);
+    const img = pictureAt(e.target);
+    if (img) open(img.currentSrc || img.src);
   });
 })();

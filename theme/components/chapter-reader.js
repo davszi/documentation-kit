@@ -643,7 +643,11 @@ document.addEventListener('DOMContentLoaded', () => {
     next.setAttribute('aria-label', next.disabled ? 'End of ' + plural : paired && !full ? 'Next ' + unit + ' in the unpinned columns' : `Next ${unit}: ${topics[active + 1].label}`);
     peekButtons.forEach((node, i) => { const peer = i ? next : prev; node.hidden = peer.disabled || full || paired || presenting; node.setAttribute('aria-label', peer.getAttribute('aria-label')); node.title = peer.getAttribute('aria-label'); });
     count.textContent = !full && paired ? `${pluralTitle} ${pair[0] + 1} and ${pair[1] + 1} of ${topics.length}${pinned === null ? '' : '; ' + (pinned ? 'right' : 'left') + ' pinned'}` : `${unitTitle} ${active + 1} of ${topics.length}`;
-    place.replaceChildren(make('b', '', !full && paired ? `${pair[0] + 1}–${pair[1] + 1}` : String(active + 1)), make('span', '', ` of ${topics.length}`));
+    // A dash joins two chapters that follow each other. A column that was sent
+    // elsewhere, by the chapter list or a link, shows two of its own: "3–2"
+    // would read as a range that runs backwards.
+    const both = pair[1] === pair[0] + 1 ? `${pair[0] + 1}–${pair[1] + 1}` : `${pair[0] + 1} and ${pair[1] + 1}`;
+    place.replaceChildren(make('b', '', !full && paired ? both : String(active + 1)), make('span', '', ` of ${topics.length}`));
     // The fade under the stepper takes the chapter's own background colour.
     const paint = window.getComputedStyle(topics[active].section).backgroundColor;
     if (paint && paint !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(paint)) stage.style.setProperty('--reader-card-bg', paint);

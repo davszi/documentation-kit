@@ -174,7 +174,11 @@ projects may author their own homepage and local styles. Follow
 
 Every picture and every drawing in a page's content, outside the
 automatically listed Reference pages, opens full-screen on a click or tap: the wheel or two fingers zoom, a drag pans, and a drawing
-stays sharp at any size, with the look it has on the page. The build adds the
+stays sharp at any size, with the look it has on the page. The keyboard
+opens it too: Tab stops on each one, Enter or Space opens it, Tab stays in
+the view and Esc closes it. It opens between the close button and the hint
+line, as large as the window allows, and goes from a quarter of that size
+to 25 times it. The build adds the
 `lightbox` component to every page that holds one. A drawing therefore
 [fits its column](../writing/figures.md#figures-and-comparisons) and is not
 given a minimum width that makes the reader pan it on the page.
@@ -183,7 +187,10 @@ keeps it from opening. A drawing or picture inside a link, a button, a tab,
 a label or a fold's summary does not open, nor does a drawing that holds
 the control that was clicked. A drawing smaller than 120 by 48 px on the
 page, such as an icon or a meter, and a picture smaller than 48 px do not
-open; a figure the build inlined from a file opens at any size.
+open; a figure the build inlined from a file opens at any size. Such a
+small one gets no stop for the keyboard either, and a drawing or picture
+the page gave a `tabindex` of its own keeps that and gets none from the
+zoom view.
 
 Wrap a wide comparison table in `.scroll` with `role="region"`, a useful
 `aria-label`, `tabindex="0"` and `data-reader-horizontal`. This keeps scrolling

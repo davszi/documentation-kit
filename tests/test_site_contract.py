@@ -315,6 +315,47 @@ class SiteContract(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('group_colors must be a [group_colors] table', result.stdout + result.stderr)
 
+    def test_a_page_loads_only_what_its_content_needs(self):
+        """Formula renderer, zoom view and fold rules reach a page for what it holds, not for what it may hold."""
+        html = self.root / '.build/docs/html'
+        front = '+++\ntoc = []\ntitle = "Guide"\ncomponents = ["toc", "nav"]\npage_css = ["build-sheet.css"]\nmath = true\n+++\n\n# Guide\n\n'
+        loads = lambda: re.findall(r'(?:href|src)="assets/([^"?]+)', (html / 'guide.html').read_text())
+
+        self.guide.write_text(front + '<section class="card" id="a">\n\n## A\n\nPlain text, a price of $10.\n\n</section>\n')
+        result = self.build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        plain = loads()
+        self.assertEqual([name for name in plain if 'katex' in name or name in ('lightbox.js', 'fold-controls.css', 'fold-controls.js')], [],
+                         'A page that may hold formulas and holds none loads no renderer, and one without figures or folds no zoom view or fold rules')
+
+        self.guide.write_text(front + '<section class="card" id="a">\n\n## A\n\nA formula $x^2$.\n\n'
+                              '<svg viewBox="0 0 400 200" role="img" aria-label="d"><rect width="400" height="200"/></svg>\n\n'
+                              '<details class="fold fold-math"><summary>Math</summary>\n\nMore.\n\n</details>\n\n</section>\n')
+        result = self.build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        full = loads()
+        for name in ('katex/katex.min.css', 'katex/katex.min.js', 'lightbox.js', 'fold-controls.css'):
+            self.assertIn(name, full)
+        sheets = [name for name in full if name.endswith('.css')]
+        self.assertEqual(sheets[-1], 'fold-controls.css', 'The fold rules come last, after the page\'s own style sheet: ' + ', '.join(sheets))
+        self.assertIn('build-sheet.css', sheets)
+        # The reader's bar has the fold options: the page takes the rules and not the script.
+        self.assertNotIn('fold-controls.js', full)
+
+        site = self.root / 'docs/site/site.toml'
+        site.write_text(site.read_text().replace('chapter_reader = true', 'chapter_reader = false', 1))
+        result = self.build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('fold-controls.js', loads(), 'Without the reader the fold bar is the script\'s')
+        self.assertEqual([name for name in loads() if name.endswith('.css')][-1], 'fold-controls.css')
+
+        # A picture counts as a drawing does.
+        self.guide.write_text(front + '<section class="card" id="a">\n\n## A\n\n<img alt="d" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="200" height="100">\n\n</section>\n')
+        result = self.build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn('fold-controls.css', loads())
+        self.assertIn('lightbox.js', loads())
+
     def test_plot_toggle_labels_reach_pages_that_load_the_component(self):
         site = self.root / 'docs/site/site.toml'
         text = site.read_text()
