@@ -301,7 +301,8 @@
     const brought = [];
     if (figure.matches("svg")) {
       // A drawing without a role is read as nothing; one without a name gets a plain one.
-      if (!figure.hasAttribute("role")) { figure.setAttribute("role", "img"); brought.push("role"); }
+      // A drawing with links or controls inside keeps them readable: the role of a picture would hide them.
+      if (!figure.hasAttribute("role") && !figure.querySelector(CONTROLS)) { figure.setAttribute("role", "img"); brought.push("role"); }
       const named = figure.hasAttribute("aria-label") || figure.hasAttribute("aria-labelledby") || figure.querySelector(":scope > title");
       if (!named) { figure.setAttribute("aria-label", "Figure"); brought.push("name"); }
     }
