@@ -46,6 +46,13 @@ width as they do on the page; a picture is stretched as before. The defect
 was in the capture looked at before 6.1.0 was tagged and was taken for a
 true enlargement of a small chart.
 
+The kit's copy of its owner's
+[global agent instructions](../global-agent-instructions/global-agent-instructions.md)
+changes in one bullet of "Compacting a long session": the agent gives the
+note alone and tells the person to type `/compact` and paste it, where it
+gave a command ready to paste. A person who took the copy of 6.0.0 or 6.1.0
+may replace that bullet; nothing requires it.
+
 ## 6.1.0 — Open work in the menu of a locked site
 
 6.1.0 is a minor release under

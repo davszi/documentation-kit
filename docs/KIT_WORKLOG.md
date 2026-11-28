@@ -2,6 +2,33 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-11-28 — Release 6.1.1
+
+- The owner gave the word for the release on this day: "Yes, release
+  6.1.1".
+- A reviewer, a separate agent, read `v6.1.0..637d278`. Nothing blocks. He
+  ran the old and the new `lightbox.js` on ten drawings of the kit's site
+  and of adaptation: the first fit, six wheel steps, a drag, a pinch and
+  the reset give the same place and size; the chart with fixed-width lines
+  opens with thin lines where 6.1.0 drew them about 15 times as thick; text
+  keeps the same height at every step; no drawing looks worse. The new
+  assertion fails on the old code.
+- Taken from him: the 6.1.1 notes and the migration guide now name the
+  changed bullet of the owner's instructions. The page chapter on that
+  instruction said "a pasted command arrived as ordinary text" as if it had
+  been seen; it now says what is known: the owner reported that he could not
+  paste the command, and `/compact` typed by itself ran without the note.
+  The entry below states the same as a fact about the app, which nobody
+  checked.
+- Left for later, all his: the zoom limit is 40 pixels per unit of the
+  drawing, so a chart of 100 units stops at about 2.7 times its first fit
+  and one of 1,200 units at about 32 times; the test asserts how the copy
+  is enlarged, not how thick a line is drawn; `docs/KIT_INDEX.md` names the
+  guide's readers as 5.7.0 to 5.10.0.
+- Not checked: Firefox, WebKit and a real phone for the zoom view; a
+  drawing that mixes fixed-width and scaling lines.
+- The full check ran on this commit before the tag.
+
 ## 2026-11-28 — The compacting ask gives the note alone; the person types the command
 
 - The owner used the instruction "Compacting a long session" on the day it

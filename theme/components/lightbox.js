@@ -68,7 +68,6 @@
       img = target.cloneNode(true);
       // A drawing's look can come from rules that name what is around it on
       // the page. The copy stands outside that, so it carries each part's
-      // computed look itself.
       // computed look itself. It is set as important: a page rule marked
       // important still matches the copy, and would win with a value that
       // reads something the copy's new surroundings do not have.

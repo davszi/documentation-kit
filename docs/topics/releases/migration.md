@@ -332,6 +332,11 @@ the earlier copy to their own global agent file replaces that part with the
 new copy; [the README](../../../README.md#optional-the-owners-global-agent-instructions)
 has the commands. It gains "Gates" and "Decisions with me".
 
+6.0.0 renewed the copy again, with "Compacting a long session", and 6.1.1
+changed one bullet of that section: the agent gives the note alone and tells
+the person to type `/compact` and paste it. No step: a person who took an
+earlier copy may replace that part.
+
 ## What needs no step
 
 For a project that comes from 5.7.0 or 5.8.0; these came with 5.9.0.
