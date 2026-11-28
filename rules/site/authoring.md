@@ -172,16 +172,18 @@ links and generated topic cards. That stylesheet and arrangement are optional;
 projects may author their own homepage and local styles. Follow
 [project-owned homepage composition](../writing/pages.md#project-owned-homepages).
 
-Every picture and every drawing in a page's content opens full-screen on a
-click or tap: the wheel or two fingers zoom, a drag pans, and a drawing
+Every picture and every drawing in a page's content, outside the
+automatically listed Reference pages, opens full-screen on a click or tap: the wheel or two fingers zoom, a drag pans, and a drawing
 stays sharp at any size, with the look it has on the page. The build adds the
 `lightbox` component to every page that holds one. A drawing therefore
 [fits its column](../writing/figures.md#figures-and-comparisons) and is not
 given a minimum width that makes the reader pan it on the page.
-`data-zoom="off"` on a drawing or on an element around it keeps it from
-opening. A drawing that is a control or holds the control that was clicked,
-that sits in a link or a button, or that is smaller than 120 by 48 px on the
-page, such as an icon or a meter, does not open.
+`data-zoom="off"` on a drawing or a picture, or on an element around it,
+keeps it from opening. A drawing or picture inside a link, a button, a tab,
+a label or a fold's summary does not open, nor does a drawing that holds
+the control that was clicked. A drawing smaller than 120 by 48 px on the
+page, such as an icon or a meter, and a picture smaller than 48 px do not
+open; a figure the build inlined from a file opens at any size.
 
 Wrap a wide comparison table in `.scroll` with `role="region"`, a useful
 `aria-label`, `tabindex="0"` and `data-reader-horizontal`. This keeps scrolling

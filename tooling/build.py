@@ -641,14 +641,16 @@ def toc_html(toc: list, name: str, id_to_panel: dict | None = None) -> str:
     return "\n".join(lines)
 
 
-def holds_formulas(content: str) -> bool:
-    """Whether a page's content holds anything the math renderer would draw or the formula check would report.
+def holds_formulas(content: str, *texts: str) -> bool:
+    """Whether a page holds anything the math renderer would draw or the formula check would report.
 
     `math = true` allows formulas on a page; the renderer, 300 KB of script and stylesheet, is loaded
-    only where the content has one.
+    only where the page has one. `texts` are what the shell or a script puts into the page's content
+    beside `content`: the title, and the labels of plot-toggle chips.
     """
     from formula_checks import page_formulas
-    return any(page_formulas(f'<main class="content">{content}</main>'))
+    beside = "".join(f"<p>{html.escape(text)}</p>" for text in texts if text)
+    return any(page_formulas(f'<main class="content">{beside}{content}</main>'))
 
 
 def katex_head() -> str:
@@ -1079,7 +1081,9 @@ def finish_page(meta: dict, slug: str, name: str, content: str, comps: list, sit
     head_extra = f'<link rel="stylesheet" href="{theme_colors.ASSET}">\n' if site.get(theme_colors.TABLE) else ""
     # Before every other stylesheet but base.css, so a page's own CSS can still set --g.
     head_extra += f'<link rel="stylesheet" href="{GROUP_COLORS_ASSET}">\n' if site.get("group_colors") else ""
-    math = bool(meta.get("math")) and holds_formulas(content)
+    chip_labels = site.get("plot_toggle_labels") if "plot-toggles" in comps else None
+    math = bool(meta.get("math")) and holds_formulas(
+        content, str(meta.get("title", "")), *(map(str, chip_labels.values()) if isinstance(chip_labels, dict) else ()))
     if math:
         if not (KATEX_SRC / "katex.min.js").is_file():
             err(f"{name}: math=true but vendored KaTeX missing at {KATEX_SRC}")
@@ -1100,10 +1104,11 @@ def finish_page(meta: dict, slug: str, name: str, content: str, comps: list, sit
     if "fold-controls" in comps:
         head_extra += '<link rel="stylesheet" href="assets/fold-controls.css">\n'
 
-    # The chapter reader has its own "Also show" options: its pages take the fold styles and not the script.
+    # The chapter reader's bar has its own "Also show" options: a page that carries the bar takes the fold
+    # styles and not the script.
     scripts = "".join(
         f'<script defer src="assets/{c}.js"></script>\n' for c in KNOWN_COMPONENTS
-        if c in comps and not (c == "fold-controls" and "chapter-reader" in comps)
+        if c in comps and not (c == "fold-controls" and 'data-fold-controls="columns"' in content)
     )
     if "plot-toggles" in comps and site.get("plot_toggle_labels"):
         scripts = plot_toggle_labels_script(site["plot_toggle_labels"]) + scripts

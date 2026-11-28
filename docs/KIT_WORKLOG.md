@@ -2,6 +2,52 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-11-28 — Release 6.1.0
+
+- The owner gave the word for the release on this day, after looking at
+  the published adaptation site pinned to `d57e943`: "Yes, tag 6.1.0". He
+  had found the steps smooth with the neighbours at 90% and no fade
+  ("stepping is moth") and scrolling fine; the entry on the 90% size left
+  that open.
+- A last reviewer, a separate agent, read the parts of the range
+  `v6.0.0..d57e943` no one had reviewed: the reader's step, the performance
+  changes and the zoom view. Nothing blocks under the release promise; the
+  type minor holds. He ran the full check script on a copy of `d57e943`:
+  exit 0. His comparison of the old and the new `fitFaces` on three pages
+  at five window sizes found the same room, the same scroll correction and
+  the same result with the height limits removed.
+- Taken from him before the tag:
+  - The zoom copy lost to page rules marked important: on adaptation a
+    slide face's line chart opened as an empty box, because its strokes
+    read a property that only the face sets. The copy's look is now set as
+    important; its size and place are the view's own; a drawing with
+    `preserveAspectRatio="none"` takes the shape of its box on the page; a
+    figure's own background is kept, where the copy had lost it (a white
+    ground under dark lines turned dark).
+  - `holds_formulas` did not see a formula in a page's title or in a
+    plot-toggle label, which the renderer draws; such a page showed the
+    delimiters. Both count now.
+  - A figure the build inlined opened also inside a link and under
+    `data-zoom="off"`, against what the rule and the notes said; a picture
+    opened inside a button or a fold's summary and as a 16 px icon in a
+    line. The same exclusions now hold for figures, drawings and pictures.
+  - The fold script was left off every page that lists the chapter reader;
+    it is left off where the page carries the reader's bar.
+  - The zoom view is a dialog, puts the focus on its button and gives it
+    back. A drawing still cannot be opened from the keyboard.
+  - Text: the notes no longer say that nothing a reader sees changes
+    (folds without JavaScript, weights 450 and 550), give his three-run
+    numbers for the layout passes (51 to 53 down to 35 to 39) in place of
+    one run (55 to 43), and call the 9% in load work what single runs vary
+    by.
+- Tests added for the cases above in `tests/test_browser_checks.cjs` and
+  `tests/test_math_rendering.py`. He found that reverting the reader's and
+  the slide-face script's changes, the automatic zoom view or the fold
+  stylesheet link leaves every check green; tests for those are owed.
+- Not checked for this release: Firefox and WebKit for the reader and the
+  zoom view, a real phone, real Safari; the carousel's pause.
+- The full check ran on this commit before the tag.
+
 ## 2026-11-28 — A drawing fits its column; every drawing opens in the zoom view
 
 - Adaptation keeps its drawings' labels at 11 px in narrow columns with a

@@ -3,7 +3,7 @@ import unittest
 
 import mistune
 
-from build import DocsRenderer, katex_scripts
+from build import DocsRenderer, holds_formulas, katex_scripts
 
 
 def render(text, enabled=True):
@@ -43,3 +43,31 @@ class MathRendering(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class RendererOnlyWhereAPageHasAFormula(unittest.TestCase):
+    """`math = true` allows formulas; the renderer is loaded where the page holds one."""
+
+    def test_a_formula_in_the_content_counts_wherever_it_stands(self):
+        for content in (render('Limit $10^{-9}$.'), render('$$\nx^2\n$$'),
+                        '<details class="fold fold-math"><summary>Math</summary>' + render('$a$') + '</details>',
+                        '<table><tr><td>' + render('$a$') + '</td></tr></table>',
+                        '<figure><figcaption>' + render('$a$') + '</figcaption></figure>'):
+            with self.subTest(content=content[:40]):
+                self.assertTrue(holds_formulas(content))
+
+    def test_a_page_without_a_formula_does_not_load_the_renderer(self):
+        for content in ('<p>No math here, and a price of $10.</p>', render('`$kappa$` and\n\n```python\ncost = "$10"\n```'),
+                        '<pre><code>\\(x\\)</code></pre>'):
+            with self.subTest(content=content[:40]):
+                self.assertFalse(holds_formulas(content))
+
+    def test_the_title_and_the_chip_labels_count_too(self):
+        # The shell writes the title into the content, and plot-toggles.js writes its labels there.
+        self.assertTrue(holds_formulas('<p>Plain.</p>', 'The \\(L^2\\) norm'))
+        self.assertTrue(holds_formulas('<p>Plain.</p>', 'Plain title', 'rate \\(\\eta\\)'))
+        self.assertFalse(holds_formulas('<p>Plain.</p>', 'Plain title', 'a label', ''))
+
+    def test_a_formula_that_markdown_split_keeps_the_renderer_for_the_check_to_report(self):
+        self.assertTrue(holds_formulas('<span class="math-inline">\\(a<br>b\\)</span>'))
+

@@ -38,18 +38,25 @@
   `;
   document.head.appendChild(style);
 
-  let overlay = null;
+  let overlay = null, before = null;
 
   function close() {
     if (overlay) { overlay.remove(); overlay = null; }
     document.removeEventListener("keydown", onKey);
+    // Focus goes back to where it was when the view opened.
+    if (before && before.isConnected) before.focus({ preventScroll: true });
+    before = null;
   }
   function onKey(e) { if (e.key === "Escape") close(); }
 
   function open(target) {
     close();
+    before = document.activeElement;
     overlay = document.createElement("div");
     overlay.className = "lb-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Enlarged figure");
     let img, natW, natH, chips = null;
     if (typeof target === "string") {
       img = document.createElement("img");
@@ -62,21 +69,31 @@
       // A drawing's look can come from rules that name what is around it on
       // the page. The copy stands outside that, so it carries each part's
       // computed look itself.
+      // computed look itself. It is set as important: a page rule marked
+      // important still matches the copy, and would win with a value that
+      // reads something the copy's new surroundings do not have.
       const parts = [target, ...target.querySelectorAll("*")], copies = [img, ...img.querySelectorAll("*")];
       parts.forEach((part, i) => {
         const look = getComputedStyle(part), copy = copies[i];
         if (!copy || !copy.style) return;
-        LOOK.forEach(name => copy.style.setProperty(name, look.getPropertyValue(name)));
+        LOOK.forEach(name => copy.style.setProperty(name, look.getPropertyValue(name), "important"));
       });
+      // A figure that brings a background of its own, such as white under dark lines, keeps it.
+      const ground = getComputedStyle(target).backgroundColor;
+      if (ground && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(ground)) img.style.setProperty("background-color", ground, "important");
       img.classList.remove("inline-fig");
       img.removeAttribute("data-zoomable");
       const vb = (img.getAttribute("viewBox") || "0 0 1200 600").split(/[\s,]+/);
       natW = parseFloat(vb[2]);
       natH = parseFloat(vb[3]);
-      img.style.cssText = "";
-      img.style.width = natW + "px";
-      img.style.height = natH + "px";
-      img.style.display = "block";
+      // A drawing stretched to its box on the page has the box's shape, not its viewBox's.
+      const box = target.getBoundingClientRect();
+      if (img.getAttribute("preserveAspectRatio") === "none" && box.width > 0) natH = natW * box.height / box.width;
+      // The copy's place and size are this view's alone, whatever the page says about the drawing.
+      const own = { width: natW + "px", height: natH + "px", display: "block", position: "absolute", left: "0", top: "0",
+        right: "auto", bottom: "auto", margin: "0", "min-width": "0", "min-height": "0", "max-width": "none",
+        "max-height": "none", "transform-origin": "0 0", "aspect-ratio": "auto" };
+      Object.entries(own).forEach(([name, value]) => img.style.setProperty(name, value, "important"));
       // same line-toggle chips as on the page, mirrored back to the
       // original figure so a toggle done while zoomed persists
       chips = window.figToggles?.buildChips(img, target) || null;
@@ -94,10 +111,11 @@
     if (chips) overlay.appendChild(chips);
     document.body.appendChild(overlay);
     document.addEventListener("keydown", onKey);
+    shut.focus({ preventScroll: true });
 
     let scale = 1, tx = 0, ty = 0;
     const apply = () => {
-      img.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      img.style.setProperty("transform", `translate(${tx}px, ${ty}px) scale(${scale})`, "important");
     };
     const fitInit = () => {
       const w = natW || img.naturalWidth, h = natH || img.naturalHeight;
@@ -175,8 +193,10 @@
   const LOOK = ["fill", "fill-opacity", "fill-rule", "stroke", "stroke-width", "stroke-opacity", "stroke-dasharray",
     "stroke-dashoffset", "stroke-linecap", "stroke-linejoin", "opacity", "color", "font-family", "font-size",
     "font-weight", "font-style", "font-variant-numeric", "letter-spacing", "text-anchor", "dominant-baseline",
-    "paint-order", "display", "visibility", "mix-blend-mode"];
-  const CONTROLS = "a, button, summary, input, select, textarea, label, [role=button], [tabindex]";
+    "paint-order", "display", "visibility", "mix-blend-mode", "vector-effect", "stroke-miterlimit", "shape-rendering"];
+  const CONTROLS = "a, button, summary, input, select, textarea, label, [role=button], [role=tab], [tabindex]";
+  // A picture or drawing inside one of these belongs to it: the click is its own.
+  const HOLDERS = "a, button, summary, label, [role=button], [role=tab]";
   const OUTSIDE = ".lb-overlay, .diagram-wrap, .fig-chips, .reader-bar, .reader-rail, .reader-island, nav, [data-zoom=off]";
 
   // The drawing a click or a pointer is on, if it is one a reader would enlarge:
@@ -187,10 +207,13 @@
     let svg = target.closest("svg");
     if (!svg) return null;
     while (svg.parentElement && svg.parentElement.closest("svg")) svg = svg.parentElement.closest("svg");
-    if (svg.classList.contains("inline-fig")) return svg.closest(".lb-overlay") ? null : svg;
-    if (!svg.hasAttribute("viewBox") || !svg.closest("main, .card, .ptab-panel") || svg.closest(OUTSIDE)) return null;
+    // A figure the build inlined from a file is a drawing wherever it stands and whatever its size.
+    const inlined = svg.classList.contains("inline-fig");
+    if (!inlined && (!svg.hasAttribute("viewBox") || !svg.closest("main, .card, .ptab-panel"))) return null;
+    if (svg.closest(OUTSIDE)) return null;
     const control = target.closest(CONTROLS);
-    if ((control && svg.contains(control)) || svg.closest("a, button, summary, label")) return null;
+    if ((control && svg.contains(control)) || svg.closest(HOLDERS)) return null;
+    if (inlined) return svg;
     // A drawing fitted into a phone column is small; an icon or a meter is smaller still.
     const box = svg.getBoundingClientRect();
     return box.width >= 120 && box.height >= 48 ? svg : null;
@@ -209,7 +232,10 @@
     const svg = drawingAt(e.target);
     if (svg) return open(svg);
     const img = e.target.closest("main img, .card img, .ptab-panel img");
-    if (!img || img.closest(".lb-overlay") || img.closest("a")) return;
+    if (!img || img.closest(".lb-overlay, [data-zoom=off]") || img.closest(HOLDERS)) return;
+    // An icon in a line of text is not a picture to enlarge.
+    const shown = img.getBoundingClientRect();
+    if (shown.width < 48 || shown.height < 48) return;
     open(img.currentSrc || img.src);
   });
 })();

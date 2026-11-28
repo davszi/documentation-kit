@@ -137,28 +137,35 @@ owner looked at it and decided against it.
   page's content opens it full-screen. The zoom view took only drawings the
   kit had inlined from a figure file; it now takes a drawing a project wrote
   into its page as well, and copies the look that the page's own styles
-  give its parts. A drawing fills the window when it opens, where it opened
-  at the size of its own units, and stays sharp at any size.
+  give its parts, also where a page rule is marked important. A drawing
+  fills the window when it opens, where it opened at the size of its own
+  units, and stays sharp at any size. A drawing the page stretches to a box
+  keeps that box's shape, and a figure keeps a background of its own.
 - **Two fingers zoom.** The zoom view had a wheel and a drag; a phone could
-  open a drawing and not enlarge it. It also has a button to close.
+  open a drawing and not enlarge it. It also has a button to close, is a
+  dialog for a screen reader, and gives the focus back where it was.
 - **Every page with a picture or a drawing loads the zoom view.** A page
   had to name the `lightbox` component.
 - **The check.** `slideFaces` counts a face's drawing labels below 11 px at
   every width and reports them as a problem only in a window of 1280 px or
   wider.
 
-`data-zoom="off"` on a drawing or around it keeps it from opening; an icon,
-a meter and a drawing inside a link or a button do not open.
-[Site authoring](../../../rules/site/authoring.md) lists the cases. Checked
-in Chromium by a new case of the kit's browser checks, and looked at on a
-consuming project's page at 390 and 1600 px. Not run in Firefox or WebKit,
-and not on a real phone.
+`data-zoom="off"` on a drawing or a picture, or around it, keeps it from
+opening; an icon, a meter, and a drawing or picture inside a link, a
+button, a tab or a fold's summary do not open.
+[Site authoring](../../../rules/site/authoring.md) lists the cases. An
+automatically listed Reference page does not load the zoom view. Checked in
+Chromium by new cases of the kit's browser checks, and looked at on a
+consuming project's pages at 390 and 1600 px. Not run in Firefox or WebKit,
+and not on a real phone. A drawing cannot be opened from the keyboard yet.
 
 ### Less to download and less to lay out on every page
 
 Two reviews of the code a site sends to the browser, one of the kit's and
 one of a consuming project's, and their measurements led to these changes.
-None changes what a reader sees.
+Two of them show: a page without JavaScript now gets the kit's fold styles,
+and text set at a weight between the three the font was shipped in, such
+as 450 or 550, is drawn at that weight where it snapped to 500 or 600.
 
 - **The math renderer loads only where a page has a formula.** `math = true`
   loaded it, 300 KB of script and stylesheet, on every such page. It now
@@ -173,23 +180,25 @@ None changes what a reader sees.
 - **The fold styles are a stylesheet.** `fold-controls.js` added them as a
   style element after the page was parsed, which made the browser restyle
   the page. They are `assets/fold-controls.css` now, linked last in the
-  head, and a chapter-reader page no longer loads the script, which it
-  never used beyond those styles.
+  head, and a page that carries the chapter reader's bar no longer loads
+  the script, which it never used beyond those styles.
 - **The reader measures all chapters, then changes them.** The face fitting
   measured and changed one chapter after the other, and the slide-face
   script measured each face between two insertions; each made the browser
   lay the page out once per chapter. On a page of 15 chapters the layout
-  passes while it loads went from 55 to 43.
+  passes these scripts force while it loads went from 51 to 53 down to 35
+  to 39, three runs each.
 - **Scrolling runs less script.** In the All chapters view the chapter at
   the top of the window is looked up once per frame, not on every scroll
   event, and a scroll moves only the "Continue reading" button of the faces
   inside what scrolled, where every face on the page was measured.
 - **A carousel that is off screen, or in a hidden tab, does not turn.**
 
-Measured in headless Chromium with the processor slowed four times, single
-runs: the work to load two large reader pages went from 2,038 to 1,855 ms
-and from 1,751 to 1,588 ms; one page lost 277 KB of script and 5 of 26
-requests. Steps and changes of view cost what they did. A change that left
+Measured in headless Chromium with the processor slowed four times: a page
+with `math = true` and no formula lost about 280 KB of script and 5 of 26
+requests. The work to load two large reader pages went from 2,038 to 1,855
+ms and from 1,751 to 1,588 ms in single runs, 9% each, which is within what
+such runs vary by. Steps and changes of view cost what they did. A change that left
 chapters far from the shown ones out of layout was tried and is not in: it
 made a step heavier on a project whose own script measures every drawing on
 every click.
@@ -209,8 +218,9 @@ headless browser draws on the processor, so these numbers compare the
 variants and are no measure of a reader's machine.
 
 The kit's owner tried both on a published site, on the machine where he had
-felt the lag: with neither size change nor fade the steps were smooth. The
-neighbours now stand at 90% of their size, as before, and at full
+felt the lag: first with neither size change nor fade, then with the size
+change and no fade. He found the steps smooth both times. The neighbours
+now stand at 90% of their size, as before, and at full
 brightness; a step slides the row and changes the size of two chapters, and
 fades nothing. Hovering a neighbour's strip no longer changes its
 brightness. The shown chapter keeps its border colour. A reader whose system

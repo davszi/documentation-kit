@@ -257,6 +257,11 @@ project must do. What it meets:
   - A drawing with a click handler of its own on its parts also opens,
     unless the handler calls `preventDefault()`, the click is on a control
     inside the drawing, or the drawing carries `data-zoom="off"`.
+  - A picture opens on every page now, not only where the page named the
+    `lightbox` component. A picture or a figure inside a link, a button, a
+    tab or a fold's summary does not open, and neither does a picture
+    smaller than 48 px; before, a figure inside a link opened and the link
+    was followed as well.
   - A project check that lists a page's scripts finds `lightbox.js` on more
     pages.
   - `slideFaces` no longer reports small drawing labels as a problem below
@@ -270,9 +275,16 @@ project must do. What it meets:
   variable font and serves all three. A project stylesheet that names one of
   the two removed files has to name `ibm-plex-sans-400-normal-latin.woff2`
   or its `latin-ext` sibling.
-- **`assets/fold-controls.css` is new**, and a chapter-reader page no longer
-  loads `fold-controls.js`. A project check that lists a page's scripts or
-  stylesheets has to follow.
+- **`assets/fold-controls.css` is new**, and a page with the chapter
+  reader's bar no longer loads `fold-controls.js`. A project check that
+  lists a page's scripts or stylesheets has to follow. A page read without
+  JavaScript now shows folds in the kit's fold style; a project stylesheet
+  for `details.fold` still comes before it in the head and loses where both
+  set the same property with the same weight, as it did with JavaScript.
+- **A formula only in a page's title or in a plot-toggle label** keeps the
+  math renderer, like one in the text.
+- **Text at a weight between 400 and 600** in IBM Plex Sans, such as 450 or
+  550, is drawn at that weight; it snapped to 500 or 600 before.
 - **The neighbours of the shown chapter are not dimmed.** In the One
   chapter view they stand at 90% of their size and at full brightness. A
   project style or check that relies on their old opacity of `.55` has to

@@ -178,8 +178,53 @@ async function reviewZoom(browser) {
       return copy.getBoundingClientRect().width / before;
     });
     assert.ok(Math.abs(grown - 2) < 0.01, 'Fingers twice as far apart double the drawing: ' + grown);
+    assert.deepEqual(await page.evaluate(() => { const box = document.querySelector('.lb-overlay');
+      return [box.getAttribute('role'), box.getAttribute('aria-modal'), document.activeElement.className]; }),
+      ['dialog', 'true', 'lb-close'], 'The zoom view is a dialog and its button has the focus');
     await page.click('.lb-close');
     assert.equal(await page.locator('.lb-overlay').count(), 0, 'The button closes the zoom view');
+
+    // Page rules marked important, a look that reads its surroundings, a stretched drawing, a
+    // figure with a ground of its own; figures and pictures inside controls or marked off.
+    const picture = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="#456"/></svg>');
+    await page.setContent(`<!doctype html><style>body{margin:0;background:#101720}
+      .face{--line:rgb(9, 8, 7)} .face svg{width:400px!important;height:100px!important}
+      .face svg .line{stroke:var(--line)!important;stroke-width:2px;vector-effect:non-scaling-stroke}</style><main>
+      <div class="face"><svg id="stretched" viewBox="0 0 100 100" preserveAspectRatio="none" style="display:block">
+        <rect width="100" height="100" fill="#234"/><path class="line" d="M0 0L100 100" fill="none"/></svg></div>
+      <svg id="ground" class="inline-fig" viewBox="0 0 400 200" style="display:block;width:300px;background-color:rgb(255, 255, 255)"><rect width="10" height="10"/></svg>
+      <div data-zoom="off"><svg id="fig-off" class="inline-fig" viewBox="0 0 400 200" style="display:block;width:300px"><rect width="400" height="200" fill="#234"/></svg></div>
+      <a href="#x"><svg id="fig-linked" class="inline-fig" viewBox="0 0 400 200" style="display:block;width:300px"><rect width="400" height="200" fill="#234"/></svg></a>
+      <button type="button" id="holder"><img id="in-button" alt="" src="${picture}" width="200" height="100"></button>
+      <p>text <img id="small" alt="" src="${picture}" width="16" height="16"></p>
+      <div data-zoom="off"><img id="img-off" alt="" src="${picture}" width="200" height="100"></div>
+      <img id="large" alt="" src="${picture}" width="200" height="100"></main><script>${lightbox}</script>`);
+    for (const id of ['fig-off', 'fig-linked', 'in-button', 'small', 'img-off']) {
+      await page.evaluate(which => document.getElementById(which).dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true})), id);
+      assert.equal(await page.locator('.lb-overlay').count(), 0, `${id} does not open the zoom view`);
+    }
+    await page.focus('#holder');
+    await page.evaluate(() => document.querySelector('#stretched .line').dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true})));
+    await page.locator('.lb-overlay svg').waitFor();
+    const stretched = await page.evaluate(() => {
+      const copy = document.querySelector('.lb-overlay svg'), box = copy.getBoundingClientRect();
+      return {stroke: getComputedStyle(copy.querySelector('.line')).stroke, effect: getComputedStyle(copy.querySelector('.line')).vectorEffect,
+        shape: Math.round(box.width / box.height * 100) / 100, width: Math.round(box.width)};
+    });
+    assert.equal(stretched.stroke, 'rgb(9, 8, 7)', 'An important page rule that reads the drawing\'s surroundings does not empty the copy');
+    assert.equal(stretched.effect, 'non-scaling-stroke', 'A line that keeps its width on the page keeps it when enlarged');
+    assert.ok(stretched.shape === 4 && stretched.width > 1400 && stretched.width < 1600,
+      'A stretched drawing keeps its shape on the page and fills the window, whatever size the page forces on it: ' + JSON.stringify(stretched));
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'holder', 'Focus returns to where it was');
+    await page.click('#ground');
+    await page.locator('.lb-overlay svg').waitFor();
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.lb-overlay svg')).backgroundColor), 'rgb(255, 255, 255)',
+      'A figure keeps the ground it brings');
+    await page.keyboard.press('Escape');
+    await page.click('#large');
+    await page.locator('.lb-overlay img').waitFor();
+    await page.keyboard.press('Escape');
   } finally { await page.close(); }
 }
 
