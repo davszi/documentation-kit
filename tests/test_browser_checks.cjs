@@ -209,10 +209,13 @@ async function reviewZoom(browser) {
     const stretched = await page.evaluate(() => {
       const copy = document.querySelector('.lb-overlay svg'), box = copy.getBoundingClientRect();
       return {stroke: getComputedStyle(copy.querySelector('.line')).stroke, effect: getComputedStyle(copy.querySelector('.line')).vectorEffect,
+        stretch: new DOMMatrix(getComputedStyle(copy).transform).a, layout: copy.clientWidth,
         shape: Math.round(box.width / box.height * 100) / 100, width: Math.round(box.width)};
     });
     assert.equal(stretched.stroke, 'rgb(9, 8, 7)', 'An important page rule that reads the drawing\'s surroundings does not empty the copy');
     assert.equal(stretched.effect, 'non-scaling-stroke', 'A line that keeps its width on the page keeps it when enlarged');
+    assert.ok(stretched.stretch === 1 && stretched.layout > 1400,
+      'A drawing is enlarged by its own size and not stretched as a picture, or such a line would thicken with it: ' + JSON.stringify(stretched));
     assert.ok(stretched.shape === 4 && stretched.width > 1400 && stretched.width < 1600,
       'A stretched drawing keeps its shape on the page and fills the window, whatever size the page forces on it: ' + JSON.stringify(stretched));
     await page.keyboard.press('Escape');

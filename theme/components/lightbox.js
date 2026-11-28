@@ -115,7 +115,13 @@
 
     let scale = 1, tx = 0, ty = 0;
     const apply = () => {
-      img.style.setProperty("transform", `translate(${tx}px, ${ty}px) scale(${scale})`, "important");
+      if (!natW) { img.style.setProperty("transform", `translate(${tx}px, ${ty}px) scale(${scale})`, "important"); return; }
+      // A drawing is enlarged by its own size, not stretched as a picture: a
+      // line that keeps its width however large the drawing is
+      // (vector-effect) then keeps it here, as it does on the page.
+      img.style.setProperty("width", natW * scale + "px", "important");
+      img.style.setProperty("height", natH * scale + "px", "important");
+      img.style.setProperty("transform", `translate(${tx}px, ${ty}px)`, "important");
     };
     const fitInit = () => {
       const w = natW || img.naturalWidth, h = natH || img.naturalHeight;

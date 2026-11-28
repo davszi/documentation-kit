@@ -30,6 +30,22 @@ gives the step for each. A minor upgrade can therefore need work: the
 [project conformance check](../../../rules/conformance.md) runs strict lint and
 shows the new warnings.
 
+## 6.1.1 — a drawing's lines keep their width in the zoom view
+
+6.1.1 is a patch release under
+[what a version number promises](#what-a-version-number-promises): it
+corrects a defect of 6.1.0 and needs no migration step.
+
+The zoom view of 6.1.0 enlarged a drawing as it enlarges a picture, by
+stretching it. A drawing whose lines are set to keep their width however
+large it is drawn (`vector-effect: non-scaling-stroke`) had them stretched
+with it: on a consuming project a slide face's chart with lines of 1 to 4
+px opened with lines about 15 times as thick and dots 165 px across. The
+zoom view now enlarges a drawing by its own size, so such lines keep their
+width as they do on the page; a picture is stretched as before. The defect
+was in the capture looked at before 6.1.0 was tagged and was taken for a
+true enlargement of a small chart.
+
 ## 6.1.0 — Open work in the menu of a locked site
 
 6.1.0 is a minor release under

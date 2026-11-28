@@ -2,6 +2,27 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-11-28 — 6.1.1 prepared: the zoom view thickened lines that keep their width
+
+- Found within the hour of the tag `v6.1.0`, by the agent that moved
+  adaptation to it: the line chart of a slide face on "Cursor study v2"
+  opens in the zoom view with its lines about 15 times as thick as on the
+  page, dots 165 px across. The chart sets `vector-effect:
+  non-scaling-stroke`, and `theme/components/lightbox.js` enlarged a
+  drawing with a CSS scale, which that setting does not offset.
+- This session had the same picture in its own capture before the tag and
+  wrote it off as a true enlargement of a chart with a small viewBox. That
+  was wrong, and the entry "Release 6.1.0" below names the chart as fixed
+  where only its missing colours were fixed.
+- The zoom view now sets a drawing's width and height to its enlarged size
+  and moves it with a translation; a picture is scaled as before. The
+  kit's browser check asserts that an opened drawing carries no scale and
+  has its enlarged size as its own. Looked at on the scratch clone of
+  adaptation: the chart opens with thin lines.
+- `VERSION`, the migration guide and the three records that name the
+  current release say 6.1.1. Nothing is tagged or pushed; the release waits
+  for the owner's word and for the full check on this commit.
+
 ## 2026-11-28 — Release 6.1.0
 
 - The owner gave the word for the release on this day, after looking at
