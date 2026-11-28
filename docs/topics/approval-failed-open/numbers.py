@@ -296,7 +296,7 @@ OTHER = [
     ("21,413", "words", "checked: `git show c0684183:docs/open/platform-refactor/README.md | wc -w`"),
     ("103,809", "bytes", "checked: `git cat-file -s c0684183:docs/open/vehicle-and-training-design-review.md`"),
     ("11,389 files from 616 runs; 639 named entries", "files, runs", "checked: commit message of ADP `0c1c2b99` (2026-11-12)"),
-    ("53", "frozen documents", "kit worklog 2026-11-11 and `docs/open/simplify-frozen-record-machinery.md`; matches `loc_1018`"),
+    ("53", "frozen documents", "kit worklog 2026-11-11 and `docs/open/simplify-frozen-record-machinery.md` in Git at `5c5a911`; matches `loc_1018`"),
     ("164 of 3,946", "links needing the path adapter", "kit worklog 2026-11-11, measured on ADP `origin/main` at `7d85f2a4` by two sessions; not rechecked"),
     ("52 of 53", "documents whose bytes Git returns", "kit worklog 2026-11-11; not rechecked"),
     ("10,125 / 7,194", "lines of attended-only code / tests", "ADP record `docs/topics/attended-sessions/attended-sessions.md` at `b68a1d02` (deleted in `3197ab3e`), section What it costs; not rechecked"),

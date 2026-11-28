@@ -13,8 +13,12 @@ does, and this record with its route when the last one goes.
   screen readers are not tested. The lock runs on a GitHub Pages host:
   deivid unlocked adaptation's live site in Firefox on a Windows PC and
   reported on 2026-11-23 "the unlocking works". Which of the two passwords
-  he used, and the Firefox version, are not recorded. The Presentation view
-  and the Reference tree outside the lock suite were run in Chromium only.
+  he used, and the Firefox version, are not recorded. On 2026-11-28 the lock
+  suite passed again in both, with the compressed files of 6.1.0, and so did
+  the reviews of the zoom view and of the reader's work in
+  `tests/test_browser_checks.cjs`, which take `DOCS_BROWSER` from 6.1.2. The
+  Presentation view and the Reference tree outside the lock suite were run
+  in Chromium only.
   Closes with one pass in real Safari on a locked site that is live.
 - **A locked page replaced while its lock page loads.** In Chromium such
   a page sometimes ran none of its scripts; 5.5.2 waits for the lock page's
@@ -38,19 +42,6 @@ does, and this record with its route when the last one goes.
   notes count the reader's bar only, so on a site with a Reference section
   they name a chapter "Repo tree label" by `repo-tree-label`. Closes when
   the three read headings through one function.
-- **Text size on a project's pages.** From 5.5.0 the theme keeps all its
-  text at 11 px or more and `tests/test_text_size.cjs` checks the kit's own
-  site. No project was checked: how much of a project's own text is smaller
-  is not known, and `sub` and `sup` outside formulas count as small text.
-  Closes when one project runs `assertTextSize` on its pages.
-- **ADP with the automatic listing.** ADP's tracked files hold about 6.6 GB
-  (6,591,531,630 bytes in the local checkout on 2026-11-15), and its site
-  has not been built with the automatic listing on. Only its 331 tracked
-  Markdown files were used, in a scale test of the 5.0.0 default. From 5.1.0
-  the default lists `docs/` only; ADP's 230 experiment records are listed
-  when it names `experiments`. Closes at ADP's upgrade, which starts with
-  the first step of the
-  5.1.0 migration guide, in the repository at the tag `v5.9.0`.
 
 ## Known limits, not fixed
 
@@ -85,12 +76,3 @@ does, and this record with its route when the last one goes.
   using an `id` that the kit's own components look up. The list is written
   by hand in `tooling/source_pages.py` and can go stale when a component
   gains an id.
-
-## Owed by a project
-
-- **adaptation's drawing labels.** The browser check fails a face whose
-  drawing labels render below 11 px. On a clone of adaptation at `e28472e`,
-  built with this kit, 14 of its 33 faces carry inline SVG labels: 7 fail at
-  1600 px, the smallest label at 7.4 px, and all 14 fail at 390 px, the
-  smallest at 2.3 px. adaptation meets this at its upgrade, in the migration
-  step on slide-face checks.

@@ -422,6 +422,7 @@ Interpretation, drawn from the timeline above:
   `docs/open/isaac-lab-in-environment.md` at `b8b80e0b`; commit messages of
   `0c1c2b99` and `b72475d9`.
 - Kit records: [the worklog](../../KIT_WORKLOG.md) from 2026-11-09,
-  [the frozen-record work](../../open/simplify-frozen-record-machinery.md),
+  the frozen-record work, `docs/open/simplify-frozen-record-machinery.md`
+  in Git at `5c5a911`,
   [the 4.0.0 findings](../../open/upgrade-to-4.0.0-findings.md) and
   [the releases record](../releases/releases.md), sections 4.0.0 and 5.0.0.
