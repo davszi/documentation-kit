@@ -95,6 +95,11 @@
     box.addEventListener("click", (e) => {
       if (e.target.closest("img, svg.inline-fig")) manual();
     });
+    // So is reaching a slide with the Tab key: the next turn would hide the
+    // slide that has the focus, or change it under the zoom view it opened.
+    box.addEventListener("focusin", (e) => {
+      if (e.target.closest("img, svg.inline-fig")) manual();
+    });
     // a slide has no height until its picture has loaded or its fold opens, and a new width changes it
     imgs.forEach((im) => im.addEventListener("load", centre));
     window.addEventListener("resize", centre);

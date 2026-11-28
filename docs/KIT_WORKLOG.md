@@ -2,6 +2,72 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-11-29 — 6.1.2 prepared: the zoom view from the keyboard and on a phone
+
+- The owner's word, on 2026-11-28, for a numbered list of what was left
+  after 6.1.1: "we push affter we fix,  7 8 9 do it, 10+ fix it". Point 9
+  and points 10 to 15 are the kit's and are in this entry; the others are
+  the projects'. Nothing is tagged or pushed.
+- Open list (point 9). Four points were read as met in the projects and
+  removed: adaptation names neither `path_resolver` nor
+  `evidence_validator`, and its `layout_paths.py` is gone; its drawing
+  labels pass the check as the rule stands since 6.1.0; Tempo runs
+  `assertTextSize`; ADP builds with the automatic listing. The record of
+  the frozen-record machinery asked to be deleted at that point and is; Git
+  keeps it at `5c5a911`.
+- Zoom view (points 10 to 12), `theme/components/lightbox.js`: it opens
+  from the keyboard, it opens between the close button and the hint line,
+  and its limits are counted from the size a figure opened at. The
+  [release notes](topics/releases/releases.md#612--the-zoom-view-from-the-keyboard-and-on-a-phone)
+  say what a reader meets.
+- The stepper's "3–2 of 8" (point 13) was looked into and is no fault of
+  the columns: in Two chapters a link or the chapter list sends the
+  selected column to the chosen chapter, by design and as the reader's help
+  says. Only the wording changed, to "3 and 2 of 8".
+- Checks for the speed changes of 6.1.0 (point 14). Six trial reversions,
+  one at a time, each made the new check fail: faces changed while they are
+  measured, a bridge measured as it is inserted, every face looked at on
+  every scroll, a look for the top chapter on every scroll event, no flush
+  before a view choice, a carousel that turns off screen. The first
+  carousel check passed its reversion: with two slides and an even number
+  of turns the first slide showed again. It now counts turns.
+- Other engines (point 15), headless on Linux: the reviews of the zoom view
+  and of the reader's work pass in Firefox 153 and WebKit 26.5 with
+  `DOCS_BROWSER`, and so does the lock suite.
+- A reviewer, a separate agent, read `v6.1.1..3c20d5e` and ran it in the
+  three engines. One finding blocked: the new stop made a clicked figure
+  take the focus, and closing the view gave the focus back to the figure,
+  where the reader left the arrow and page keys to it;
+  `tests/own_site_review.cjs` fails on that. Taken from him, all of it:
+  focus returns to where it was before the click; the reader turns chapters
+  from a figure that is only a stop; no role `img` on a drawing with
+  labels, since that role hides them; no stop on what is kept from a screen
+  reader or is part of a formula, whose root sign had become the first stop
+  of a page; a carousel stops turning once a slide has the focus; the line
+  "Enter or Space opens…" is `hidden`, where it made the page 1 px higher
+  than its window; a change of height alone keeps the reader's zoom, for a
+  phone's address bar; focus falls to the nearest part that takes it when
+  the figure is gone; a held key or a key with a modifier opens nothing; a
+  caption names a drawing that has no name. Three sentences of the notes
+  and the rule were not true of the code and are corrected, and checks were
+  added where his reversions passed: hint line, chips beside the close
+  button, the role exception, the focus after a click.
+- Corrected, mine: the notes first said the old hint line broke into four
+  lines on a phone. Measured on 6.1.1 at 390 px it is two lines, 195 px
+  wide. The list this entry answers said Tempo had 22 wrappers that tell a
+  reader to scroll a drawing; its agent found 17, and 9 more of the same
+  kind without that wording.
+- Found through Tempo and left open: `figure()` in
+  `tooling/svg_figures.py` writes that scroll region around every drawing.
+  Changing it makes pages generated with it stale, so it is on the
+  [open list](open/known-open-after-5.0.0.md) for a release with a
+  migration step.
+- Not checked: Safari, a real phone and a screen reader; the effect of the
+  role `img` on labels is read from Chromium's accessibility tree. A
+  project's own style rules keyed on `role` or `tabindex`, and its own
+  checks. The full check runs on this commit; the release entry will state
+  its result.
+
 ## 2026-11-28 — Release 6.1.1
 
 - The owner gave the word for the release on this day: "Yes, release

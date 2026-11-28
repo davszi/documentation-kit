@@ -242,7 +242,7 @@ async function reviewReaderWork(browser) {
   const show = await browser.newPage({viewport:{width:800, height:600}});
   try {
     await show.setContent(`<!doctype html><style>body{margin:0}</style><main><div style="height:3000px"></div>
-      <div class="fig-carousel" data-interval="60"><img id="a" alt="" src="${picture('#234')}"><img id="b" alt="" src="${picture('#432')}"></div>
+      <div class="fig-carousel" data-interval="120"><img id="a" alt="" src="${picture('#234')}"><img id="b" alt="" src="${picture('#432')}"></div>
       </main><script>${carousel}</script>`);
     // Turns are counted: with two slides, every second turn shows the first again.
     await show.evaluate(() => { window.__turns = 0;
@@ -251,6 +251,10 @@ async function reviewReaderWork(browser) {
     assert.equal(await show.evaluate(() => window.__turns), 0, 'A carousel the window does not show does not turn');
     await show.evaluate(() => document.querySelector('.fig-carousel').scrollIntoView());
     await show.waitForFunction(() => window.__turns >= 2, null, {timeout: 5000});
+    // A slide that takes the focus, as a stop of the zoom view does, ends the turning.
+    const turns = await show.evaluate(() => { document.querySelector('.fig-carousel > .fc-active').dispatchEvent(new FocusEvent('focusin', {bubbles:true})); return window.__turns; });
+    await show.waitForTimeout(500);
+    assert.equal(await show.evaluate(() => window.__turns), turns, 'A carousel with the focus on a slide does not turn');
   } finally {await show.close();}
 }
 
@@ -321,8 +325,15 @@ async function reviewZoom(browser) {
       <button type="button" id="holder"><img id="in-button" alt="" src="${picture}" width="200" height="100"></button>
       <p>text <img id="small" alt="" src="${picture}" width="16" height="16"></p>
       <div data-zoom="off"><img id="img-off" alt="" src="${picture}" width="200" height="100"></div>
-      <img id="large" alt="" src="${picture}" width="200" height="100"></main><script>${lightbox}</script>`);
-    for (const id of ['fig-off', 'fig-linked', 'in-button', 'small', 'img-off']) {
+      <figure><svg id="labelled" viewBox="0 0 400 200" style="display:block;width:300px"><rect width="400" height="200" fill="#234"/><text x="20" y="100">a label</text></svg>
+        <figcaption>Figure 2.  Loss   by step.</figcaption></figure>
+      <svg id="with-link" viewBox="0 0 400 200" style="display:block;width:300px"><rect width="400" height="200" fill="#234"/><a href="#x"><rect width="50" height="50"/></a></svg>
+      <svg id="unread" aria-hidden="true" viewBox="0 0 400 200" style="display:block;width:300px"><rect width="400" height="200" fill="#234"/></svg>
+      <svg id="for-look" role="presentation" viewBox="0 0 400 200" style="display:block;width:300px"><rect width="400" height="200" fill="#234"/></svg>
+      <span class="katex"><svg id="root-sign" viewBox="0 0 400 200" style="display:block;width:300px"><rect width="400" height="200" fill="#234"/></svg></span>
+      <img id="no-alt" alt="" src="${picture}" width="200" height="100">
+      <img id="large" alt="A picture" src="${picture}" width="200" height="100"></main><script>${lightbox}</script>`);
+    for (const id of ['fig-off', 'fig-linked', 'in-button', 'small', 'img-off', 'root-sign']) {
       await page.evaluate(which => document.getElementById(which).dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true})), id);
       assert.equal(await page.locator('.lb-overlay').count(), 0, `${id} does not open the zoom view`);
     }
@@ -343,6 +354,11 @@ async function reviewZoom(browser) {
       'A stretched drawing keeps its shape on the page and fills the window, whatever size the page forces on it: ' + JSON.stringify(stretched));
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'holder', 'Focus returns to where it was');
+    // A real click moves focus to the figure, which is a stop; the view still returns it to where it was before.
+    await page.click('#ground');
+    await page.locator('.lb-overlay svg').waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'holder', 'After a click, focus returns to where it was before the click');
     await page.click('#ground');
     await page.locator('.lb-overlay svg').waitFor();
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.lb-overlay svg')).backgroundColor), 'rgb(255, 255, 255)',
@@ -354,10 +370,16 @@ async function reviewZoom(browser) {
 
     // The keyboard: a figure a reader would enlarge has a stop, Enter and Space open it, Tab stays in the view.
     const stops = await page.evaluate(() => [...document.querySelectorAll('[data-zoom-key]')].map(node => node.id));
-    assert.deepEqual(stops, ['stretched', 'ground', 'large'], 'Figures to enlarge have a stop; icons, switched-off figures and figures inside controls have none');
-    assert.deepEqual(await page.evaluate(() => { const svg = document.getElementById('stretched');
-      return [svg.getAttribute('role'), svg.getAttribute('aria-label'), document.getElementById(svg.getAttribute('aria-describedby')).textContent]; }),
-      ['img', 'Figure', 'Enter opens this figure enlarged.'], 'A drawing with a stop has a role, a name and says what Enter does');
+    assert.deepEqual(stops, ['stretched', 'ground', 'labelled', 'with-link', 'large'],
+      'Figures to enlarge have a stop; icons, switched-off figures, figures inside controls, parts of a formula and figures kept from a screen reader have none');
+    assert.deepEqual(await page.evaluate(() => { const svg = document.getElementById('stretched'), how = document.getElementById(svg.getAttribute('aria-describedby'));
+      return [svg.getAttribute('role'), svg.getAttribute('aria-label'), how.textContent, how.hidden, document.documentElement.scrollHeight <= innerHeight || how.getClientRects().length === 0]; }),
+      ['img', 'Figure', 'Enter or Space opens this figure enlarged.', true, true], 'A drawing with a stop has a role, a name and says what the keys do, in a line that takes no room');
+    assert.deepEqual(await page.evaluate(() => ['labelled', 'with-link'].map(id => { const svg = document.getElementById(id); return [svg.getAttribute('role'), svg.getAttribute('aria-label')]; })),
+      [[null, 'Figure 2. Loss by step.'], [null, 'Figure']], 'A drawing with labels or links inside gets no role that would hide them, and a caption names a drawing');
+    await page.focus('#stretched');
+    await page.keyboard.press('Shift+Enter');
+    assert.equal(await page.locator('.lb-overlay').count(), 0, 'A key with a modifier does not open the zoom view');
     for (const [id, key, copy] of [['stretched', 'Enter', 'svg'], ['ground', ' ', 'svg'], ['large', 'Enter', 'img']]) {
       await page.focus('#' + id);
       await page.keyboard.press(key);
@@ -407,12 +429,17 @@ async function reviewZoom(browser) {
         await phone.locator('.lb-overlay svg').waitFor();
         const at = await phone.evaluate(() => {
           const box = (selector) => { const r = document.querySelector(selector).getBoundingClientRect(); return {left:r.left, right:r.right, top:r.top, bottom:r.bottom}; };
-          return {figure: box('.lb-overlay svg'), shut: box('.lb-close'), hint: box('.lb-hint'), lines: document.querySelector('.lb-hint').getClientRects().length};
+          const hint = document.querySelector('.lb-hint'), range = document.createRange();
+          range.selectNodeContents(hint);
+          return {figure: box('.lb-overlay svg'), shut: box('.lb-close'), hint: box('.lb-hint'), words: hint.textContent, coarse: matchMedia('(pointer: coarse)').matches,
+            lines: new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size};
         });
         const where = `${id} at ${width}x${height}: ${JSON.stringify(at)}`;
         assert.ok(at.figure.top >= at.shut.bottom, 'The figure opens under the close button: ' + where);
         assert.ok(at.figure.bottom <= at.hint.top, 'The figure opens above the hint line: ' + where);
         assert.ok(at.figure.left >= 0 && at.figure.right <= width && at.hint.left >= 0 && at.hint.right <= width, 'Figure and hint stay in the window: ' + where);
+        assert.equal(at.lines, at.coarse || width >= 1000 ? 1 : at.lines, 'The hint is one line where it fits: ' + where);
+        assert.equal(/Esc|scroll/.test(at.words), !at.coarse, 'A touch screen is told what a finger can do, a desk what wheel and keys do: ' + where);
         await phone.keyboard.press('Escape');
       }
       // A turned phone fits the figure again.
@@ -420,7 +447,19 @@ async function reviewZoom(browser) {
       await phone.locator('.lb-overlay svg').waitFor();
       await phone.setViewportSize({width: height, height: width});
       await phone.waitForFunction(() => { const r = document.querySelector('.lb-overlay svg').getBoundingClientRect();
-        return r.right <= innerWidth && r.bottom <= document.querySelector('.lb-hint').getBoundingClientRect().top && r.top >= document.querySelector('.lb-close').getBoundingClientRect().bottom; });
+        return r.right <= innerWidth && r.bottom <= document.querySelector('.lb-hint').getBoundingClientRect().top && r.top >= document.querySelector('.lb-close').getBoundingClientRect().bottom; },
+        null, {timeout: 5000}).catch(() => assert.fail(`A turned window fits the figure again (${width}x${height})`));
+      // A height that changes alone, as when a phone's address bar slides away, keeps what the reader zoomed to.
+      const kept = await phone.evaluate(async (lower) => {
+        const copy = document.querySelector('.lb-overlay svg');
+        copy.dispatchEvent(new WheelEvent('wheel', {deltaY:-100, clientX:100, clientY:100, bubbles:true, cancelable:true}));
+        const zoomed = copy.getBoundingClientRect().width;
+        return [zoomed, lower];
+      }, width - 60);
+      await phone.setViewportSize({width: height, height: width - 60});
+      await phone.waitForTimeout(150);
+      assert.equal(await phone.evaluate(() => document.querySelector('.lb-overlay svg').getBoundingClientRect().width), kept[0],
+        `A change of height alone keeps the reader's zoom (${width}x${height})`);
     } finally { await phone.close(); }
   }
 }
@@ -552,6 +591,8 @@ async function reviewPlotToggleChips(browser) {
         assert.equal(chip.lines, 1, `${width} px: "${chip.label}" stays on one line`);
         assert.ok(chip.left >= 0 && chip.right <= chip.width + 0.5, `${width} px: "${chip.label}" stays inside the window`);
       }
+      const shut = await page.evaluate(() => document.querySelector('.lb-close').getBoundingClientRect().left);
+      assert.ok(zoomed.every(chip => chip.right <= shut), `${width} px: the chips stay clear of the close button`);
       const rows = new Set(zoomed.map(chip => chip.top)).size;
       if (width === 390) assert.ok(rows > 1, '390 px: the zoomed chip bar wraps whole chips onto new rows');
       // A toggle in the zoomed figure still reaches the page figure.

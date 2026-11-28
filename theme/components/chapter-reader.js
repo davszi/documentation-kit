@@ -749,6 +749,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // face (no data-slide-face) and never appears in the built HTML.
   // Focused controls own their keys in every view.
   const keyOwners = 'input, select, textarea, button, a, summary, svg, canvas, video, audio, iframe, [data-reader-horizontal], [contenteditable]:not([contenteditable="false"]), [role="tab"], [role="tablist"], [role="slider"], [role="spinbutton"], [role="textbox"]';
+  // A drawing that is only a stop of the zoom view (lightbox.js) has no keys
+  // of its own beyond Enter and Space, which that script takes first.
+  function ownsKeys(target) {
+    const stop = target?.matches?.('svg[data-zoom-key]') ? target.parentElement : target;
+    return !!stop?.closest?.(keyOwners);
+  }
   let presentBar = null, presentStatus = null, presentControls = null, presentShown = false, presentTrigger = null, idleTimer = 0, fullscreenLeftAt = -1e9;
   const icon = path => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const icons = {
@@ -875,7 +881,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (event.target?.closest('input, select, textarea, [contenteditable]:not([contenteditable="false"])')) return;
       event.preventDefault(); exitPresentation(); return;
     }
-    if (inBar ? [' ', 'Enter'].includes(key) : event.target?.closest(keyOwners)) return;
+    if (inBar ? [' ', 'Enter'].includes(key) : ownsKeys(event.target)) return;
     const body = topics[active].body, smooth = reducedMotion?.matches ? 'instant' : 'smooth';
     const moves = {ArrowRight:active + 1, PageDown:active + 1, ArrowLeft:active - 1, PageUp:active - 1, Home:0, End:topics.length - 1};
     if (key in moves && !event.shiftKey) { event.preventDefault(); if (!event.repeat) presentGo(moves[key]); return; }
@@ -918,7 +924,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (full || event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     if (about.open || help.open || document.querySelector('.lb-overlay') || document.body.classList.contains('reader-nav-open') && !drawerDocked()) return;
-    if (event.target?.closest(keyOwners)) return;
+    if (ownsKeys(event.target)) return;
     event.preventDefault(); move(event.key === 'ArrowRight' ? 1 : -1);
   });
   document.addEventListener('click', event => {

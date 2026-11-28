@@ -33,10 +33,9 @@
       right: 60px; z-index: 1001; margin: 0; pointer-events: none; }
     .lb-overlay .fig-chip { pointer-events: auto; cursor: pointer; }
     /* The line spans the window and wraps in the middle; centred with
-       left: 50% it shrank to half a phone's width and broke into four lines. */
+       left: 50% it shrank to half a phone's width and broke into two lines. */
     .lb-hint { position: fixed; bottom: 14px; left: 4vw; right: 4vw; text-align: center;
       color: var(--caption, #9aa4b2); font-size: 12px; font-family: inherit; pointer-events: none; }
-    .lb-how { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     main img, .card img, .ptab-panel img, svg[data-zoomable] { cursor: zoom-in; }
     [data-zoom-key]:focus-visible { outline: 2px solid var(--accent, #39d2c0); outline-offset: 2px; }
   `;
@@ -49,8 +48,12 @@
     document.removeEventListener("keydown", onKey);
     if (refit) window.removeEventListener("resize", refit);
     refit = null;
-    // Focus goes back to where it was when the view opened.
-    if (before && before.isConnected) before.focus({ preventScroll: true });
+    // Focus goes back to where it was when the view opened; if that is no
+    // longer shown, to the nearest part around it that takes focus.
+    for (let node = before; node && node.isConnected && node !== document.body; node = node.parentElement) {
+      node.focus?.({ preventScroll: true });
+      if (document.activeElement === node) break;
+    }
     before = null;
   }
   function onKey(e) {
@@ -64,9 +67,11 @@
     stops[(at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
   }
 
-  function open(target) {
+  // `from` is where focus was before a click that opened the view: the click
+  // itself moves focus to the figure, which is a stop for the keyboard.
+  function open(target, from = null) {
     close();
-    before = document.activeElement;
+    before = from || document.activeElement;
     overlay = document.createElement("div");
     overlay.className = "lb-overlay";
     overlay.setAttribute("role", "dialog");
@@ -133,7 +138,8 @@
     shut.focus({ preventScroll: true });
 
     // `first` is the size the view opened at; the zoom limits are counted from it.
-    let scale = 1, tx = 0, ty = 0, first = 1;
+    // `moved` says that the reader has zoomed or panned since the figure was fitted.
+    let scale = 1, tx = 0, ty = 0, first = 1, moved = false, fitted = window.innerWidth;
     const within = (wanted) => Math.min(Math.max(wanted, first * NEAR), first * FAR);
     const apply = () => {
       if (!natW) { img.style.setProperty("transform", `translate(${tx}px, ${ty}px) scale(${scale})`, "important"); return; }
@@ -157,14 +163,18 @@
       // A picture is not enlarged past its own pixels to start with; a drawing has none and fills the window.
       const fit = Math.min((window.innerWidth * 0.94) / w, room / h, natW ? Infinity : 1);
       scale = first = fit;
+      moved = false;
+      fitted = window.innerWidth;
       tx = (window.innerWidth - w * scale) / 2;
       ty = top + (room - h * scale) / 2;
       apply();
     };
     if (natW) fitInit();
     img.addEventListener("load", fitInit);
-    // A turned phone or a resized window fits the figure again.
-    refit = fitInit;
+    // A turned phone or a resized window fits the figure again. A phone's
+    // address bar that slides in or out changes the height alone: that keeps
+    // what the reader has zoomed to.
+    refit = () => { if (!moved || window.innerWidth !== fitted) fitInit(); };
     window.addEventListener("resize", refit);
     overlay.addEventListener("wheel", (e) => {
       e.preventDefault();
@@ -174,6 +184,7 @@
       tx = e.clientX - (e.clientX - tx) * (ns / scale);
       ty = e.clientY - (e.clientY - ty) * (ns / scale);
       scale = ns;
+      moved = true;
       apply();
     }, { passive: false });
     // One pointer drags; two pinch, around the point between them.
@@ -201,12 +212,14 @@
         tx = now.x - (pinch.x - pinch.tx) * (ns / pinch.scale);
         ty = now.y - (pinch.y - pinch.ty) * (ns / pinch.scale);
         scale = ns;
+        moved = true;
         apply();
         return;
       }
       if (!drag) return;
       tx = e.clientX - drag.x;
       ty = e.clientY - drag.y;
+      moved = true;
       apply();
     });
     const up = (e) => {
@@ -233,7 +246,9 @@
   const CONTROLS = "a, button, summary, input, select, textarea, label, [role=button], [role=tab], [tabindex]";
   // A picture or drawing inside one of these belongs to it: the click is its own.
   const HOLDERS = "a, button, summary, label, [role=button], [role=tab]";
-  const OUTSIDE = ".lb-overlay, .diagram-wrap, .fig-chips, .reader-bar, .reader-rail, .reader-island, nav, [data-zoom=off]";
+  const OUTSIDE = ".lb-overlay, .diagram-wrap, .fig-chips, .reader-bar, .reader-rail, .reader-island, nav, .katex, [data-zoom=off]";
+  // What is kept from a screen reader, or is there for the look alone, is no stop for the keyboard.
+  const UNREAD = '[aria-hidden="true"], [role=presentation], [role=none], img[alt=""]';
   // How far out and in a figure goes, as multiples of the size it opened at.
   // Counted from there, a drawing with a small coordinate system enlarges as
   // far as one with a large one.
@@ -294,17 +309,23 @@
     if (!how) {
       how = document.createElement("span");
       how.id = "lb-how";
-      how.className = "lb-how";
-      how.textContent = "Enter opens this figure enlarged.";
+      // Not shown and not read in its place; a figure that names it as its description still reads it.
+      how.hidden = true;
+      how.textContent = "Enter or Space opens this figure enlarged.";
       document.body.appendChild(how);
     }
     const brought = [];
     if (figure.matches("svg")) {
-      // A drawing without a role is read as nothing; one without a name gets a plain one.
-      // A drawing with links or controls inside keeps them readable: the role of a picture would hide them.
-      if (!figure.hasAttribute("role") && !figure.querySelector(CONTROLS)) { figure.setAttribute("role", "img"); brought.push("role"); }
+      // A drawing without a role is read as nothing. The role of a picture hides
+      // what is inside it, so a drawing with labels, links or controls gets none.
+      if (!figure.hasAttribute("role") && !figure.querySelector("text, " + CONTROLS)) { figure.setAttribute("role", "img"); brought.push("role"); }
+      // One without a name is named by its caption, or plainly.
       const named = figure.hasAttribute("aria-label") || figure.hasAttribute("aria-labelledby") || figure.querySelector(":scope > title");
-      if (!named) { figure.setAttribute("aria-label", "Figure"); brought.push("name"); }
+      if (!named) {
+        const caption = figure.closest("figure")?.querySelector("figcaption")?.textContent.replace(/\s+/g, " ").trim();
+        figure.setAttribute("aria-label", caption ? caption.slice(0, 160) : "Figure");
+        brought.push("name");
+      }
     }
     if (!figure.hasAttribute("aria-describedby")) { figure.setAttribute("aria-describedby", how.id); brought.push("how"); }
     figure.setAttribute("tabindex", "0");
@@ -317,7 +338,7 @@
   function keyStops() {
     if (!sizes) return;
     document.querySelectorAll("main svg, .card svg, .ptab-panel svg, svg.inline-fig, main img, .card img, .ptab-panel img").forEach(figure => {
-      if (watched.has(figure) || figure.hasAttribute("tabindex") || figure.closest(OUTSIDE) || figure.closest(HOLDERS)) return;
+      if (watched.has(figure) || figure.hasAttribute("tabindex") || figure.closest(OUTSIDE) || figure.closest(HOLDERS) || figure.closest(UNREAD)) return;
       const drawing = figure.matches("svg");
       if (drawing && (figure.parentElement.closest("svg") || !(figure.hasAttribute("viewBox") || figure.classList.contains("inline-fig")))) return;
       watched.add(figure);
@@ -331,6 +352,8 @@
 
   document.addEventListener("keydown", (e) => {
     if (overlay || e.defaultPrevented || (e.key !== "Enter" && e.key !== " ")) return;
+    // A held key would open the view and close it again on its button; a key with a modifier is another command.
+    if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
     const figure = e.target;
     if (!(figure instanceof Element) || !figure.hasAttribute("data-zoom-key")) return;
     const found = figure.matches("svg") ? drawingAt(figure) : pictureAt(figure);
@@ -345,13 +368,19 @@
     if (svg && !svg.hasAttribute("data-zoomable")) svg.setAttribute("data-zoomable", "");
   }, { passive: true });
 
+  // Where focus was when the pointer went down, before the press moved it to a figure.
+  let pressed = null;
+  document.addEventListener("pointerdown", () => { pressed = document.activeElement; }, true);
+
   document.addEventListener("click", (e) => {
+    const from = pressed;
+    pressed = null;
     if (e.target.closest(".fig-chips")) return;  // chip clicks are toggles
     // A click the page already used, or the end of a text selection, opens nothing.
     if (e.defaultPrevented || String(window.getSelection?.() || "")) return;
     const svg = drawingAt(e.target);
-    if (svg) return open(svg);
+    if (svg) return open(svg, from);
     const img = pictureAt(e.target);
-    if (img) open(img.currentSrc || img.src);
+    if (img) open(img.currentSrc || img.src, from);
   });
 })();

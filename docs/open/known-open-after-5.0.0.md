@@ -72,6 +72,14 @@ does, and this record with its route when the last one goes.
   raster image whose first bytes match its suffix. A file that is also valid
   in a second format is packaged; in the final review none ran in Chromium,
   Firefox or WebKit.
+- **The figure helper's scroll region.** `figure()` in
+  `tooling/svg_figures.py` wraps each drawing in a region with a role, a
+  name, `tabindex="0"` and `data-reader-horizontal`, so that a wide drawing
+  could be scrolled with the keys. From 6.1.0 a drawing fits its column and
+  the region scrolls nothing; from 6.1.2 the drawing is itself a stop. A
+  changed helper makes every page a project generated with it stale, so the
+  change waits for a release with a migration step. Tempo replaces the
+  wrapper after the call, in `docs/topics/fsrs-memory/fsrs_memory_figures.py`.
 - **The list of protected ids.** The allowlist keeps a listed file from
   using an `id` that the kit's own components look up. The list is written
   by hand in `tooling/source_pages.py` and can go stale when a component

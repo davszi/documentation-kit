@@ -43,20 +43,32 @@ The zoom view:
 - **It could not be opened from the keyboard.** Only a click or a tap
   opened a picture or drawing. Each one a reader can enlarge is now a stop
   for the Tab key; Enter or Space opens it, Tab stays in the view, Esc
-  closes it and focus returns to the figure. A drawing without a role is
-  given the role `img`, one without a name the name "Figure", and each says
-  what Enter does. A figure too small to enlarge, or not shown, has no stop.
-- **The close button and the hint line lay over the figure's edges.** On a
-  phone held sideways, and for any figure as high as the window, the figure
-  opened under both. It now opens between them. The hint line, which broke
-  into four lines on a phone, spans the window, and on a touch screen says
-  only what a finger can do. A turned phone or a resized window fits the
-  figure again.
+  closes it and focus returns to the figure. After a click or a tap, focus
+  returns to where it was before, as in 6.1.1. A drawing without a role, and
+  without labels, links or controls inside, is given the role `img`; one
+  without a name is named by its caption, or "Figure"; each says what Enter
+  and Space do. A figure too small to enlarge, not shown, kept from a screen
+  reader (`aria-hidden`, an empty `alt`, the role `presentation`) or part of
+  a formula has no stop. In the reader the arrow and page keys go on turning
+  chapters while a figure has the focus. A carousel stops turning once one
+  of its slides has the focus, as it does after a click on one.
+- **The hint line and the close button lay over the figure.** A figure as
+  high as the window, as most are on a phone held sideways, opened with its
+  lower edge under the hint line: 17 px of a square drawing in a window of
+  844 by 390 px. A figure that nearly filled the window, such as a tall
+  drawing on an upright phone, had the close button over its corner. It now opens between the two. The hint line, half the window
+  wide and in two lines on a phone, spans the window, and on a touch screen
+  says only what a finger can do. A turned phone or a resized window fits
+  the figure again; a change of the window's height alone, as when a
+  phone's address bar slides away, keeps what the reader has zoomed to.
 - **How far a drawing enlarged depended on its coordinate system.** The
-  limit was 40 px per unit of the drawing: a chart 100 units wide stopped at
-  about 2.7 times the size it opened at, one of 1,200 units at about 32
-  times. Every figure now goes from a quarter of the size it opened at to 25
+  limit was 40 px per unit of the drawing: in a window 1,600 px wide a chart
+  100 units wide stopped at about 2.7 times the size it opened at, one of
+  1,200 units at about 32 times. Every figure now goes from a quarter of the size it opened at to 25
   times it.
+
+The drawn parts of a formula, such as a wide root sign, no longer open in
+the zoom view.
 
 The reader: in Two chapters, a link or the chapter list can send one column
 to another chapter, so that the left column shows chapter 3 and the right

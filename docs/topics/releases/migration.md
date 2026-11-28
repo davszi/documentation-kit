@@ -219,9 +219,11 @@ Only for a project that comes from 5.7.0 or 5.8.0; 5.9.0 brought these.
 
 For a project that comes from 6.1.1 or earlier. Nothing a project must do.
 What it meets: every picture and drawing a reader can enlarge is a stop for
-the Tab key, with `tabindex="0"` and, on a drawing that had none, the role
-`img` and the name "Figure". A check of a project's own that counts the
-stops of a page, or the elements with a role, sees more of them. A wrapper
+the Tab key, with `tabindex="0"`. A drawing without a name gets one, from
+its caption or "Figure", and a drawing without a role and without labels,
+links or controls inside gets the role `img`. A check of a project's own
+that counts the stops of a page, or the elements with a role, sees more of
+them. A wrapper
 that a project made a stop only so that a wide drawing could be scrolled
 with the keys is no longer needed where the drawing fits its column.
 

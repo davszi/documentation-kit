@@ -123,6 +123,16 @@ function checkFoldsKeysAndDrawer() {
     const target = new FakeElement(tag, page.document);
     assert.ok(!page.key('ArrowRight', {target}).defaultPrevented, `A focused ${tag} keeps its arrow keys`);
   }
+  // A drawing that is only a stop of the zoom view has no arrow keys of its own; inside a link the link has them.
+  const figureStop = new FakeElement('svg', page.document);
+  figureStop.setAttribute('data-zoom-key', '');
+  const linked = new FakeElement('a', page.document);
+  const linkedStop = new FakeElement('svg', page.document);
+  linkedStop.setAttribute('data-zoom-key', '');
+  linked.appendChild(linkedStop);
+  assert.ok(!page.key('ArrowRight', {target: linkedStop}).defaultPrevented, 'A drawing inside a link leaves the arrow keys to the link');
+  assert.ok(page.key('ArrowRight', {target: figureStop}).defaultPrevented, 'An arrow key on a figure that is a stop of the zoom view turns the chapter');
+  page.key('ArrowLeft', {target: figureStop});
   for (const flag of ['defaultPrevented', 'repeat', 'altKey', 'ctrlKey', 'metaKey', 'shiftKey']) {
     page.chapterKey('ArrowRight', {[flag]: true});
     assert.deepEqual(page.visible(), ids([deep]), `An arrow key with ${flag} does not change chapter`);
