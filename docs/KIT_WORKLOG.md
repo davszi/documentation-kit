@@ -2,6 +2,26 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-11-28 — The compacting ask gives the note alone; the person types the command
+
+- The owner used the instruction "Compacting a long session" on the day it
+  was written and reported: "the compact thing dont works if i manualy type
+  /compact first, icant just cop paste". In the Claude desktop app a pasted
+  `/compact …` arrives as ordinary text; he typed `/compact` by itself, and
+  the session was compacted without the note. The harness record shows that
+  run with empty arguments.
+- He agreed to new wording for the third bullet: the ask is the bold line,
+  then the line "Type `/compact`, a space, then paste this note:", then the
+  note alone in a code block. His point: "the message needs to make it
+  clear that i have to ttype /compact myself then paste the msg".
+- The kit's copy,
+  [global-agent-instructions.md](topics/global-agent-instructions/global-agent-instructions.md),
+  carries the new bullet and again equals the owner's file after the three
+  replacements, checked by script. The page's chapter on the instruction
+  says what was tried and why the wording changed; the label in its figure
+  follows.
+- Not checked: whether another harness runs a pasted command.
+
 ## 2026-11-28 — 6.1.1 prepared: the zoom view thickened lines that keep their width
 
 - Found within the hour of the tag `v6.1.0`, by the agent that moved

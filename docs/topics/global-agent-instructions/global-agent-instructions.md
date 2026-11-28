@@ -242,11 +242,13 @@ chat until I ask to enable it again. New chats still start with Caveman.
 - Compacting helps when the session is long, the earlier work is finished
   and the new task does not need its detail. Do not ask before a quick
   answer, for a follow-up to work still in flight, or from a subagent.
-- Put the ask in the last lines of the message, with nothing after it: the
-  bold line "Compact before I start?" and the ready `/compact` command.
-  Its note names what to keep, repeats the new task, and names every job
-  and agent still running: what it is, where its output lands and what to
-  check when it ends.
+- Put the ask in the last lines of the message, with nothing after it, in
+  this order: the bold line "Compact before I start?"; the line "Type
+  `/compact`, a space, then paste this note:"; then the note alone in a
+  code block, without the command. A pasted command is not run as a
+  command, so I type it myself. The note names what to keep, repeats the
+  new task, and names every job and agent still running: what it is, where
+  its output lands and what to check when it ends.
 - I compact and write "go", or I write "go" alone. Either way you start
   then and do not ask again for that task.
 
