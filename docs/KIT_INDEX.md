@@ -50,7 +50,7 @@ shared independent-comparison component.
 [Releases and upgrades](topics/releases/releases.md) owns version changes,
 stable interfaces and what a version number promises. The
 [migration guide](topics/releases/migration.md) moves a consumer on
-5.7.0 or later to the current 6.3.0; it is the only guide the kit keeps.
+5.7.0 or later to the current 6.3.1; it is the only guide the kit keeps.
 
 The extraction record, policy map, source hashes and initial receipts remain at
 the [`v1.1.0` tag](https://github.com/davszi/documentation-kit/tree/v1.1.0).

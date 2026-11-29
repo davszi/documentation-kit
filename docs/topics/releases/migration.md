@@ -1,6 +1,6 @@
 # Migrate to the current version
 
-This is the kit's one migration guide. The current version is 6.3.0; the
+This is the kit's one migration guide. The current version is 6.3.1; the
 [release notes](releases.md) say what each version changed. The guide holds
 every step from 5.7.0 on, and each step says which versions it is for. A
 project on a version before 5.7.0 reads the guides of its versions in the
@@ -23,7 +23,7 @@ removals.
 
    ```bash
    git -C .docs-kit fetch --tags origin
-   git -C .docs-kit checkout v6.3.0
+   git -C .docs-kit checkout v6.3.1
    ```
 
    `requirements.txt` is unchanged, so the documentation environment needs no
@@ -54,7 +54,7 @@ removals.
    path that has moved, correct the URL in `.gitmodules` and run
    `git submodule sync` first.
 
-Done when `git -C .docs-kit describe --tags` prints `v6.3.0` and the build
+Done when `git -C .docs-kit describe --tags` prints `v6.3.1` and the build
 passes. Lint fails while the pinned commit is on none of the kit's remote
 branches; a tag alone does not count. A project that comes from 5.7.0 sees
 the warning of the next step until it has decided.
@@ -270,7 +270,10 @@ What it meets:
   `components`, removes its `<!-- include: components/chapter-reader.html -->`
   line and its `data-reader-title` marker, and writes `reader_title` and
   `reader_unit` in the frontmatter instead. The build then cuts the page
-  into chapters itself. This is a choice, not a step.
+  into chapters itself. This is a choice, not a step. From 6.3.1 the page's
+  own About box, a `<details class="topic-overview">` before its first
+  chapter, stays the reader's About box; in 6.3.0 it opened the first
+  chapter.
 
 ## New in 6.2.0
 

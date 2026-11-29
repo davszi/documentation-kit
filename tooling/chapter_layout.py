@@ -103,17 +103,25 @@ def _without_attribute(markup: str, name: str) -> str:
 def adapt_sections(content: str, toc: list, *, group: str | None = None, reserved_ids: set | None = None,
                    opening: str = "warn"):
     """Return wrapped chapters, generated TOC entries and the original page title."""
+    return _adapt_sections(content, toc, group=group, reserved_ids=reserved_ids, opening=opening, lift_about=False)[:3]
+
+
+def _adapt_sections(content: str, toc: list, *, group: str | None = None, reserved_ids: set | None = None,
+                    opening: str = "warn", lift_about: bool = True):
+    """As `adapt_sections`, and the page's own About box as a fourth value, cut out of the chapters when lifted."""
     structure = Structure(content)
     roots = structure.roots
     # Some legacy pages have a single styling host around the whole document.
     # Retain it as a display-contents host; neither its selectors nor content move.
     if len(roots) == 1 and roots[0].tag in {"div", "article"}:
         host = roots[0]
-        inside, entries, title = adapt_sections(
-            content[host.opening_end:host.closing_start], toc, group=group, reserved_ids=reserved_ids, opening=opening)
+        # The host's selectors reach an About box written inside it, so that box stays where it is.
+        inside, entries, title, _ = _adapt_sections(
+            content[host.opening_end:host.closing_start], toc, group=group, reserved_ids=reserved_ids, opening=opening,
+            lift_about=False)
         opening = content[host.start:host.opening_end]
         opening = opening[:-1] + ' data-reader-host="">'
-        return opening + inside + content[host.closing_start:host.end], entries, title
+        return opening + inside + content[host.closing_start:host.end], entries, title, ""
 
     main = {href[1:]: text for text, href in toc
             if not text.startswith("-") and href.startswith("#") and href != "#top"}
@@ -153,8 +161,13 @@ def adapt_sections(content: str, toc: list, *, group: str | None = None, reserve
     page_title = content[title_node.start:title_node.end] if title_node else ""
     first = boundaries[0][0] if boundaries else len(content)
     introduction = content[:first]
-    if title_node:
-        introduction = introduction[:title_node.start] + introduction[title_node.end:]
+    # A page's own About box, written before its first chapter, is the reader's About box: it is no opening
+    # text of the first chapter. The first such box is taken, as the reader shows one.
+    about_node = next((node for node in roots if node.start < first and node.tag == "details"
+                       and "topic-overview" in node.attrs.get("class", "").split()), None) if lift_about else None
+    about = content[about_node.start:about_node.end] if about_node else ""
+    for node in sorted((node for node in (title_node, about_node) if node), key=lambda node: node.start, reverse=True):
+        introduction = introduction[:node.start] + introduction[node.end:]
     existing_ids = {node.attrs["id"] for root in roots for node in root.descendants()
                     if node.attrs.get("id")}
     existing_ids.update(reserved_ids or ())
@@ -218,17 +231,19 @@ def adapt_sections(content: str, toc: list, *, group: str | None = None, reserve
         wrap(anchor.attrs["id"], title, body, own_group)
     if not entries:
         raise ValueError("No readable chapters found")
-    return "".join(chapters), entries, page_title
+    return "".join(chapters), entries, page_title, about
 
 
 def reader_page(chunks: list[tuple[str | None, str]], toc: list, title: str, toolbar: str, *, opening: str = "warn",
                 reader_title: str | None = None, unit: str | None = None):
-    sections, entries, titles = [], [], []
+    sections, entries, titles, about = [], [], [], ""
     reserved = {identifier for _, content in chunks for identifier in re.findall(r'\bid="([^"]+)"', content)}
     for group, content in chunks:
         if not content.strip():
             continue
-        markup, links, heading = adapt_sections(content, toc, group=group, reserved_ids=reserved, opening=opening)
+        markup, links, heading, own_about = _adapt_sections(content, toc, group=group, reserved_ids=reserved,
+                                                            opening=opening, lift_about=not about)
+        about = about or own_about
         reserved.update(href[1:] for _, href in links)
         reserved.update(re.findall(r'class="reader-opening" id="([^"]+)"', markup))  # a joined opening has no entry
         sections.append(markup)
@@ -240,9 +255,15 @@ def reader_page(chunks: list[tuple[str | None, str]], toc: list, title: str, too
     # chapter links. The controller puts each under its containing chapter.
     entries.extend([text if text.startswith("-") else "-" + text, href]
                    for text, href in toc if href not in public and href != "#top")
-    overview = ('<details class="topic-overview" open>\n'
-                '<summary data-reader-generated="">' + html.escape(title) + ' · About this page</summary>\n'
-                + "\n".join(titles) + '\n</details>\n')
+    if about:
+        # The page wrote its own About box. A page title outside it joins it, after its summary.
+        summary = re.search(r"</summary\s*>", about)
+        cut = summary.end() if summary else about.index(">") + 1
+        overview = about[:cut] + "".join("\n" + heading for heading in titles) + about[cut:] + "\n"
+    else:
+        overview = ('<details class="topic-overview" open>\n'
+                    '<summary data-reader-generated="">' + html.escape(title) + ' · About this page</summary>\n'
+                    + "\n".join(titles) + '\n</details>\n')
     config = ('<div hidden data-reader-adapted="" data-reader-title="' + html.escape(reader_title or title, quote=True) + '"'
               + (' data-reader-unit="section"' if unit == "section" else "") + '></div>\n')
     return config + overview + toolbar + "\n".join(sections), entries

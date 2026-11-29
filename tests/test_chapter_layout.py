@@ -132,6 +132,44 @@ class ChapterLayoutTests(unittest.TestCase):
         self.assertIn('A long page title · About this page', named)
         self.assertNotIn('data-reader-unit', reader_page([(None, text)], [], 'T', '', unit='chapter')[0])
 
+    def test_a_pages_own_about_box_is_the_readers_about_box(self):
+        box = ('<details class="topic-overview" open><summary>Guide · About this page</summary>'
+               '<h1 id="name">Guide</h1><p class="meta">What the page is for.</p></details>')
+        chapters = '<section class="card" id="one"><h2>One</h2><p>Body.</p></section>'
+        markup, toc = reader_page([(None, box + chapters)], [['One', '#one']], 'Guide', 'TOOLBAR')
+        # One About box, the page's own, whole, ahead of the reader's bar: no generated one beside it.
+        self.assertEqual(markup.count('class="topic-overview"'), 1)
+        self.assertIn(box + '\nTOOLBAR', markup)
+        self.assertNotIn('data-reader-generated', markup)
+        # It is no opening text of the first chapter, so nothing warns and the chapter starts with its own text.
+        self.assertNotIn('reader-opening', markup)
+        self.assertEqual([href for _, href in toc], ['#one'])
+        # Other text before the first chapter still opens that chapter.
+        mixed, _ = reader_page([(None, box + '<p>Two words.</p>' + chapters)], [['One', '#one']], 'Guide', 'TOOLBAR')
+        self.assertIn(box + '\nTOOLBAR', mixed)
+        self.assertIn('data-reader-opening="2"', mixed)
+        self.assertNotIn('What the page is for', mixed[mixed.index('reader-opening'):])
+        # A page title written outside the box joins it, after its summary.
+        titled, _ = reader_page([(None, '<h1 id="t">Title</h1>' + box + chapters)], [['One', '#one']], 'Guide', '')
+        self.assertIn('About this page</summary>\n<h1 id="t">Title</h1><h1 id="name">Guide</h1>', titled)
+        self.assertEqual(titled.count('<h1 id="t">'), 1)
+
+    def test_an_about_box_inside_a_styling_host_stays_there(self):
+        box = '<details class="topic-overview" open><summary>About</summary><p>Scoped text.</p></details>'
+        text = '<div class="contract-review">' + box + '<section class="card" id="one"><h2>One</h2></section></div>'
+        markup, _ = reader_page([(None, text)], [['One', '#one']], 'Guide', '')
+        host = markup[markup.index('data-reader-host'):]
+        self.assertIn(box, host)
+        self.assertIn('data-reader-generated', markup[:markup.index('data-reader-host')])
+
+    def test_only_the_first_about_box_is_taken(self):
+        first = '<details class="topic-overview"><summary>A</summary><p>First.</p></details>'
+        second = '<details class="topic-overview"><summary>B</summary><p>Second.</p></details>'
+        chunks = [(None, first + '<h2 id="one">One</h2>'), ('Group', second + '<h2 id="two">Two</h2>')]
+        markup, _ = reader_page(chunks, [], 'Guide', 'TOOLBAR')
+        self.assertIn(first + '\nTOOLBAR', markup)
+        self.assertGreater(markup.index(second), markup.index('TOOLBAR'))
+
     def test_an_opening_is_marked_for_lint_unless_kept_or_a_record(self):
         text = '<h1>A guide</h1><p>Three words here.</p><section class="card" id="one"><h2>One</h2><p>Body.</p></section>'
         toc = [['One', '#one']]

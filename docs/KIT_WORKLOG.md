@@ -2,6 +2,28 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-11-29 — 6.3.1 prepared: a page's own About box stays the About box
+
+- Found on the first use of 6.3.0. A project moved four pages from their
+  own reader to the automatic chapter layout. The owner had chosen that
+  the pages keep their content ("for now jjust move"), and the comparison
+  of the built pages showed one change a reader sees: each page's About
+  box, a `<details class="topic-overview">` before the first chapter, sat
+  at the top of the first chapter, and the reader's About panel was empty.
+- Cause: the layout took everything before the first chapter for opening
+  text, and generated an About box that holds only a page title written
+  outside any element. Fix: the first such box of a page is used in place
+  of the generated one; a page title outside it joins it after its
+  summary. A box inside a single styling element around the page is not
+  moved, because that element's selectors reach it.
+- Checked on the project's four pages built with this commit: one About
+  box each, ahead of the reader's bar, none in a chapter. Three tests in
+  `tests/test_chapter_layout.py`.
+- Changed: `tooling/chapter_layout.py`, `rules/site/authoring.md`, the
+  release notes and the migration guide. No reviewer read this change.
+- Not released while this entry is written: the tag and the push wait for
+  the owner's word.
+
 ## 2026-11-29 — Release 6.3.0
 
 - The owner gave the word for the release on this day. Told that moving

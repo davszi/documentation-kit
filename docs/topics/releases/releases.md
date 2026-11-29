@@ -30,6 +30,21 @@ gives the step for each. A minor upgrade can therefore need work: the
 [project conformance check](../../../rules/conformance.md) runs strict lint and
 shows the new warnings.
 
+## 6.3.1 — a page's own About box stays the About box
+
+6.3.1 is a patch release under
+[what a version number promises](#what-a-version-number-promises). It
+corrects one defect of 6.3.0, and a project has nothing to do.
+
+6.3.0 said a page that brings its own reader can leave it for the common
+way. Four pages of one project did, and each showed its About box at the
+top of its first chapter: the build took a `<details class="topic-overview">`
+written before the first chapter for opening text, joined it to that
+chapter, and put an empty box of its own in the reader's About panel. The
+build now uses the page's box as the About box, as the page's own reader
+did. Other text before the first chapter still opens that chapter. A box
+inside a single styling element around the whole page stays where it is.
+
 ## 6.3.0 — one choice of Also show for the site, chapter groups on every page
 
 6.3.0 is a minor release under
