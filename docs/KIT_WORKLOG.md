@@ -2,6 +2,26 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-11-29 — Release 6.2.0
+
+- The owner gave the word for the release on this day: "Yes, release
+  6.2.0".
+- What it holds is in the three entries below and in the
+  [release notes](topics/releases/releases.md#620--the-zoom-view-from-the-keyboard-and-on-a-phone):
+  the zoom view from the keyboard and on a phone, the stepper's wording,
+  the figure helper's plain box with its migration step, two approval
+  rules, the records' "the owner", checks for the speed changes of 6.1.0.
+- Two reviewers, separate agents, read it in two parts: `v6.1.1..3c20d5e`
+  in three engines, where one finding blocked and was fixed, and the helper
+  step alone, where nothing blocked. The commit with the two rules and the
+  changed name was not read by a reviewer; lint, the unit tests and the
+  full check ran on it, and its two changed pages were looked at in a wide
+  and a narrow window.
+- The full check passed on `5cc8775`, `5da1858` and `ce2fdc1`, and ran on
+  this commit before the tag.
+- Not checked: Safari, a real phone and a screen reader; the projects'
+  generators with the changed helper, which each project's upgrade runs.
+
 ## 2026-11-29 — Two approval rules decided; the records say "the owner"
 
 - The owner answered a list of open decisions by number. For the two
