@@ -2,6 +2,27 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-11-29 — Release 6.3.1
+
+- The owner gave the word for the release on this day. Asked "Tag and push
+  kit 6.3.1, then pin it in ADP and push ADP?", he answered: "Yes, both".
+- What it holds is in the entry below and in the
+  [release notes](topics/releases/releases.md#631--a-pages-own-about-box-stays-the-about-box):
+  one corrected defect of 6.3.0, in the automatic chapter layout.
+- The first commit of the change failed two tests of
+  `tests/test_slide_faces.py`, which call `adapt_sections` and take three
+  values from it; the change had made it return four. It was committed
+  before the whole test suite ran. Corrected before anything was pushed:
+  `adapt_sections` returns three values as before and leaves an About box
+  in place, and the layout's own function carries the fourth.
+- No reviewer read the change. The unit tests and the full check ran on
+  it, and the full check ran on this commit before the tag. One of the
+  project's four pages was looked at in a window 1,600 px wide, built with
+  the change: the About panel holds the page's text and the first chapter
+  starts with its own.
+- Not checked: the other three pages by eye; a narrow window; Safari, a
+  real phone and a screen reader.
+
 ## 2026-11-29 — 6.3.1 prepared: a page's own About box stays the About box
 
 - Found on the first use of 6.3.0. A project moved four pages from their
