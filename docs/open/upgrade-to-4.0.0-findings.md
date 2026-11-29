@@ -20,7 +20,7 @@ one-face-per-chapter check in lint, and the measurements of stacked faces in
 
 ## Still owed
 
-deivid decided on 2026-11-14 that faces need a layout of their own, "made as
+The owner decided on 2026-11-14 that faces need a layout of their own, "made as
 if the creator was an expert designer", and the rule says so. Owed: a trial
 of the changed rule on a few of adaptation's faces, to see whether it
 produces better faces and not only finds weak ones.

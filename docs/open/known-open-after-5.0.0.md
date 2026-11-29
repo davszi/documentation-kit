@@ -11,7 +11,7 @@ does, and this record with its route when the last one goes.
   page lock's browser suite was also run by hand in Firefox 153 and WebKit
   26.5 on Linux and passes there. Safari on macOS or iOS, real phones and
   screen readers are not tested. The lock runs on a GitHub Pages host:
-  deivid unlocked adaptation's live site in Firefox on a Windows PC and
+  the owner unlocked adaptation's live site in Firefox on a Windows PC and
   reported on 2026-11-23 "the unlocking works". Which of the two passwords
   he used, and the Firefox version, are not recorded. On 2026-11-28 the lock
   suite passed again in both, with the compressed files of 6.1.0, and so did
@@ -67,7 +67,7 @@ does, and this record with its route when the last one goes.
 - **Tags shown as text on listed pages.** The allowlist for automatically
   listed pages does not admit `<center>`, `<figure>` or `<picture>`; a
   record that uses one shows the tag as literal text. Admitting them is a
-  product choice for deivid.
+  product choice for the owner.
 - **Image files with a second format inside.** A listed page packages a
   raster image whose first bytes match its suffix. A file that is also valid
   in a second format is packaged; in the final review none ran in Chromium,

@@ -148,9 +148,11 @@ Interpretation, from this timeline:
 - Whether the new rules change what agents build has not been observed.
 - The developer's hours were never recorded. The 18 attended sessions ran
   13,640.3 s in total; that is their run time, not his time.
-- Under discussion, not rules: an approval covers only what the ask said; an
-  ask states the size of what it would build. Both are open questions for the
-  developer in [approval scope and ask size](../../open/approval-scope-and-ask-size.md).
+- Two ideas that were under discussion are rules since 2026-11-29, by the
+  developer's decision: [an approval covers](../../../rules/engineering/delivery.md#what-an-approval-covers)
+  the ask and the work it plainly needs, and an ask for supporting code
+  [states its size](../../../rules/engineering/code.md#name-the-need-first).
+  Whether they change what agents build has not been observed either.
 - The approval search reads keywords; a hand check found 24 of 25 matches to
   be real approvals.
 

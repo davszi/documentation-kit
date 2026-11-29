@@ -91,7 +91,7 @@ class TabTitles(unittest.TestCase):
 
     @unittest.skipUnless(HAS_CRYPTOGRAPHY, 'cryptography is not installed; pip install -r requirements-lock.txt')
     def test_a_lock_page_reveals_nothing_not_even_the_site_title(self):
-        # deivid's decision: a lock page shows "Locked page" and no name of the site or the page.
+        # The owner's decision: a lock page shows "Locked page" and no name of the site or the page.
         out = self.folder / 'site'
         env = dict(os.environ, DOCSITE_GENERAL_PASSWORD='general secret', DOCSITE_REFERENCE_PASSWORD='reference secret')
         result = docsite('publish', '--project', self.root, '--out', out, env=env)

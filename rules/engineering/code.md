@@ -56,7 +56,12 @@ did". Then read the project's [capability map](#the-capability-map).
   needs seen but not built, with the date and where it came up. Stop building
   and bring the person three options: build it once as a tool in the tooling
   tree, build the minimum inside the experiment, or do not build it. Give for
-  each option what it would take and what it leaves out.
+  each option what it would take and what it leaves out, and its size: the
+  files it would add and an estimate of their lines. In an experiment that
+  figure stands next to the
+  [running total](../experiments/workflow.md#show-the-total). A short answer
+  to a long proposal approves more than the person read; the size is what
+  they can weigh at a glance.
 
 In a project without tooling, whose `tooling_roots` is `[]`, no need is
 listed yet, so every need goes to the person; the first one recorded goes

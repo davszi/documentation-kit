@@ -249,7 +249,11 @@ Only for a project that comes from 5.7.0 or 5.8.0; 5.9.0 brought these.
 
 For a project that comes from 6.1.1 or earlier. Beyond the
 [step above](#regenerate-figures-written-with-the-kits-helper), nothing a
-project must do. What it meets: every picture and drawing a reader can enlarge is a stop for
+project must do. Two rule sentences are new and apply to work from now on:
+[what an approval covers](../../../rules/engineering/delivery.md#what-an-approval-covers)
+and the size in an ask for supporting code, in
+[name the need first](../../../rules/engineering/code.md#name-the-need-first).
+What else it meets: every picture and drawing a reader can enlarge is a stop for
 the Tab key, with `tabindex="0"`. A drawing without a name gets one, from
 its caption or "Figure", and a drawing without a role and without labels,
 links or controls inside gets the role `img`. A check of a project's own

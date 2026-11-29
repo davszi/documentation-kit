@@ -54,7 +54,7 @@ and `capability_map.py`. Node scripts under `tests/` load
 Each entry is a need that was noticed and not built, with the decision. An
 entry without a decision says where the question waits. Seen 2026-11-15 in
 adaptation's report on its slide faces; decided 2026-11-15 by the kit's
-maintaining session, not by deivid, which deivid allowed with "you can
+maintaining session, not by the owner, which the owner allowed with "you can
 settle them but with evaling if its worth even adding cuz we're bloating the
 docs":
 

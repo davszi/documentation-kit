@@ -2,6 +2,35 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-11-29 — Two approval rules decided; the records say "the owner"
+
+- The owner answered a list of open decisions by number. For the two
+  questions from the approval record he was offered, as the recommendation,
+  "an approval covers the ask and the work it plainly needs; a new tool or
+  module needs its own ask" and "only an ask for supporting code states its
+  size", and answered: "10 both". The questions as asked, with the options
+  not taken, are in Git at `docs/open/approval-scope-and-ask-size.md` at
+  `d451557`; the file and its route are deleted.
+- The first is a new section,
+  [what an approval covers](../rules/engineering/delivery.md#what-an-approval-covers).
+  A case of the same day stands behind its example: an agent asked to make a
+  project's pages lighter built a shared tool for all its figure generators
+  and reported it afterwards; the owner kept the tool.
+- The second is two sentences in
+  [name the need first](../rules/engineering/code.md#name-the-need-first):
+  each of the three options states the files and an estimate of the lines.
+- The approval record, its background and its page said both were under
+  discussion. They now say what was decided; the page's last chapter has a
+  new headline, the same address `#open`, and the row reads "Decided".
+- For the user name in the kit's public records the recommendation was to
+  replace it with "the owner" in all files as they stand and to leave Git
+  history; the owner answered "9 replace it". 232 places in 9 files are
+  changed, 212 of them in this worklog, which is otherwise append-only; a
+  home path in one old entry is shortened to `~`. The licence keeps the
+  owner's legal name, and commits keep their author.
+- Not checked: no test keeps the name out of future text; such a test would
+  have to contain it.
+
 ## 2026-11-29 — The prepared 6.1.2 becomes 6.2.0: the figure helper writes a plain box
 
 - The owner was asked whether the figure helper's scroll region should wait
@@ -1489,7 +1518,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-27 — Release 5.8.0
 
-- deivid gave the go: "Yes, release 5.8.0". The ask named what the go
+- The owner gave the go: "Yes, release 5.8.0". The ask named what the go
   covers: moving `main` to the release commit, the tag `v5.8.0` and the
   push, which rebuilds the kit's own site. It gave the size against 5.7.0
   at `f935ba8`: 17 files, 344 lines added, 30 removed, and the result of
@@ -1532,8 +1561,8 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   Pages workflow passed, and the live site shows the new reader, the new
   tab titles and the 5.7.0 note. The branches `release-5.7.0`,
   `reader-5.7.0` and `fix-5.6.2` and the local preview folder are deleted,
-  the last three on deivid's "Yes, delete them".
-- deivid asked what the rule about introductions and 600 is, then why the
+  the last three on the owner's "Yes, delete them".
+- The owner asked what the rule about introductions and 600 is, then why the
   reader makes Introduction chapters at all: "it ends in situations where i
   have these small slides ... without any images and not filling the
   screen". Measured in ADP's built site of 26 November: ten topic pages
@@ -1549,11 +1578,11 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   it. Records get no warning. A page without chapters is unchanged.
 - Two tests expected an Introduction chapter and now expect the joined
   text; each says so in a comment.
-- Not pushed and not tagged. Release waits for deivid's go.
+- Not pushed and not tagged. Release waits for the owner's go.
 
 ## 2026-11-26 — Release 5.7.0
 
-- deivid gave the go: "Yes, release 5.7.0". The ask named what the go
+- The owner gave the go: "Yes, release 5.7.0". The ask named what the go
   covers: moving `main` to the release commit, the tag `v5.7.0` and the
   push, which publishes the kit's own site with the new reader. It gave the
   size against 5.6.1 at `011b0a2`: 56 files, 3,233 lines added, 643
@@ -1599,13 +1628,13 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-26 — 5.7.0 on one branch: the new reader joined with the site colours
 
-- One release, by deivid's decisions in order. On the id fix: "well maybe
+- One release, by the owner's decisions in order. On the id fix: "well maybe
   make it one relase not 2". On the order of reader and palette: "Palette
   first". On releasing the id fix alone before both: "No, keep it with the
   reader". On one release for palette and reader, owned by the kit owner's
   session: "Yes, combine here". There is no 5.6.2 tag; its two entries below
   describe the id fix that ships here.
-- The reader. deivid compared adaptation's home page with a chapter and
+- The reader. The owner compared adaptation's home page with a chapter and
   found the chapter's frame too busy. Four prototypes, laid over a built
   page as styles, then a fifth from his choices, which he tried in a local
   copy and changed step by step: views into the sidebar, the stepper as a
@@ -1639,11 +1668,11 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   the `(open)` word, and the home page is said to have the reader off.
 - Not checked: a real phone; swipe exemptions and pinch zoom in a browser;
   the fold bar of a page without the reader under a project's colours.
-- Not pushed and not tagged. Release waits for deivid's go.
+- Not pushed and not tagged. Release waits for the owner's go.
 
 ## 2026-11-26 — `accent` colours the first figure series
 
-- deivid decided against separate interface and content colours: `accent`
+- The owner decided against separate interface and content colours: `accent`
   stays the first series, so `HUE_KEYS` now maps all five hues.
 - The kit's own hues on the brown surfaces, with only surface and text keys
   set, pass every figure check: neighbours at least 13.1 apart with any
@@ -1654,10 +1683,10 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-26 — Figure series follow `[theme_colors]`, checked as a categorical palette
 
-- deivid asked that the content colour map follow the project palette too.
+- The owner asked that the content colour map follow the project palette too.
   `figure_themes.project_dark` now takes violet, warm and blue and the alert
   from `secondary`, `orange`, `blue` and `red` when the table sets them. The
-  first series, accent, is held: deivid is deciding whether interface and
+  first series, accent, is held: the owner is deciding whether interface and
   content colours get separate keys, so `HUE_KEYS` leaves it out and gains
   one entry when that is decided.
 - `figure_themes.problems` adds the series checks of the dataviz method:
@@ -1697,7 +1726,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 - The build names every bad `[theme_colors]` key in one error instead of
   stopping at the first; code comments (`faint` on `bg2`) join the contrast
   pairs; a failing ratio is cut, not rounded, so 4.497 shows as 4.49.
-- deivid decided that a lock page reveals nothing, not even the site's
+- The owner decided that a lock page reveals nothing, not even the site's
   title: lock pages and `404.html` keep "Locked page". The site title is no
   longer passed to the lock, `page_lock.py`, `publication.py`,
   `page-lock.html` and two tests are back to their state before the tab
@@ -1725,7 +1754,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-26 — Browser tabs name the site first
 
-- deivid added it to the same release through the coordinator: tab titles
+- The owner added it to the same release through the coordinator: tab titles
   with the project's name first, the in-page titles unchanged.
 - Choices the request left open: the home page shows the site's `title`
   alone, because its `[[nav]]` label (often "Home" or "Overview") would only
@@ -1785,7 +1814,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 - 5.6.1 is released: tag `v5.6.1` on `b176311`, pushed with `main`. The
   Pages workflow passed, and the live site serves the retaken pictures.
-- deivid pasted a finding from the ADP session: its home page repeats 242
+- The owner pasted a finding from the ADP session: its home page repeats 242
   ids, because `tooling/build.py` makes the ids of inlined SVG figures
   unique on chapter-reader pages only, and the lint check of 5.5.0 then
   flags them. Checked in the code: `inline_svg_figures` was called with
@@ -1803,13 +1832,13 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 - Not checked: ADP's own home page. ADP's tracked files hold about 6.6 GB
   and nothing is written into its checkout from here.
 - Also in this session, not part of the release: four prototypes of a
-  calmer chapter reader and a fifth built from deivid's choices, as
+  calmer chapter reader and a fifth built from the owner's choices, as
   scratch files. Nothing of them is in the kit.
-- Not pushed and not tagged. Release waits for deivid's go.
+- Not pushed and not tagged. Release waits for the owner's go.
 
 ## 2026-11-25 — Release 5.6.1
 
-- deivid gave the go: "Yes, release 5.6.1". The ask named what the go
+- The owner gave the go: "Yes, release 5.6.1". The ask named what the go
   covers: moving `main` to `7c88751`, the tag `v5.6.1` and the push, which
   publishes the kit's own site with the retaken pictures. It gave the size
   against 5.6.0 at `7c88751`: 13 files, 91 lines added, 11 removed, and
@@ -1842,7 +1871,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   Pages workflow passed, and the live site shows the 5.6.0 note, the page
   types and the twelve pictures. Branch `rules-5.6.0`, this session's
   scratch files and the brief from the adaptation session are removed.
-- deivid pasted a review of the showcase from the adaptation project with
+- The owner pasted a review of the showcase from the adaptation project with
   three points. Checked before acting: the footer over the reader in the
   picture of "Against the minimal reference" was visible in the picture;
   the adaptation commit `33ccf8f`, "Remove the footers after the last
@@ -1863,11 +1892,11 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   to look at, in the review's wording where the pictures support it.
 - Looked at by eye: a sheet of all six retaken pictures, the chapter at
   1440 px, and slides 10 and 12 in the carousel at 390 px.
-- Not pushed and not tagged. Release waits for deivid's go.
+- Not pushed and not tagged. Release waits for the owner's go.
 
 ## 2026-11-25 — Release 5.6.0
 
-- deivid gave the go: "Yes, release 5.6.0". The ask named what the go
+- The owner gave the go: "Yes, release 5.6.0". The ask named what the go
   covers: moving `main` to `19fa3c4`, the tag `v5.6.0` and the push, which
   publishes the kit's own site and with it six adaptation chapters as
   pictures. It gave the size against 5.5.2 at `19fa3c4`: 28 files, 225
@@ -1914,31 +1943,31 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 - Source of the rules: seven proposals from adaptation's refactor, K1 to
   K7. K3, named reference pages, and K4, site structure, became the page
   types; the other five became one rule each. They were pasted
-  by deivid with the aim that ML and engineering projects alike "dont feel
+  by the owner with the aim that ML and engineering projects alike "dont feel
   forced to follow" what does not fit them. Each was discussed and its
   wording shown before anything was written.
 - Page types. The first sort by chapter headings gave one group of 23
-  pages; deivid: "from adp u could extract more meaningful ones". Reading
+  pages; the owner: "from adp u could extract more meaningful ones". Reading
   ADP's chapters and records split it; he asked to merge some, and
   architecture went into design and collection into specification. He
   asked where adaptation was: the first count had missed 12 pages in
   nested folders, 7 of them adaptation's. Its related-work page and two
   of ADP's share one order, and he answered "Yes, add it". Final: six
   types from 48 pages.
-- Wording accepted by deivid: the page types section ("yes"), the colour
+- Wording accepted by the owner: the page types section ("yes"), the colour
   table and the term list ("Yes, both"), the new reading, the review
   order and the merge ("Yes, all three"). Against the pasted proposals:
   a colour row says where its meaning holds, the palette keeps the
   values, the term list links to definitions, and the addendum has three
   parts, not six.
 - Showcase. A brief from the adaptation session asked for five chapters
-  as HTML snapshots in the kit. deivid on publishing them: "they can be
+  as HTML snapshots in the kit. The owner on publishing them: "they can be
   public no need to lock, but these shouldnt be templates just examples";
   on the form: "yea maybe picture is best"; on when: "Yes, in 5.6.0".
   adaptation was built at `d22ef36` with kit `v5.5.1` in a scratch clone
   and captured there; nothing was written into adaptation. Twelve WebP
   pictures, 611,034 bytes together.
-- Removed on deivid's word ("remove the examples from your own docs"):
+- Removed on the owner's word ("remove the examples from your own docs"):
   `docs/topics/build-a-site/media/reader.png` and `home.png`, two captures
   of the kit's own site from 2026-11-08, 773,647 bytes together. Both
   were tracked and stay in Git at `v5.5.2`. Kept: the two slide faces of
@@ -1948,11 +1977,11 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   shown; the site suite checks it at 1600 and 390 px.
 - Looked at by eye: the showcase figure at 1440 and 390 px, both slides
   of the first example, and a sheet of all six faces.
-- Not pushed and not tagged. Release waits for deivid's go.
+- Not pushed and not tagged. Release waits for the owner's go.
 
 ## 2026-11-25 — Release 5.5.2: the go after the second review
 
-- deivid gave the go again: "Yes, release". The ask said that the release
+- The owner gave the go again: "Yes, release". The ask said that the release
   now includes the fix of the second review, `82f677c`, that this fix had
   no third review, and that nothing was tagged or pushed. It gave the
   result of the full check script on `82f677c`: exit 0, 452 tests.
@@ -1991,7 +2020,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-25 — Release 5.5.2
 
-- deivid gave the go: "release first". It answered the question whether to
+- The owner gave the go: "release first". It answered the question whether to
   build the next rule changes as 5.6.0 on a branch, whose other choice was
   "Release 5.5.2 first". The earlier ask named what the release covers:
   moving `main` to the release state, the tag `v5.5.2` and the push, which
@@ -2049,7 +2078,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 ## 2026-11-25 — 5.5.2 built on a branch: three open points closed
 
 - After the release of 5.5.1 the closing message named three open points
-  of the kit's list, and deivid answered "well work on these". Tag and push
+  of the kit's list, and the owner answered "well work on these". Tag and push
   are not part of that answer.
 - The timeout of the page lock's browser suite. Reproduced with the suite
   limited to 40 % of a processor: 4 of 10 runs failed at the same line as
@@ -2084,7 +2113,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-24 — Release 5.5.1
 
-- deivid gave the go: "Yes, release 5.5.1". The ask named what the go
+- The owner gave the go: "Yes, release 5.5.1". The ask named what the go
   covers: moving `main` to the release state, the tag `v5.5.1` and the push,
   which publishes the kit's own site. It gave the size against 5.5.0 as 9
   files and about 130 lines added, not recounted after the review fixes;
@@ -2126,7 +2155,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-24 — 5.5.1 built on a branch: inline code wraps on Reference pages
 
-- deivid passed on a defect from adaptation: inline code is kept on one
+- The owner passed on a defect from adaptation: inline code is kept on one
   line above phone width, so a 100-character command made a Reference page
   of adaptation 1507 px wide in a 1440 px window. Asked to build 5.5.1 on a
   branch with inline code wrapping on Reference pages: "Yes, build 5.5.1".
@@ -2150,7 +2179,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-24 — Release 5.5.0
 
-- deivid gave the go: "Yes, release 5.5.0". The ask named what the go
+- The owner gave the go: "Yes, release 5.5.0". The ask named what the go
   covers: moving `main` to the release state, the tag `v5.5.0` and the push,
   which publishes the kit's own site. It gave the size against 5.4.1: 25
   files changed, 820 lines added and 47 removed.
@@ -2163,7 +2192,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 - This commit adds only this entry. The full check script runs on it before
   the tag; the Pages workflow runs it again on the push.
 
-## 2026-11-24 — 5.5.0 waits on its branch for deivid's go
+## 2026-11-24 — 5.5.0 waits on its branch for the owner's go
 
 - State: branch `release-5.5.0`, five commits on `v5.4.1` with this one, not pushed, no
   tag. `main` is still 5.4.1.
@@ -2219,7 +2248,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-24 — 5.5.0 built on a branch: text limit, record roots, repeated ids
 
-- Decisions by deivid. Asked whether 11 px becomes a rule for all text of
+- Decisions by the owner. Asked whether 11 px becomes a rule for all text of
   the kit or only three named labels are raised: "Yes, all kit text". Asked
   to build 5.5.0 on a branch with formulas and scaled slide faces outside
   the limit: "Yes, build it". Tag and push are not part of either answer.
@@ -2247,7 +2276,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-24 — Release 5.4.1
 
-- deivid gave the go: "Yes, release 5.4.1". The ask named what the go
+- The owner gave the go: "Yes, release 5.4.1". The ask named what the go
   covers: moving `main` to the release state, the tag `v5.4.1` and the push,
   which publishes the kit's own site. It gave the size against 5.4.0: 21
   files changed, 544 lines added and 34 removed, and no migration step.
@@ -2300,7 +2329,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-24 — The page lock opens on a real host, in Firefox on Windows
 
-- deivid reported on 2026-11-23 about adaptation's live, locked site on
+- The owner reported on 2026-11-23 about adaptation's live, locked site on
   GitHub Pages: "the unlocking works". Asked which browser and device, he
   answered on 2026-11-24: "windows pc firefox".
 - This is the first report of the lock on a real host; the kit's checks
@@ -2308,12 +2337,12 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   [Safari and the real host](open/known-open-after-5.0.0.md) now says so
   and stays open for real Safari.
 - Not known: which of the two passwords he used, whether a Reference page
-  was opened, and the Firefox version. Nobody but deivid saw the unlock; the
+  was opened, and the Firefox version. Nobody but the owner saw the unlock; the
   kit records his report, not a check.
 
 ## 2026-11-24 — Seven corrections from adaptation's review, for 5.4.1
 
-- deivid pasted a request from the adaptation project: propose fixes for
+- The owner pasted a request from the adaptation project: propose fixes for
   nine defects, propose only. Eight came from its accessibility, print and
   responsive review of 23 November 2026, one from its conformance check. He
   answered the proposal with "Build 5.4.1". The go covers building the seven
@@ -2341,7 +2370,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   so no check had seen it. Each of its assertions was run against the kit
   with the matching fix taken out and failed; the panel switcher's print
   check likewise.
-- Left for a minor release, on deivid's decision: text below 11 px (20
+- Left for a minor release, on the owner's decision: text below 11 px (20
   `px` declarations of 9 to 10.5 px in the theme) and lint for records
   outside `docs/`.
 - Not done: no browser but Chromium; no printout on paper; adaptation's own
@@ -2349,7 +2378,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-23 — Release 5.4.0
 
-- deivid gave the go: "Yes, release 5.4.0". The ask named what the go
+- The owner gave the go: "Yes, release 5.4.0". The ask named what the go
   covers: moving `main` to the release state, the tag `v5.4.0` and the push,
   which publishes the kit's own site. It gave the size against 5.3.0: 12
   files changed, 609 lines added and 61 removed, and no migration step.
@@ -2403,7 +2432,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-23 — A page's source for a project's checks; prepare 5.4.0
 
-- deivid pasted a request from the adaptation agent: a documented helper
+- The owner pasted a request from the adaptation agent: a documented helper
   that returns a topic page's source as the build reads it, because two of
   adaptation's checks import `parse_frontmatter` and `expand_includes`
   from `tooling/build.py`. I checked its facts in the kit and in
@@ -2416,7 +2445,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   importing reads no environment; every problem of a page is collected and
   raised once, as the build lists them all; the helper says exactly what it
   returns, frontmatter and include-expanded text and nothing later.
-  deivid's go: "Yes, build it".
+  The owner's go: "Yes, build it".
 - `tooling/page_source.py`: `page_source(path, project)`,
   `PageSourceError` with `problems`, and the functions the build shares:
   `split_frontmatter`, `expand_includes`, `local_resource`,
@@ -2443,7 +2472,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-22 — Release 5.3.0
 
-- deivid gave the go: "Yes, release 5.3.0". The ask named what the go
+- The owner gave the go: "Yes, release 5.3.0". The ask named what the go
   covers: moving `main` to the release state, the tag `v5.3.0` and the push,
   which publishes the kit's own site. It gave the size against 5.2.1: 15
   files changed, 612 lines added and 40 removed, and no migration step.
@@ -2484,7 +2513,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 - Fixed, low, older than this change: `check` handed the lock's passwords
   to every step. They now reach the trial publish only. By the letter of
   the promise this can stop a `check` that passed before; the release notes
-  state the exception and why no project is affected. deivid has not
+  state the exception and why no project is affected. The owner has not
   decided on this exception yet; it is named in the ask for the release.
 - Not changed: the check after locking does not cover the lock page's other
   attributes, the padding sizes or the two lock assets. A publish that
@@ -2513,7 +2542,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   findings.
 - I proposed that `publish` writes the same bundle twice, plain for checks
   and locked to deploy, and that it opens its own locked files again.
-  deivid asked whether this is the best approach; I named the weakness,
+  The owner asked whether this is the best approach; I named the weakness,
   that checks would test the bundle before encryption, and the fix. His go:
   "okay do it".
 - Not built, with the reason: a `lock` command of its own after a plain
@@ -2549,7 +2578,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-22 — Release 5.2.1
 
-- deivid gave the go: "Yes, release 5.2.1". The ask named what the go
+- The owner gave the go: "Yes, release 5.2.1". The ask named what the go
   covers: moving `main` to the release state, the tag `v5.2.1` and the push,
   which publishes the kit's own site. It gave the size against 5.2.0: 9
   files changed, 124 lines added and 26 removed, and no migration step.
@@ -2591,7 +2620,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-22 — No rule on the lock's passwords; prepare 5.2.1
 
-- deivid asked why the kit decides how long a password is, and decided:
+- The owner asked why the kit decides how long a password is, and decided:
   "no rules on characters or pw size". Before that I had named the reason
   for the minimum, guessing offline without a lockout, and advised keeping
   it.
@@ -2617,7 +2646,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-21 — Release 5.2.0
 
-- deivid gave the go: "Yes, release 5.2.0". The ask named what the go
+- The owner gave the go: "Yes, release 5.2.0". The ask named what the go
   covers: moving `main` to the release state, the tag `v5.2.0` and the push,
   which publishes the kit's own site. It gave the size: 8 commits on `main`,
   29 files changed, 1,715 lines added and 82 removed, and a new migration
@@ -2683,13 +2712,13 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-21 — The full check script runs once per release
 
-- Why: deivid asked why the checks take so long. One run of
+- Why: the owner asked why the checks take so long. One run of
   `tests/run_checks.sh` takes about five minutes: the Python tests 47 s,
   measured, and the seven browser suites the rest, not timed one by one. The
   kit owner ran it after each change set, four times on 2026-11-21 before
   the review, and before each tag even for a commit that only added a
   worklog entry.
-- deivid decided: "Yes, once per release". Between changes the build, strict
+- The owner decided: "Yes, once per release". Between changes the build, strict
   lint and the tests of the touched files run, judged by exit code; the full
   script runs once on the final state before the tag. `docs/KIT_CONTEXT.md`
   holds the practice.
@@ -2698,7 +2727,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-21 — A check command and an opt-in pre-push gate
 
-- Why: asked for from adaptation, by deivid's message of 2026-11-21. A
+- Why: asked for from adaptation, by the owner's message of 2026-11-21. A
   project that wants a push stopped when lint fails had to write its own Git
   hook; adaptation pushed a commit whose publish workflow then failed on
   lint.
@@ -2731,7 +2760,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   matplotlib's white default onto the dark reader, and no light figure
   existed for slides. The kit owner first proposed to build only a helper
   and no second copy of each figure, because the reader has no light theme.
-  deivid: "i specifically asked tto have light already so i can use for
+  The owner: "i specifically asked tto have light already so i can use for
   presentations if light is needed". He builds those in his own slides, not
   in the kit's deck, so the deck and the reader stay dark.
 - `tooling/figure_themes.py`: a dark palette equal to the SVG helper's
@@ -2804,7 +2833,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-15 — Release 5.1.0
 
-- deivid gave the go: "oke lets move and release and clean up". The ask
+- The owner gave the go: "oke lets move and release and clean up". The ask
   named what the go covers: moving `main` to the release state, the tag
   `v5.1.0` and the push of `main` and the tag, which publishes the kit's own
   site. It gave the size: 6 commits on `main`, 27 files changed, 806 lines
@@ -2822,7 +2851,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-15 — An optional snapshot of the owner's global agent instructions
 
-- Why: deivid asked for it in the 5.1.0 release: "we could add an optional
+- Why: the owner asked for it in the 5.1.0 release: "we could add an optional
   choice for the person to add/override their global context with a
   snapshot of mine", then "add the snapshot just remove the personal thingas"
   and "the agent should also keep prompting the user if they want it if its
@@ -2863,7 +2892,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-15 — The Reference section lists named folders only; prepare 5.1.0
 
-- Why: after the release of 5.0.0 deivid asked whether the Reference section
+- Why: after the release of 5.0.0 the owner asked whether the Reference section
   looks beyond `docs/` and said he had meant `docs/` only: "fix that i was
   talking about just docs and then we dont need the ref exclude no? or do u
   have a counterarg". The counterargument was measured: most records lie
@@ -2871,11 +2900,11 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   230 under `experiments/`; adaptation has 84, 20 under `docs/` and 61 under
   `studies/`; the kit has 63, 31 under `docs/` and 23 under `rules/`. With
   `docs/` alone both projects would lose the records he had asked to show.
-- deivid chose the proposal "Yes, docs plus named": the default lists
+- The owner chose the proposal "Yes, docs plus named": the default lists
   `docs/` only, a project names further folders, and `reference_exclude`
   goes. He was told that removing a setting 5.0.0 released makes this 6.0.0
   under the promise as written, and that no project is on 5.0.0 yet.
-- The number: it was first prepared as 6.0.0. deivid: "this is a pretty small
+- The number: it was first prepared as 6.0.0. The owner: "this is a pretty small
   thing for 6.0", then "5.1 and add a new migration". It is 5.1.0, a minor
   release by his decision; the release notes state the exception to the
   promise and the fact it rests on, that no known project had moved to
@@ -2910,11 +2939,11 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 - Checks: `build`, `lint --strict` and `build --check-reader` of the kit
   pass, and `DOCS_REQUIRE_BROWSER=1 bash tests/run_checks.sh` passes with 350
   Python tests and seven browser suites.
-- Not tagged and not pushed; the tag and the push wait for deivid's go.
+- Not tagged and not pushed; the tag and the push wait for the owner's go.
 
 ## 2026-11-15 — Release 5.0.0
 
-- deivid gave the go: "Yes, release 5.0.0". The ask named what the go covers:
+- The owner gave the go: "Yes, release 5.0.0". The ask named what the go covers:
   moving `main` to the release state, the number 5.0.0, the merge of the
   source-link fix branch `fix/local-source-links-20261114` (in `ee5ae78`),
   the tag `v5.0.0`, and the push of `main` and the tag, which publishes the
@@ -2949,7 +2978,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   a listed file publishes nothing but its page and the raster images it
   shows. A `data:` image must be one of these types too. A link to a
   tracked file never packaged it, and nothing else on a listed page does.
-- deivid confirmed the rule: "yes lets do 1". Two listed records of the
+- The owner confirmed the rule: "yes lets do 1". Two listed records of the
   kit's own site showed an SVG figure, `pileup-wide.svg`: the
   approval-failed-open record and its background. Both are now registered
   with `[[source_pages]]` tables and keep it, at
@@ -2968,7 +2997,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-15 — A run does not copy its environment
 
-- deivid asked in ADP's session whether the kit now prohibits what a cleanup
+- The owner asked in ADP's session whether the kit now prohibits what a cleanup
   of ADP's build folder had just removed: "will the kit now prohibit it or do
   we need to add rules?", and answered "yes" to sending the rule to the kit.
 - Reported by ADP's session, not checked here: the cleanup freed
@@ -2983,8 +3012,8 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   it, that a project keeps one environment per toolchain, and that an
   environment a new one replaces is proposed for deletion in the same change.
 - The 5.0.0 release notes list the rule. Three sentences, written short on
-  deivid's word that the rule text is growing too much. Not reviewed.
-- Also noted: deivid looked at pages listed both in the navigation and in the
+  the owner's word that the rule text is growing too much. Not reviewed.
+- Also noted: the owner looked at pages listed both in the navigation and in the
   Reference section and decided to keep the section as it is: "neh keep as is
   i was wrong".
 - Checks: build and strict lint.
@@ -3027,7 +3056,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 ## 2026-11-15 — Correct and shorten the 5.0.0 guide and release notes
 
 - Why: a review followed the 5.0.0 guide on a clone of adaptation and found
-  steps that mislead, and deivid's concern stands: "we're bloating the docs".
+  steps that mislead, and the owner's concern stands: "we're bloating the docs".
 - The guide: the listing check needs a passing build and fails on a
   `site-build.json` without `reference_tree`; a build error that names a
   removed or renamed setting is fixed in the step below and the agent comes
@@ -3052,10 +3081,10 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 ## 2026-11-15 — Settle the nine questions of the upgrades to 4.0.0
 
 - Why: `docs/open/upgrade-to-4.0.0-findings.md` held nine questions for
-  deivid. On the first he said: "i think its is low importance asking or not
+  the owner. On the first he said: "i think its is low importance asking or not
   is fine", so no rule changed. On the rest: "you can settle them but with
   evaling if its worth even adding cuz we're bloating the docs". The kit's
-  maintaining session settled them; these are its choices, not deivid's,
+  maintaining session settled them; these are its choices, not the owner's,
   except the user name in a path.
 - Nothing added: which finished experiments the run-output rule covers; "no
   two faces share a layout" holds per page, as written; a face title states
@@ -3063,13 +3092,13 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   `!important` on project slide classes and the home card picture stay under
   "Seen but not built" in the [capability map](KIT_CAPABILITY_MAP.md).
 - Changed: the tone rule, see the next entry; the user name in a path, on
-  deivid's word "username we dont do".
+  the owner's word "username we dont do".
 - The record keeps only the owed trial of the slide-face rule on adaptation's
   faces. The capability map drops four needs that are built and have rows.
 
-## 2026-11-15 — Apply deivid's rule decisions and correct rule wording
+## 2026-11-15 — Apply the owner's rule decisions and correct rule wording
 
-- User names: deivid said "username we dont do". [Page design](../rules/writing/pages.md#page-design)
+- User names: the owner said "username we dont do". [Page design](../rules/writing/pages.md#page-design)
   now says a user name inside a path is a name and is replaced before the page
   is published; the 4.0.0 guide's step on names and "Documentation and
   writing" say the same.
@@ -3129,14 +3158,14 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 ## 2026-11-15 — Require the tooling folders in every project
 
 - Why: the guide and release notes called the capability map optional while
-  the rules required it. deivid, asked which: "Required".
+  the rules required it. The owner, asked which: "Required".
 - Every project sets `tooling_roots` in `docs/site/site.toml`; `[]` states it
   has no tooling, and lint fails without the setting. A project with tooling
   keeps the map, and the existing check applies. The starter sets `[]`.
 - [The capability map](../rules/engineering/code.md#the-capability-map) keeps
   four sentences; the format, the check and the import reading moved to
   [capability map settings](../rules/site/authoring.md#capability-map-settings),
-  as deivid agreed: "i agree with your code .md proposal". The subsection "The
+  as the owner agreed: "i agree with your code .md proposal". The subsection "The
   check" was never released and is gone. Name the need first says what it
   means in a project without tooling.
 - Code review fixes in the same module: a file that does not parse warns only
@@ -3148,7 +3177,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 - Why: a record drafted outside the repository explains how supporting code
   piled up in ADP, the project the kit was extracted from, and why several
-  kit rules exist. deivid read the draft and its figure, agreed its length
+  kit rules exist. The owner read the draft and its figure, agreed its length
   ("lets agree in the middle?") and asked for a page: "ill read it directly on
   the page with all the visuals and html styling so land it".
 - Record: [approval-failed-open.md](topics/approval-failed-open/approval-failed-open.md)
@@ -3185,8 +3214,8 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   The record's figure is now the generated `figures/pileup-wide.svg` with its
   upright version and manifest; the draft's PNG sketch was not landed.
   Measured statements, the developer's words and interpretation carry their
-  own marks on the page. No slide faces: they wait for deivid's yes.
-- Open work: two questions for deivid, whether an approval covers only what
+  own marks on the page. No slide faces: they wait for the owner's yes.
+- Open work: two questions for the owner, whether an approval covers only what
   the ask said and whether an ask states the size of what it would build, in
   [approval-scope-and-ask-size.md](open/approval-scope-and-ask-size.md),
   routed from `KIT_OPEN.md`.
@@ -3216,10 +3245,10 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 - Why: the upgrades of adaptation and ADP to 3.2.0 and 4.0.0 reported gaps
   in the migration guides and rules, recorded in
   `docs/open/upgrade-to-4.0.0-findings.md` and
-  `docs/open/adaptation-upgrade-findings.md`. deivid decided: "Fix them now".
+  `docs/open/adaptation-upgrade-findings.md`. The owner decided: "Fix them now".
   Each case was sorted into a wrong or missing step (corrected in every guide
   where it occurs), an unclear rule (one sentence made to say one thing), or a
-  question of policy (left to deivid).
+  question of policy (left to the owner).
 - The hard-coded `.build/docs-env/bin/python`, which a fresh worktree and ADP
   lack: the 4.0.0 guide's "Move the pin" and `--check-reader` command, the
   5.0.0 guide's "Move the pin", the 1.0.0 migration steps in the release notes
@@ -3236,7 +3265,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   tiles that hold only numbers are boxes; the factor grid has one column per
   option and one row per factor, and a list of levels is not such a grid; in a
   teaching chapter the finding is how the thing works. A question as a title
-  goes to deivid.
+  goes to the owner.
 - What the 4.0.0 guide step on faces left out: removing a face changes checks
   that count faces or hash pages, and faces are looked at in their reader
   chapter at the site's widths and in the deck; both are now in the step and
@@ -3250,7 +3279,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   folders of other sessions are listed with path, date and size for the owner;
   a project that uses the chapter reader adds `--check-reader` to its checks;
   names on pages get a search through the names Git knows. Questions for
-  deivid: a checkout out of step with its remote, a user name in a data path,
+  the owner: a checkout out of step with its remote, a user name in a data path,
   and the bound of "each experiment reported as complete".
 - ADP's gaps: a group colour set by project CSS stays with or without
   `[group_colors]`; a generator whose environment is gone is recreated from the
@@ -3273,11 +3302,11 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 - Records: `docs/open/adaptation-upgrade-findings.md` (63 lines) is deleted
   with its route, since none of its six cases is open; Git keeps it at its
   path in the commit before this one. `docs/open/upgrade-to-4.0.0-findings.md`
-  keeps nine questions for deivid, each with options and a recommendation,
+  keeps nine questions for the owner, each with options and a recommendation,
   and the owed trial on adaptation's faces. The capability map lists two more
   needs seen but not built, a chapter figure on a face and project slide
   classes without `!important`. The open record of the release no longer
-  lists the kit's example faces as unseen; deivid accepted them today. The
+  lists the kit's example faces as unseen; the owner accepted them today. The
   5.0.0 release notes list the clarified rules, and the 5.0.0 guide's reread
   list names them; "Documentation and writing" follows in three sentences.
 - Every heading under `rules/` at `v4.0.0` and at `976e5cd` is still present.
@@ -3323,7 +3352,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 - Why: ADP keeps its own test, `tools/docs/test_content_math.cjs`, that
   compiles the formulas of its built pages with the kit's KaTeX and fails on
   one that does not compile or that Markdown split. The need is general and
-  the capability map did not list it. deivid decided: "lets move it to kit".
+  the capability map did not list it. The owner decided: "lets move it to kit".
 - What: `docsite.py lint` reads every built page that loads the kit's math
   renderer and finds the formulas as the vendored auto-render does: in the
   `content` element, in runs of adjacent text outside `pre`, `code`,
@@ -3373,7 +3402,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-15 — The kit keeps its name; close the open record
 
-- Decision 2026-11-15 by deivid on the open question of the kit's name, raised
+- Decision 2026-11-15 by the owner on the open question of the kit's name, raised
   on 2026-11-10: "we leave it". The site stays "Documentation kit", the README
   and `AGENTS.md` keep "Engineering and documentation kit", the repository
   stays `documentation-kit` and the folder in every project stays `.docs-kit`.
@@ -3387,7 +3416,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   project.
 - `docs/open/kit-name.md` is deleted with its route in `docs/open/KIT_OPEN.md`,
   as the rule on [finished working documents](../rules/records.md#finished-working-documents)
-  asks; deivid was told it would be. Git keeps it at its path in the commit
+  asks; the owner was told it would be. Git keeps it at its path in the commit
   before this one.
 
 ## 2026-11-15 — Sync three pages with the removed adapters and kept copies
@@ -3432,7 +3461,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   were read on 2026-11-15, and neither the kit's own `docs/site/site.toml`,
   the starter's `site.toml.tmpl` nor any test fixture other than one lint test
   sets them. Asked whether to remove both in 5.0.0 with the adapter hooks,
-  deivid answered: "Yes, remove both".
+  the owner answered: "Yes, remove both".
 - A `site.toml` that names either setting now fails the build with
   `site.toml: <setting> was removed in kit 5.0.0`, which points to the
   migration step "Remove the adapter hooks", and lint prints that error.
@@ -3462,10 +3491,10 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 - Checks: build, `lint --strict` (0 warnings), `build --check-reader` and the
   300 Python tests.
 
-## 2026-11-15 — deivid accepts the four example slide faces
+## 2026-11-15 — the owner accepts the four example slide faces
 
 - Shown the old and the new faces side by side at 1600 px and the new ones at
-  390 px, deivid answered "Yes, accept".
+  390 px, the owner answered "Yes, accept".
 - One label on the starter's slide-face face still said "a view of the
   chapter's figure", the wording that the rule dropped when a chapter's
   figures became material for a face. The face, its narrow drawing, both
@@ -3481,7 +3510,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-15 — The kit's four example slide faces redesigned
 
-- Why: deivid decided that the kit's own example faces are redone before the
+- Why: the owner decided that the kit's own example faces are redone before the
   release: "redo them". The four faces, built on 2026-11-12, followed the
   arrangement the rule has since dropped (figure on one side, numbered points
   beside it, a row of facts below) and looked alike. The starter's faces are
@@ -3519,11 +3548,11 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 - Checks: `build`, `lint --strict` (0 warnings), `build --check-reader` and
   `DOCS_REQUIRE_BROWSER=1 bash tests/run_checks.sh` with 288 Python tests and
   six browser suites pass. Reviewed by eye in the page at 1600 × 1000 and
-  390 × 844 and in the Presentation view at 1600 × 1000; deivid has not yet
+  390 × 844 and in the Presentation view at 1600 × 1000; the owner has not yet
   looked at them.
 ## 2026-11-15 — Lint checks HTML links to repository files
 
-- Decision: deivid decided to add the check to 5.0.0; his word: "add it".
+- Decision: the owner decided to add the check to 5.0.0; his word: "add it".
   5.0.0 is a major release, the only kind that may add a lint error. The open
   record held the evidence: on 2026-11-09 the 2.0.0 starter home page linked
   a `PROJECT_CONTEXT.md` that did not exist, and on 2026-11-10 a reviewer put
@@ -3565,10 +3594,10 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
     been a note. 1 is dead: `results/cursor-exploration-next-2026-10-29/digest-profile/review.json`,
     which the adapter leaves alone and which exists neither in the clone nor
     in the live checkout. None is a fault of the check. With the adapter
-    removed by deivid's decision, the 41 are adaptation's cleanup at its
+    removed by the owner's decision, the 41 are adaptation's cleanup at its
     upgrade: repoint each to its current path. The kit owner's rough count,
     83 links with 40 unresolved, used a script that ignored the adapter.
-  - ADP: no clone and no build, as deivid decided. The check's functions ran
+  - ADP: no clone and no build, as the owner decided. The check's functions ran
     on ADP's last build output, written on 2026-11-15 at 02:38 by its pinned
     kit 4.0.0, and on its sources in place, with bytecode writing off; no file
     in ADP changed during the run. 129 HTML links in topic pages (167
@@ -3592,7 +3621,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 - Records: the 5.0.0 release notes give the new error as a fifth reason for
   the major release, with the measurements, and gain a row; the migration
   guide gains "Repoint or remove dead HTML links" with its row; the
-  capability map records deivid's decision on the need; the release-waits
+  capability map records the owner's decision on the need; the release-waits
   record notes that his two decisions of this day make the release major on
   their own. `docs/open/lint-html-source-links.md` and its line in
   `docs/open/KIT_OPEN.md` are deleted, as the record and the rule on finished
@@ -3606,7 +3635,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-15 — Remove the path and evidence adapter hooks
 
-- Decision: deivid decided to remove the kit's three adapter hooks,
+- Decision: the owner decided to remove the kit's three adapter hooks,
   `path_resolver`, `evidence_validator` and the evidence adapter's
   `document_origin`, in 5.0.0. Asked which of three options, he answered
   "remove all 3". Why, with evidence, is in
@@ -3632,7 +3661,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   that worklog handling as going with the hooks; `worklog_links_checked_from`
   replaces it only for entries before its date, so it stays while
   `evidence_manifests` stays. Whether `evidence_manifests` and `legacy_files`
-  also go is left to deivid in the record. Automatically listed pages still
+  also go is left to the owner in the record. Automatically listed pages still
   ask the kit's own resolution, as every other page does.
 - New: the build fails on `path_resolver` or `evidence_validator` in
   `site.toml` with `site.toml: <setting> was removed in kit 5.0.0`, naming the
@@ -3672,7 +3701,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-15 — Plot toggle chips in the zoomed figure
 
-- Decision: deivid asked for the fix before the 5.0.0 release ("fix now").
+- Decision: the owner asked for the fix before the 5.0.0 release ("fix now").
 - Grey dots, cause confirmed: the lightbox calls `buildChips` on its clone of
   the figure before the clone is in the page. In Chromium a detached path's
   computed `stroke` is the empty string (probe: page figure
@@ -3729,7 +3758,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-15 — A marker inside a code block stays text
 
-- Decision: deivid asked for the fix before the 5.0.0 release ("fix now",
+- Decision: the owner asked for the fix before the 5.0.0 release ("fix now",
   recorded in the entry on his decisions below).
 - Cause, reproduced before the change: `markers_to_callouts` in
   `tooling/build.py` rewrote every marker at line start before Markdown was
@@ -3775,7 +3804,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   new ones. The browser suites were not run for this change, which touches no
   theme file; they run after the last change of the day.
 
-## 2026-11-15 — Decisions by deivid on the open list
+## 2026-11-15 — Decisions by the owner on the open list
 
 - The step-back review after every third finished experiment: "Yes, every
   third".
@@ -3799,7 +3828,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-15 — Lint and browser checks for slide faces
 
-- Decision: deivid decided to build the slide-face checks in the kit before
+- Decision: the owner decided to build the slide-face checks in the kit before
   the 5.0.0 release. Asked "Before or after?", he answered "before". The
   capability map had listed them under "Seen but not built" with "Decision:
   not taken".
@@ -3883,27 +3912,27 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   `DOCS_REQUIRE_BROWSER=1 bash tests/run_checks.sh` exits 0 with 288 Python
   tests, 27 of them new, and six browser suites.
 
-## 2026-11-15 — Four confirmations by deivid
+## 2026-11-15 — Four confirmations by the owner
 
 - The case "when a running job depends on files the work would change" in
   [parallel work](../rules/engineering/delivery.md#parallel-work), released in
-  4.0.0 and added by the kit owner without asking, stays. deivid: "Keep it".
+  4.0.0 and added by the kit owner without asking, stays. The owner: "Keep it".
 - Wide chapter figures on slide faces are settled: the rule that a chapter's
   figures are material for a face already resolves it, and no sentence is
-  added. deivid: "Yes, settled".
+  added. The owner: "Yes, settled".
 - A claim and its limit count as one finding. Asked which of three options,
-  deivid answered "first": the visual carries the claim and shows the limit
+  the owner answered "first": the visual carries the claim and shows the limit
   second, smaller but on the face; two independent findings do not share a
   title. Written into [slide faces](../rules/writing/pages.md#slide-faces).
 - The standards without a measure stay judgment: "no band left over" and the
   designer's standard get no number. Asked "Keep both as judgment, with no
-  number?", deivid answered "yes". Written into
+  number?", the owner answered "yes". Written into
   [validation and review](../rules/site/validation.md#validation-and-review);
   the browser check's empty band is information with no threshold.
 
 ## 2026-11-15 — Capability map, need first, running totals and a step-back review
 
-- Evidence, read by deivid in ADP on 2026-11-15: ADP built 10,125 lines of
+- Evidence, read by the owner in ADP on 2026-11-15: ADP built 10,125 lines of
   code and 7,194 lines of tests in ten days to check one kind of run,
   attended sessions, inside one experiment's folder. 18 sessions used about
   3.8 hours of the person's time at the machine, and none passed all parts.
@@ -3912,7 +3941,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   down after everything was built. The kit's budget named time, compute and
   files, not supporting code or the person's time, and nothing made anyone
   look at the whole. These numbers are as reported; not checked here.
-- deivid's words: "i think another failure is that we build something for a
+- The owner's words: "i think another failure is that we build something for a
   single experiment instead of looking for the big picture and ithinking ifwe
   need for ex the journal thing". On who holds the big picture: "i think there
   should be a written map cuz its the only object ive one which cannot fail".
@@ -3930,7 +3959,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   and the person's minutes; information, not a target, no threshold) and
   "Step back across experiments" (a fresh read-only agent after every third
   finished experiment or on request). The interval of three is this
-  session's choice; deivid did not name one.
+  session's choice; the owner did not name one.
 - `tooling/capability_map.py` and lint check 13: off unless `site.toml`
   names `tooling_roots`. Then the map (default `docs/CAPABILITY_MAP.md`, or
   `capability_map`) must exist and be tracked, every tracked file or folder
@@ -3962,16 +3991,16 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   and `tests/run_checks.sh` with the browser suites required; the commit
   message has the counts. The commit hash is assigned by its landing commit.
 
-## 2026-11-15 — deivid agrees that chapter figures are material
+## 2026-11-15 — the owner agrees that chapter figures are material
 
 - Shown the proposal that a chapter's figures and numbers are material for a
-  slide face, not its fixed picture, deivid answered: "and on the meterial
+  slide face, not its fixed picture, the owner answered: "and on the meterial
   thing i agree". That confirms the direction of the entry below. He has not
   read the rule sentences themselves.
 
 ## 2026-11-15 — Visual ambition for chapters and slide faces
 
-- deivid asked whether the slide wording forces agents to make single
+- The owner asked whether the slide wording forces agents to make single
   figures: "i want them to be as visually creative as possible not limit
   them", and then "visually creastive as possiblei m eant in general for
   slides and chapter content".
@@ -3997,7 +4026,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-15 — Slide faces: the chapter's figure first, drawings from its numbers allowed
 
-- Adaptation's session sent its proposals on deivid's word, with his
+- Adaptation's session sent its proposals on the owner's word, with his
   direction on face drawings: use the drawings a chapter already has, improve
   the chapter's figure when it is not good enough, and drawing from a table is
   allowed.
@@ -4009,7 +4038,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 - The proposals' tooling items stay in
   `docs/open/upgrade-to-4.0.0-findings.md`, with one added: a face that fits
   in the deck can fail on the page.
-- The rule sentence follows adaptation's reading of deivid's words; deivid
+- The rule sentence follows adaptation's reading of the owner's words; the owner
   has not confirmed the wording. Not reviewed independently.
 - Checks: build and strict lint.
 
@@ -4024,7 +4053,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-15 — Where reused code lives
 
-- deivid asked in ADP's session for a second kit rule. ADP's reusable
+- The owner asked in ADP's session for a second kit rule. ADP's reusable
   native-run tooling sits inside one experiment,
   `experiments/platform_qualification/sdk_integration/`, and tools under
   `tools/coordination/` import from it. His words as that session relayed
@@ -4040,17 +4069,17 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   existing owners".
 - The 5.0.0 release notes list the rule. Like the path rule, it was added
   after the independent release review and was not reviewed. ADP moves no
-  code now; that waits for deivid's decision on the attended runs.
+  code now; that waits for the owner's decision on the attended runs.
 - Checks: build and strict lint.
 
 ## 2026-11-15 — Page lock run in Firefox and WebKit
 
-- deivid asked why the lock was tested in Chromium only. The kit installs
+- The owner asked why the lock was tested in Chromium only. The kit installs
   only Chromium for Playwright, and nobody had installed the other engines.
 - The lock's browser suite takes `DOCS_BROWSER` now, default `chromium`. In
   Firefox 153 it passes after one fix: a fragment landed too low because
   Firefox scrolled before the rewritten page's image and frame had loaded.
-- WebKit needed two system libraries, which deivid installed
+- WebKit needed two system libraries, which the owner installed
   (`libgstreamer-plugins-bad1.0-0`, `libavif16`). The kit owner then ran the
   suite with `DOCS_BROWSER=webkit`: it passes in WebKit 26.5, exit 0.
 - The Limits text of the lock rule and the open record say what is tested in
@@ -4058,7 +4087,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-15 — Full paths in reports
 
-- deivid asked in ADP's session for a kit rule, after a report had named
+- The owner asked in ADP's session for a kit rule, after a report had named
   `attended_parts/registry.py` in place of
   `experiments/platform_qualification/sdk_integration/attended_parts/registry.py`.
   His words as that session relayed them: "can we put a rule into the kit that
@@ -4076,7 +4105,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   page by default, add the opt-in page lock, the Presentation view and the
   Slides switch, drop the prescribed slide-face arrangement and fix source
   links with and without a remote.
-- Version 5.0.0 is the kit owner's recommendation, not confirmed by deivid.
+- Version 5.0.0 is the kit owner's recommendation, not confirmed by the owner.
   The changed default publishes content that was not published before. The
   version promise gains the sentence that such a change is major. Checked in
   `tooling/publication.py`: `publish` now also refuses a `[[source_pages]]`
@@ -4167,7 +4196,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 ## 2026-11-15 — Opt-in page lock
 
 - Projects with a private repository and a public GitHub Pages site need the
-  page text unreadable without a password; deivid asked for two levels, one
+  page text unreadable without a password; the owner asked for two levels, one
   for general access and one that also opens the Markdown records, and for an
   opt-in that a project such as Tempo leaves off.
 - With `lock = true` in `[publication]`, `publish` ends by encrypting the
@@ -4192,7 +4221,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-15 — Reference section on by default, large trees written once
 
-- deivid decided that the Reference section is opt-out: "make it optout
+- The owner decided that the Reference section is opt-out: "make it optout
   instead and make them both show it all". Every tracked Markdown file of a
   project is now a source page, listed under Reference, except files in a
   submodule or the kit, files that start with `+++` frontmatter, topic entry
@@ -4224,14 +4253,14 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   no-remote source-link fix of the two entries dated 2026-11-14 below) into
   `integration-next`. The worklog conflict was resolved by keeping both
   sides, so those two entries sit below the Presentation entry.
-- deivid approved publishing that branch and pinning a consuming project to
+- The owner approved publishing that branch and pinning a consuming project to
   it. He has been told that it is merged into the release state; he has not
   said in words to merge it. The
   open record `docs/open/release-5.0.0-waits.md` keeps the question.
 
 ## 2026-11-15 — Presentation view and a Slides switch for All chapters
 
-- deivid asked for a view that shows the slides full screen, with the chapter
+- The owner asked for a view that shows the slides full screen, with the chapter
   text reachable by scrolling, started from the first chapter or from the
   current one, and asked whether All chapters should show the slides.
 - The reader has a fourth view, Presentation, on pages with at least one slide
@@ -4261,7 +4290,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-14 — Publish the approved isolated source-link fix
 
-- deivid approved publishing the prepared fix on its own branch and updating
+- The owner approved publishing the prepared fix on its own branch and updating
   the consuming project's pin. The target is
   `fix/local-source-links-20261114`, based only on published commit
   `df089ef22838a3c776eb692e8c785d3b2816113a`. The kit's other local commits
@@ -4301,7 +4330,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   explicit publication resource allowlist.
 ## 2026-11-14 — Adaptation's redesign under the changed slide-face rule
 
-- deivid asked for all of adaptation's faces to be redesigned under the
+- The owner asked for all of adaptation's faces to be redesigned under the
   changed rule, with the old and the new face one after the other for
   comparison. The session did all 30.
 - The kit owner viewed the 30 pairs: the new faces differ from each other.
@@ -4311,7 +4340,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-14 — Adaptation's redraw under the released rule
 
-- Adaptation's session removed six failing faces and redrew six, on deivid's
+- Adaptation's session removed six failing faces and redrew six, on the owner's
   decision there, under the slide-face rule as released in 4.0.0.
 - The kit owner viewed the six redrawn faces: all six have one arrangement.
   That and five mechanism gaps the session met are added to
@@ -4322,7 +4351,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-14 — Slide faces: no prescribed arrangement
 
-- deivid decided that slide faces get no fixed layout: each face is designed
+- The owner decided that slide faces get no fixed layout: each face is designed
   for its own content, to the standard of an expert designer. He named his
   deck "CORE Labs" as the example.
 - The rule of 2026-11-12 had turned one reference deck into one arrangement:
@@ -4352,7 +4381,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-14 — Slide-face rule evaluated on adaptation's upgrade to 4.0.0
 
-- deivid asked for ADP and adaptation to move to 4.0.0 and to evaluate what
+- The owner asked for ADP and adaptation to move to 4.0.0 and to evaluate what
   the slide-face rule does on adaptation. Both sessions got the request; ADP's
   has not reported yet.
 - Adaptation's session judged its 36 faces by the rule and the guide step
@@ -4368,7 +4397,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-14 — Release 4.0.0
 
-- deivid gave the go for the tag and the push on 2026-11-14, in answer to
+- The owner gave the go for the tag and the push on 2026-11-14, in answer to
   "Tag v4.0.0 and push the kit to main?".
 - The tag `v4.0.0` is set on the commit that holds this entry and is pushed
   with `main`. The push publishes the kit's site.
@@ -4422,7 +4451,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   default named no case for a running job that reads the checkout, which
   [execution](../rules/engineering/execution.md) sends to that section. A
   separate branch or worktree is now also used when a running job depends on
-  files the work would change. This adds to the wording deivid accepted.
+  files the work would change. This adds to the wording the owner accepted.
 - [Refactoring over compatibility](../rules/engineering/code.md#refactoring-over-compatibility)
   and the [deletion gate](../rules/documentation.md#rules-for-changes-and-chronology)
   now say that the deletion of a finished probe script also covers a script
@@ -4443,11 +4472,11 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 - Not changed: the reviewer's note that the README does not say the fixture
   commits need a Git identity was inspected only and is older than this
   release. Old logs and review folders under `.build/` from earlier work are
-  proposed to deivid for deletion, not deleted.
+  proposed to the owner for deletion, not deleted.
 
 ## 2026-11-14 — Work alone stays in the checkout on its current branch
 
-- deivid reported on 2026-11-14 that agents now use a branch and a worktree
+- The owner reported on 2026-11-14 that agents now use a branch and a worktree
   for all work, also when they work alone. No rule asked for it: the kit said
   only "Use separate worktrees or other suitable isolation when independent
   work requires it", and neither ADP's guides nor his personal instructions
@@ -4459,7 +4488,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   the default: work alone happens in the project's checkout on its current
   branch, and a separate branch or worktree is used only when other work
   changes the same repository at the same time, when the project's workflow
-  asks for one, or when the person asks for one. deivid chose the kit over his
+  asks for one, or when the person asks for one. The owner chose the kit over his
   personal instructions as the home and accepted the wording.
 - The parallel-work chapter of the engineering-practices page, the 4.0.0
   release notes and the 4.0.0 migration guide name the rule. The rule does not
@@ -4562,7 +4591,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
 ## 2026-11-14 — A finished probe script that a refactor breaks is deleted
 
-- deivid accepted the last rule proposal from the ADP cleanup on 2026-11-14
+- The owner accepted the last rule proposal from the ADP cleanup on 2026-11-14
   ("do proposal 4"). [Refactoring over compatibility](../rules/engineering/code.md#refactoring-over-compatibility)
   gains one paragraph: a caller that is a finished probe or one-time script is
   deleted in the same change instead of updated, when nothing else imports it,
@@ -4628,12 +4657,12 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   their labelled scroll regions at 390 px as the older release tables do, and
   the navigation lists "Migrate to 4.0.0" above the 3.2.0 guide.
 - Not tagged and not pushed; `docs/open/next-release-version.md` keeps the
-  release waiting for deivid's go. The commit hash is assigned by this
+  release waiting for the owner's go. The commit hash is assigned by this
   landing's commit.
 
 ## 2026-11-14 — Keep the migration guides
 
-- deivid withdrew his decision of 2026-11-11 to remove all migration guides.
+- The owner withdrew his decision of 2026-11-11 to remove all migration guides.
   Asked whether to release as 4.0.0 with the guides removed in it, he
   answered: "no we still need migrations sadly".
 - The open record for the removal is deleted and its route is gone from
@@ -4651,7 +4680,7 @@ release, with six minor points and one wrong fact in an open record.
 - Wrong fact: `docs/open/next-release-version.md` and
   `docs/open/remove-migration-guides.md` said ADP's `main` was not on kit
   3.2.x. ADP's `origin/main` pins `f34cf63` (`v3.2.1`) since 2026-11-11; the
-  records had read ADP's stale local `main` branch. The trigger deivid set for
+  records had read ADP's stale local `main` branch. The trigger the owner set for
   removing the migration guides is therefore met, and the version record now
   recommends 4.0.0 with the guides removed in the same release.
 - Scratch files: the item that is never scratch is the output of an
@@ -4729,7 +4758,7 @@ Playwright declaration; and the last rule proposal, now in a narrower form.
 
 ## 2026-11-14 — Write four rules from the ADP cleanup
 
-deivid accepted proposals 1, 2, 3 and 6 ("Yes, write them"). Each answers
+The owner accepted proposals 1, 2, 3 and 6 ("Yes, write them"). Each answers
 something the ADP cleanup met.
 
 - **Scratch files**, new section in `rules/engineering/handoffs.md`: before
@@ -4774,14 +4803,14 @@ browser suites use a Playwright that no dependency file declares,
 
 ## 2026-11-14 — Drop the rule proposal on naming the case
 
-- deivid dropped proposal 7 after its second look. It leaves the open question
+- The owner dropped proposal 7 after its second look. It leaves the open question
   in `docs/open/rule-proposals-from-adp-cleanup.md`, which keeps his answer
   and the reasons. Proposals 1, 2, 3, 4 and 6 remain unanswered.
 - No rule text changed.
 
 ## 2026-11-14 — Withdraw one rule proposal and rework two
 
-- deivid called proposal 5, pictures are chosen and not collected, specific to
+- The owner called proposal 5, pictures are chosen and not collected, specific to
   ADP. It is withdrawn from the kit proposals.
 - He asked for a critical second look at proposal 7. Its first wording, the
   general rule before the example, is dropped: the explanation order is
@@ -4795,7 +4824,7 @@ browser suites use a Playwright that no dependency file declares,
 
 ## 2026-11-14 — Add two rule proposals from a page review
 
-- deivid read ADP's attended-sessions page and corrected two things: the page
+- The owner read ADP's attended-sessions page and corrected two things: the page
   named him instead of a role, and a chapter presented one session's step list
   as what every session requires.
 - Both are added as proposals 6 and 7 to
@@ -4805,7 +4834,7 @@ browser suites use a Playwright that no dependency file declares,
 
 ## 2026-11-13 — Record the open question about rule proposals
 
-- Five rule proposals drawn from the ADP cleanup were put to deivid in chat and
+- Five rule proposals drawn from the ADP cleanup were put to the owner in chat and
   are not answered yet. Under the rule on unanswered questions they are now an
   unresolved choice in `docs/open/rule-proposals-from-adp-cleanup.md`, routed
   from `docs/open/KIT_OPEN.md`: the question, the proposals with what ADP met,
@@ -4814,7 +4843,7 @@ browser suites use a Playwright that no dependency file declares,
 
 ## 2026-11-13 — Remove ADP names from the shared theme
 
-deivid asked to remove the names of the kit's first consumer, ADP, from the
+The owner asked to remove the names of the kit's first consumer, ADP, from the
 shared theme before the next release. The theme carried ADP's accent variable
 names, seven class names and the colours of ADP's five navigation groups.
 
@@ -4896,7 +4925,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-13 — Replace the remaining "frozen records" wording
 
-- deivid asked for this before the next release. Finished working documents
+- The owner asked for this before the next release. Finished working documents
   are deleted since the decision on frozen documents, so no rule may still
   speak of frozen records.
 - `rules/engineering/code.md`: the users of an old name are now "saved data or
@@ -4914,7 +4943,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-12 — Align the run-output and unanswered-question wording with its neighbours
 
-- deivid asked for a review of the wording added in the entry below against
+- The owner asked for a review of the wording added in the entry below against
   the lines around it. Problems found and corrected:
 - `rules/records.md`: the sentence above said to keep "outputs" and failed
   attempts while the new one said some output is not stored and some runs are
@@ -4944,7 +4973,7 @@ and the build-sheet chapter number.
   this: they said to keep outputs, let bulky files live outside Git when the
   experiment directory names the place and a hash, and named no step that puts
   run output into the experiment when the work ends.
-- deivid's direction, in his words: "put the runs output into experiment if we
+- The owner's direction, in his words: "put the runs output into experiment if we
   need it for a claim otherwise its no experiment at all"; storing bulky files
   outside Git "should be discussed with me and if i dont react put into open";
   and an agent that really needs his feedback puts the question into open work
@@ -4955,7 +4984,7 @@ and the build-sheet chapter number.
   data, summaries and tables, the run's own records and logs. Caches,
   environment copies, bytecode and pinned source copies are not stored. A run
   that no claim rests on is proposed for deletion. Storing run output outside
-  Git is the person's decision. This replaces the sentence, approved by deivid
+  Git is the person's decision. This replaces the sentence, approved by the owner
   earlier, that repository size decides where material is stored and that a
   project may hold bulky files outside Git.
 - `rules/experiments/workflow.md`, "Required content": the same step named at
@@ -4972,12 +5001,12 @@ and the build-sheet chapter number.
 
 ## 2026-11-12 — Ask a generated figure only for its generator and input data
 
-- deivid decided this after a measurement of ADP's figure records. Its shared
+- The owner decided this after a measurement of ADP's figure records. Its shared
   manifest held `script`, `caption`, `commit` and `date` for 286 figures. Only
   `script` was read, by kit lint. 277 of the recorded commits ended in
   `-dirty`, so they named no state that exists in Git.
 - Offered: record hashes of generator and inputs and let lint warn on a
-  mismatch, or cut the record. deivid chose the cut. Nothing checks whether a
+  mismatch, or cut the record. The owner chose the cut. Nothing checks whether a
   figure still matches its generator; a person notices a stale figure, as
   before.
 - `rules/writing/figures.md`: a generated figure names its generator and its
@@ -4992,7 +5021,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-12 — Require a real visual on slide faces and rebuild the examples
 
-- deivid reported two problems. Slide faces were often a title over three text
+- The owner reported two problems. Slide faces were often a title over three text
   boxes on an empty canvas, and a page author gave up on a figure when none
   existed yet. The kit's own examples showed exactly that slide: all six faces
   in the kit pages, the starter and Tempo were text boxes only.
@@ -5000,7 +5029,7 @@ and the build-sheet chapter number.
   are built and the person said yes. A face needs a visual that shows the
   finding; text and boxes sit beside it and do not replace it; a chapter with
   nothing to show gets no face. A new list says how a face is composed from top
-  to bottom. deivid named his deck "CORE — Cognitive Software (Klinikum)" as
+  to bottom. The owner named his deck "CORE — Cognitive Software (Klinikum)" as
   the level to reach; the list describes its structure in the kit's words.
 - `rules/writing/figures.md`: a missing figure is work to do. The page author
   makes it from data, run outputs, code or geometry, and leaves a claim without
@@ -5008,7 +5037,7 @@ and the build-sheet chapter number.
 - `theme/components/slide-face.css` gains `slide-points`, `slide-facts` and a
   keyed `figcaption.slide-legend` inside `slide-figure`. No existing rule
   changed. `rules/site/authoring.md` lists them.
-- The four example faces are rebuilt on the layout deivid chose from three
+- The four example faces are rebuilt on the layout the owner chose from three
   variants: getting-started, build-a-site and the starter's two. Three chapters
   had no figure and got one first. The starter's two figures live in
   `examples/starter/docs/site/fragments/`. The writing-practices and
@@ -5019,7 +5048,7 @@ and the build-sheet chapter number.
 - Checks: `bash tests/run_checks.sh` with the four browser suites passed, run
   by the page author after the last edit. All four faces fit at 1600 × 1000 and
   stack at 390 × 844 with text of at least 11 px; three captures were reviewed
-  by eye by the kit owner and all four by deivid.
+  by eye by the kit owner and all four by the owner.
 - Not done: the extracted deck and print were not rendered. The shared label,
   scope and caption sizes are smaller than in the reference deck and were left,
   because raising them changes other projects' faces.
@@ -5027,7 +5056,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-11 — Allow one README.md, at the repository root
 
-- deivid decided: no folder below the root has a `README.md`. ADP holds 109
+- The owner decided: no folder below the root has a `README.md`. ADP holds 109
   of them, and a search hit, a link or a file list does not say which one is
   meant. Files that arrive with third-party code keep their names. He applies
   it to ADP in full, including READMEs whose hash a record names.
@@ -5048,7 +5077,7 @@ and the build-sheet chapter number.
   `reader-drawer-pin`, gave it a click handler and updated its pressed state,
   text and label on every navigation sync, but never added it to the page. A
   review breakage of its pressed state went unnoticed by the new logic test,
-  which is how it was found. deivid decided to delete it.
+  which is how it was found. The owner decided to delete it.
 - Removed: the button, its handler and its four update lines in the script,
   and its two rules in `theme/components/chapter-reader.css`. Docking, its
   stored choice and the close and menu buttons are unchanged.
@@ -5083,7 +5112,7 @@ and the build-sheet chapter number.
 - ADP's Node check `experiments/track_geometry/test_road_review_topics.cjs`
   ran the kit's reader and fold-control scripts in an imitation page. A
   coverage map of the kit's tests showed that most of that behaviour was
-  tested nowhere in the kit, and `fold-controls.js` not at all. deivid decided:
+  tested nowhere in the kit, and `fold-controls.js` not at all. The owner decided:
   logic checks and source rules move into the kit, layout arithmetic and exact
   style values are dropped, and ADP keeps only checks of its own content.
 - New `tests/test_reader_logic.cjs` with `tests/reader_harness.cjs`, and
@@ -5118,7 +5147,7 @@ and the build-sheet chapter number.
 - ADP kept a copy of the kit test that renders every topic page with and
   without the chapter reader and compares the content. The copy imported the
   kit's build module and used its internal names, so a kit change could break
-  ADP's test. deivid decided the kit offers the check as a command and ADP
+  ADP's test. The owner decided the kit offers the check as a command and ADP
   deletes its copy.
 - New `docsite.py build --project . --check-reader`. It renders every topic
   page both ways, reports by page what the reader changed (text or code,
@@ -5141,7 +5170,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-11 — Delete finished working documents instead of freezing them
 
-- deivid approved the rule as an exact diff. A plan, decision record, review or
+- The owner approved the rule as an exact diff. A plan, decision record, review or
   coordination note is deleted once its work has landed and its lasting content
   is in the owning record; whatever still needs it cites the commit and path in
   Git. No unedited copy stays in the tree. He first considered a kept copy
@@ -5162,12 +5191,12 @@ and the build-sheet chapter number.
   skipped because `DOCS_PLAYWRIGHT` was not set. The changed fold was read by
   eye at 1600×1000 and 390×844; the other page edits are single lines of text
   and were not.
-- Not released. deivid wants further changes before a release. The independent
+- Not released. The owner wants further changes before a release. The independent
   review of the rule change is owed before the release tag.
 
 ## 2026-11-11 — Let a project stop link checks in old worklog entries
 
-- deivid decided to delete all 53 exact-byte documents from ADP's tree and
+- The owner decided to delete all 53 exact-byte documents from ADP's tree and
   cite them from Git. Old worklog entries link to those documents and are never
   rewritten, so their links would fail lint after the deletion.
 - New optional setting `worklog_links_checked_from = "YYYY-MM-DD"` in
@@ -5179,19 +5208,19 @@ and the build-sheet chapter number.
   describes the setting. The
   [open record](open/simplify-frozen-record-machinery.md) holds the decision and
   the remaining steps. Not released; the forward rule's wording is still a
-  draft for deivid.
+  draft for the owner.
 - Checks: `bash tests/run_checks.sh` passed without the browser suites, which
   were skipped because `DOCS_PLAYWRIGHT` was not set. One sentence on the
   build-a-site page now names the setting; the page was rebuilt and linted, not
   reviewed by eye.
 
-## 2026-11-11 — Record deivid's decision on frozen documents
+## 2026-11-11 — Record the owner's decision on frozen documents
 
 - This session and ADP's documentation session measured what ADP's
   frozen-record chain serves, on ADP `origin/main` at `7d85f2a4`. The counts
   agree: 164 of 3,946 links need the path adapter, all in exact-byte documents
   or the worklog, and Git returns the exact bytes of 52 of the 53 documents.
-- deivid decided: a replaced document is deleted by default and cited from
+- The owner decided: a replaced document is deleted by default and cited from
   Git; a copy stays in the tree only with his approval per file; a kept copy is
   guarded by its recorded hash and changes only with an approved diff. The
   rule applies backwards to ADP's 53 documents.
@@ -5203,7 +5232,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-11 — Record the decision to remove the migration guides
 
-- deivid asked whether the migration guides can go, since ADP and adaptation
+- The owner asked whether the migration guides can go, since ADP and adaptation
   are the only consumers and both are being moved to 3.2.x. He decided: all
   guides at once, after ADP's `main` is on 3.2.x. The guides stay at tag
   `v3.2.1`.
@@ -5230,7 +5259,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-11 — Release 3.2.1
 
-- deivid approved the release after the pre-tag review and its corrections.
+- The owner approved the release after the pre-tag review and its corrections.
   `VERSION` is `3.2.1`. The release notes no longer say that the release is
   untagged. The README, project context and index name 3.2.1 as the current
   release; it is a patch with no migration step, so the 3.2.0 guide stays the
@@ -5244,7 +5273,7 @@ and the build-sheet chapter number.
 ## 2026-11-11 — Correct the four rule changes after the pre-tag review
 
 - An independent reviewer read everything since `v3.2.0` before the 3.2.1
-  tag. No blocker, four corrections, five minor points. deivid approved the
+  tag. No blocker, four corrections, five minor points. The owner approved the
   four corrections to wording he had approved before.
 - The sentence on byte-exact copies was narrower than the rule it sits
   beside: it named a check or a citation, while the record rules also allow a
@@ -5277,10 +5306,10 @@ and the build-sheet chapter number.
   and the former anchors while dated or frozen links depend on a removed
   page. Refactoring over compatibility leaves the choice to the owner and
   says to add no redirects when compatibility is not needed.
-- ADP met it. On deivid's decision it removed eleven stub pages; three had
+- ADP met it. On the owner's decision it removed eleven stub pages; three had
   frozen or dated links, which now resolve through rows in ADP's location
   map. The coordinator advised that without having read the stub sentence.
-- deivid chose "owner decides". The sentence now names both ways and what
+- The owner chose "owner decides". The sentence now names both ways and what
   each costs: a hidden stub also keeps the published address; the path
   adapter keeps the links resolving for lint and lets the address go. Lint
   already rejects a frozen or dated link that neither covers.
@@ -5294,7 +5323,7 @@ and the build-sheet chapter number.
   on experiment paths proposes a commit pin instead. The record rule listed
   "producing code" and "source pins" together without saying when a pin is
   enough.
-- deivid approved the sentence: a pin stands for code in the repository when
+- The owner approved the sentence: a pin stands for code in the repository when
   the run started from a clean tree, the commit stays reachable on a branch
   or tag that is never rewritten, and the experiment directory records the
   pin, the command and the input identities. Code that was never committed,
@@ -5314,16 +5343,16 @@ and the build-sheet chapter number.
   and `rules/documentation.md` said "preserve exact evidence only when its
   identity has a concrete purpose" in a bullet about removing superseded
   documents. Neither named its scope.
-- deivid approved two wording changes. The documentation rule now speaks of
+- The owner approved two wording changes. The documentation rule now speaks of
   a byte-exact copy of a superseded document and says that it does not
   shorten what an experiment retains. The record rule gains the principle
   that repository size decides where material is stored, not whether it is
   kept, and that material outside Git is located and identified from the
   experiment directory.
-- A first draft pointed to the local-artifact manifest. deivid questioned
+- A first draft pointed to the local-artifact manifest. The owner questioned
   it: the manifest only covers files that documents link to, so the sentence
   names no mechanism and leaves storage to the project.
-- deivid approved this "for now". Whether a project may narrow the kit's
+- The owner approved this "for now". Whether a project may narrow the kit's
   list for size reasons is not decided; ADP's choice between scoping its
   sentence to Git and a recorded exception is still open in ADP.
 - The page for people that repeats the documentation rule is brought in
@@ -5334,14 +5363,14 @@ and the build-sheet chapter number.
 
 - ADP's topic-record work was about to remove 35 `INVARIANT` and `DON'T-REDO`
   labels from seven pages, because the rule said such markers must not appear
-  on rendered pages. deivid asked to change the rule instead.
+  on rendered pages. The owner asked to change the rule instead.
 - The rule and the tooling disagreed. `markers_to_callouts` in
   `tooling/build.py` turns a marker at the start of its own paragraph into a
   card with a reader label, and lint says the declarations belong on pages.
   On ADP's built pages 28 of the 35 markers are cards and 7 show the raw
   label; those 7 sit inside a sentence or a list item (counted by ADP's
   session; three pages checked here and they match).
-- deivid approved this wording: a page may show a marked statement in its own
+- The owner approved this wording: a page may show a marked statement in its own
   paragraph; a marker inside a sentence or a list item gets its own paragraph.
   The record still owns the rule. He chose this over rendering inline markers
   as a chip, which would have needed new build code.
@@ -5365,7 +5394,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-10 — Release 3.2.0
 
-- deivid chose to release after ADP's trial. The trial passed without a kit
+- The owner chose to release after ADP's trial. The trial passed without a kit
   defect, so `VERSION` is `3.2.0`. The release notes no longer say that the
   release is untagged, and the README, project context and index name 3.2.0 as
   the current release with its guide first.
@@ -5379,7 +5408,7 @@ and the build-sheet chapter number.
 
 - ADP tried kit commit `d7a9d2d` on a local branch that was never pushed. It
   moved four topics into `docs/topics/parked/`, two of them renamed on
-  deivid's decision, and folded the "Parked" group. Its report: the build
+  the owner's decision, and folded the "Parked" group. Its report: the build
   gives the same 24 pages apart from the two renamed ones, lint has no dead
   link and only the expected error for the unpushed pin, and the folded group
   behaves as designed, wide and at 375 px. Checked here: the trial branch
@@ -5401,7 +5430,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-10 — Topic group folders and folded navigation groups
 
-- deivid asked, through ADP's topic-record work, for a folder of folders under
+- The owner asked, through ADP's topic-record work, for a folder of folders under
   `docs/topics/` and for one sidebar group that folds. ADP keeps four parked
   topics and wants them apart from its current ones in the source tree and in
   the sidebar.
@@ -5420,7 +5449,7 @@ and the build-sheet chapter number.
 - The rule text is in `rules/site/authoring.md` and one sentence in
   `rules/documentation.md`. The [release notes](topics/releases/releases.md)
   and the [3.2.0 migration guide](topics/releases/migrations/3.2.0.md)
-  describe the change for consumers. `VERSION` stays `3.1.0` until deivid
+  describe the change for consumers. `VERSION` stays `3.1.0` until the owner
   approves the release.
 - An independent reviewer read the working tree before the commit: no blocker,
   two corrections and six minor points. Corrected: the rule and the guide said
@@ -5448,7 +5477,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-10 — Release 3.1.0
 
-- deivid approved the release after the pre-tag review and its corrections.
+- The owner approved the release after the pre-tag review and its corrections.
   `VERSION` is `3.1.0`. The release notes no longer say that the release is
   untagged, and the README, project context and index name 3.1.0 as the
   current release with its guide first.
@@ -5460,9 +5489,9 @@ and the build-sheet chapter number.
 
 ## 2026-11-10 — Record the open decision on the kit's name
 
-- deivid asked whether "Documentation kit" is still the right name. About a
+- The owner asked whether "Documentation kit" is still the right name. About a
   quarter of the rule text is engineering and experiment practice, and the kit
-  names itself two ways. Six candidates were proposed; deivid is not happy with
+  names itself two ways. Six candidates were proposed; the owner is not happy with
   any of them. The question, the candidates and the cost of each rename layer
   are in [open work](open/kit-name.md). Nothing is renamed.
 - Checks: strict lint of the kit site.
@@ -5494,7 +5523,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-10 — Name the site once in the sidebar header
 
-- deivid chose this over changing ADP's pages. The sidebar header now shows
+- The owner chose this over changing ADP's pages. The sidebar header now shows
   `home_label`, or `title` when `home_label` is not set, on every page. It
   used to show each page's `brand` frontmatter. The kit and adapt copied their
   site name onto every page; ADP wrote page names there, so its header read
@@ -5536,7 +5565,7 @@ and the build-sheet chapter number.
 - ADP could never pass `lint --strict`: 2 warnings reported files that its
   local-artifact manifest lists as kept locally on purpose, and 19 reported old
   worklog entries without a commit hash, which an append-only worklog cannot
-  change. deivid approved both changes.
+  change. The owner approved both changes.
 - A link to a file listed under `omitted_files` now gets a note when the file
   is absent. Notes never fail. A missing file that is not listed stays an
   error.
@@ -5557,7 +5586,7 @@ and the build-sheet chapter number.
 - The [simplification record](open/simplify-frozen-record-machinery.md) gains
   three couplings that ADP's upgrade showed: tests that use private kit names,
   Node checks that read kit theme sources, and ADP's group names and `--adp`
-  in four kit stylesheets. deivid decided to keep ADP's five compatibility
+  in four kit stylesheets. The owner decided to keep ADP's five compatibility
   layers until the frozen-record shape is chosen; ADP's own open-work record
   holds their sizes.
 - Checks: strict lint of the kit site.
@@ -5586,7 +5615,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-10 — Release 3.0.0
 
-- deivid approved the release after the pre-tag review. `VERSION` is `3.0.0`.
+- The owner approved the release after the pre-tag review. `VERSION` is `3.0.0`.
   The release notes and the 3.0.0 migration guide no longer say that the
   release is untagged, and the README, project context and index name 3.0.0 as
   the current release with its guide first.
@@ -5676,7 +5705,7 @@ and the build-sheet chapter number.
 - The three practice cards on Get started were labelled with counts such as
   "6 guides · 12 chapters". No record states those counts, the page-number note
   listed 6, 12 and 7, and the counts had drifted when the guides were
-  restructured. deivid approved removing them. Each card is now labelled by
+  restructured. The owner approved removing them. Each card is now labelled by
   what it covers: code, runs and delivery; records and pages; investigations
   and qualifications.
 - Checks: `tests/run_checks.sh` with the browser suites passes (157 tests,
@@ -5685,7 +5714,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-10 — Add optional lint notes for page numbers no linked record states
 
-- deivid asked whether a rule ensures that numbers on pages for people have a
+- The owner asked whether a rule ensures that numbers on pages for people have a
   verified source. The rule chain existed: a page adds no number its record
   lacks, and a record's number needs its provenance. No check enforced the
   first link. A report by a page agent was rejected as the mechanism, because
@@ -5705,7 +5734,7 @@ and the build-sheet chapter number.
   sidebar breakpoint on Build a site was in the reader code
   (`chapter-reader.js`) and in no guide; `rules/site/reader.md` now states it.
   The counts of guides and chapters on the Get started cards (6, 12, 7) are in
-  no record; the note stays until deivid decides about them.
+  no record; the note stays until the owner decides about them.
 - The documentation guide, the authoring guide, the conformance check, the
   release notes, the 3.0.0 guide and the In step chapter describe the setting.
 - Checks: `tests/run_checks.sh` with the browser suites passes (157 tests,
@@ -5722,7 +5751,7 @@ and the build-sheet chapter number.
 - Both fold markers now match to the end of their own line only. A new test in
   `tests/test_site_contract.py` builds a page with a paragraph after a fold; it
   fails without the change and passes with it.
-- deivid asked whether a delegated page agent is told which guides to read.
+- The owner asked whether a delegated page agent is told which guides to read.
   The rule told the page author to read them but did not require the brief to
   say so, and a delegated agent knows only its brief.
   `rules/engineering/delivery.md` now requires the brief to name the guides.
@@ -5735,7 +5764,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-10 — Fix what an independent review found in the restructured guides
 
-- deivid asked whether a subagent had reviewed the changes. None had. A
+- The owner asked whether a subagent had reviewed the changes. None had. A
   read-only reviewer then compared the guides at `30bfbb2` with `588d9e9` and
   with `v2.0.0`. It found no dropped rule sentence and no blocker, and these
   defects, all confirmed against the files and fixed here.
@@ -5784,7 +5813,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-09 — Give records their own guide; record first, page on request
 
-- deivid decided how documentation work is split. The agent that did the work
+- The owner decided how documentation work is split. The agent that did the work
   writes the record in Markdown first. A page for people is made only when a
   person asked for one, by a separate agent that receives the finished record
   as its brief and is kept for later page requests in the same work. A
@@ -5820,7 +5849,7 @@ and the build-sheet chapter number.
   repeats its commit message. Over the last 12 commits the messages hold 2,051
   words and the entries 2,236, and 81% of a message's vocabulary also appears
   in its entry. ADP's worklog is 10,611 lines and 777 KB.
-- deivid decided to keep the worklog as it is. The cost is small: a second
+- The owner decided to keep the worklog as it is. The cost is small: a second
   write per commit, and rare link repairs. The file reads without Git,
   survives squashed or rebased history and holds probes and decisions that
   belong to no single commit.
@@ -5835,7 +5864,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-09 — Remove the router stub headings; the pending release becomes 3.0.0
 
-- deivid decided to remove the stub headings from `rules/writing.md` and
+- The owner decided to remove the stub headings from `rules/writing.md` and
   `rules/maintenance.md` now and to name the pending release 3.0.0. This
   replaces the 2.1.0 name chosen earlier today. The stubs only forwarded links
   written before the guides were split; both files are now plain indexes that
@@ -5858,7 +5887,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-09 — Remove consumer-specific text and a dead compatibility name
 
-- deivid asked to fix the places where the kit broke its own placement rules,
+- The owner asked to fix the places where the kit broke its own placement rules,
   since the consumer upgrades are coordinated from here anyway.
 - `tooling/lint.py` loses `sdk_document_locations()`, a compatibility name
   with no caller in the kit, ADP, adapt or adaptation.
@@ -5873,13 +5902,13 @@ and the build-sheet chapter number.
 - Not changed: the stub headings in `rules/writing.md` and
   `rules/maintenance.md`. ADP, adapt and adaptation hold 30 live links to
   them; removing them breaks lint without `--strict`, which the version
-  promise calls a major change. That choice is deivid's.
+  promise calls a major change. That choice is the owner's.
 - Checks: `tests/run_checks.sh` with the browser suites passes (148 tests,
   strict lint, 22 scripts, four suites).
 
 ## 2026-11-09 — Rewrite the remaining copied folds for people
 
-- deivid approved the style of the Engineering pilot below. The same rewrite
+- The owner approved the style of the Engineering pilot below. The same rewrite
   is applied to 25 folds on Documentation and writing and 2 on Experiments:
   situation and reason first, plain wording, labelled paragraphs where a fold
   covers several things. Reference tables and code samples stay; no rule,
@@ -5908,7 +5937,7 @@ and the build-sheet chapter number.
   text, the folds were mostly pasted rules: 78% of 2,794 fold words on
   Documentation and writing, 62% of 1,084 on Engineering, 36% of 471 on
   Experiments. The visible story was 14–19% copied.
-- deivid decided that the pages stay, that folds do not become links to the
+- The owner decided that the pages stay, that folds do not become links to the
   records, and that readers should not have to leave the HTML pages; pasted
   agent-centric text is rewritten for people instead.
 - Engineering: 15 folds rewritten in plain wording, each opening with the
@@ -5921,7 +5950,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-09 — Gate checks and the Pages deploy on the browser suites
 
-- deivid chose a local and a CI gate for the shared scripts. The four browser
+- The owner chose a local and a CI gate for the shared scripts. The four browser
   suites passed but ran only by hand, and the Pages workflow ran no tests: a
   push to `main` published the site even with failing unit tests.
 - `tests/run_checks.sh` now runs `node --check` on 22 shared scripts and then
@@ -5944,7 +5973,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-09 — Ship the kit's license in every built site
 
-- deivid asked that built sites carry the kit's license. A built site holds
+- The owner asked that built sites carry the kit's license. A built site holds
   the kit's styles and scripts, and the MIT License asks that its notice go
   with copies; the build already copied the vendor licenses but not the kit's
   own. `gather_assets` now writes `html/assets/documentation-kit/LICENSE`.
@@ -5956,19 +5985,19 @@ and the build-sheet chapter number.
 
 ## 2026-11-09 — License the kit under MIT
 
-- deivid chose the MIT License for the kit's own files. The repository was
+- The owner chose the MIT License for the kit's own files. The repository was
   public without a first-party license, so nobody else could legally reuse it,
   while the README invites projects to add it as a submodule. `LICENSE` is
   added; the README gains a License section in place of the sentence that no
   license was selected; `THIRD_PARTY.md` says the MIT License does not cover
   the bundled fonts and KaTeX.
-- Not checked: whether anyone besides deivid holds rights to the kit. All 55
-  commits before this one have deivid as author.
+- Not checked: whether anyone besides the owner holds rights to the kit. All 55
+  commits before this one have the owner as author.
 - Checks: `tests/run_checks.sh` (146 tests) and strict lint pass.
 
 ## 2026-11-09 — State what a version number promises; add the 2.1.0 migration guide
 
-- deivid decided the untagged work after 2.0.0 becomes 2.1.0, a minor release,
+- The owner decided the untagged work after 2.0.0 becomes 2.1.0, a minor release,
   and that the release notes say what a version number promises: a major
   release removes or renames a stable interface or adds a lint error that fails
   without `--strict`; a minor release may add lint warnings, change the theme's
@@ -5989,7 +6018,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-09 — Open the work to simplify frozen-record machinery
 
-- deivid stated that parts of ADP's documentation system became too
+- The owner stated that parts of ADP's documentation system became too
   complicated and that simplifying them is our work. The frozen-record chain
   is one such part: old documents kept byte-exact in the live tree and still
   link-checked need a path translator, hash manifests and a validator in ADP
@@ -6001,7 +6030,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-09 — Remove the unused number-ledger and verbatim-lock modules
 
-- deivid approved removing shared tooling that no project uses. A search of
+- The owner approved removing shared tooling that no project uses. A search of
   adapt, adaptation and ADP, across every local and remote-tracking branch and
   the working trees, found no import of `tooling/number_ledger.py` or
   `tooling/verbatim_blocks.py`. adapt and adaptation check their ledgers and
@@ -6016,7 +6045,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-09 — State why pages and records overlap; document capped browser suites
 
-- deivid approved two drafts. `rules/documentation.md` now says a page and its
+- The owner approved two drafts. `rules/documentation.md` now says a page and its
   record overlap on purpose for different readers, and that the record is
   authoritative: a page adds no rule, number or limit the record lacks. The
   Topics chapter of Documentation and writing says the same in its own words.
@@ -6036,12 +6065,12 @@ and the build-sheet chapter number.
 - The starter home linked `../project/PROJECT_CONTEXT.md`, which resolved to a
   missing `docs/project/` file; it now links `docs/PROJECT_CONTEXT.md`. Strict
   lint did not catch the broken repository link in the raw home page.
-- deivid: which topics may be page-only is not settled; the rule now says so
+- The owner: which topics may be page-only is not settled; the rule now says so
   and names the kit's explanation pages as the one known case.
-- deivid asked that visual changes be reviewed by eye; `rules/site/validation.md`
+- The owner asked that visual changes be reviewed by eye; `rules/site/validation.md`
   now requires whole-element captures at each supported width and reader view,
   looked at before reporting done. The Preview chapter says the same.
-- deivid asked to unpin **Browse by folder**: the Reference section now follows
+- The owner asked to unpin **Browse by folder**: the Reference section now follows
   the navigation in the normal flow instead of docking to the menu bottom.
 - Checks: `tests/run_checks.sh` (153 tests) and strict lint pass; own-site,
   visual, browser-helper and panel-switcher suites pass; sidebar captures at
@@ -6049,7 +6078,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-09 — Require topic records, remind about explaining pages, add the conformance check
 
-- deivid decided that every topic has a record; a page-only topic is a
+- The owner decided that every topic has a record; a page-only topic is a
   declared exception, `page_only = "<reason>"` in its frontmatter. Lint warns
   about a topic page with neither, so strict lint fails. The kit's five
   explanation pages declare it: their records are the guides in `rules/`.
@@ -6074,7 +6103,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-09 — Publish the kit website on GitHub Pages
 
-- deivid decided to publish the site publicly. Pages was already enabled
+- The owner decided to publish the site publicly. Pages was already enabled
   with GitHub Actions as its source, but the repository had no workflow, so
   https://davszi.github.io/documentation-kit/ returned 404.
   `.github/workflows/pages.yml` now builds the site from `main`, runs strict
@@ -6290,7 +6319,7 @@ and the build-sheet chapter number.
 
 ## 2026-11-08 — Explain the practice pages instead of listing rules
 
-- deivid found the three practice pages too fast: each card gave one claim,
+- The owner found the three practice pages too fast: each card gave one claim,
   one visual and one paragraph, so it said what a rule is but not why. The
   rules themselves were not shortened (11,591 words; 9,943 at v1.1.0).
 - Each chapter now adds why the rule exists, a labelled illustrative
@@ -6323,7 +6352,7 @@ and the build-sheet chapter number.
 ## 2026-11-08 — Remove the extraction history
 
 - Removed `provenance.json`, `verification/`, `preview/`,
-  `docs/topics/extraction/` and `rules/extraction-map.md` on deivid's request.
+  `docs/topics/extraction/` and `rules/extraction-map.md` on the owner's request.
   No code, test or consumer route used them; they remain at the `v1.1.0` tag.
   Links to them in the README, indexes, panel-switcher record, release notes
   and earlier worklog entries now point to that tag; worklog text is
@@ -6519,7 +6548,7 @@ and the build-sheet chapter number.
   retained changes and reasons. Keep the selected recipe fixed during a final
   run; record a recipe change as a distinct attempt. Independent re-review
   found no remaining findings in that scope.
-- With `/home/deivid/dev/.venvs/adaptation-slide-faces-docs/bin/python`, starter
+- With `~/dev/.venvs/adaptation-slide-faces-docs/bin/python`, starter
   build, freshness and strict lint pass with zero warnings. Focused Markdown
   link/fragment and existing-anchor checks pass. No rendered source, theme or
   tooling changed; no browser or application-runtime checks were run.

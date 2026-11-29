@@ -68,7 +68,7 @@ check sequence, which builds and lints this site beside the starter.
 ## Hosting
 
 The site is public on GitHub Pages at <https://davszi.github.io/documentation-kit/>,
-decided by deivid on 2026-11-09. On every push to `main`,
+decided by the owner on 2026-11-09. On every push to `main`,
 `.github/workflows/pages.yml` runs two jobs. The first has no deploy rights: it
 runs `tests/run_checks.sh` with the browser suites required, builds the site,
 runs strict lint and uploads `.build/docs`. The second only deploys what the

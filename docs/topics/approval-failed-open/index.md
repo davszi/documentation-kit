@@ -217,15 +217,15 @@ The kit was extracted from ADP on 2026-11-04 and carried some habits as shared r
 
 <section class="card" id="open">
 
-## The largest piles, the new rules and two ideas about approval remain open
+## The largest piles remain, and nobody has seen the rules at work yet
 
-<p class="bs-lead">The largest piles are still in ADP, nobody has seen the new rules at work yet, and the two ideas about approval are questions, not rules.</p>
+<p class="bs-lead">The largest piles are still in ADP and nobody has seen the new rules at work yet. The two ideas about approval became rules on 29 November 2026.</p>
 
 <div class="bs-board">
 <div class="bs-row"><span class="bs-state bs-wait">Open</span><b>Code still in ADP</b><span>The run harnesses, 132,638 lines; the other qualification code, 101,630; 8,063 lines of pool code.</span></div>
 <div class="bs-row"><span class="bs-state bs-wait">Open</span><b>Run output in Git</b><span>6.25 GB in 83,428 files. The rule narrows what is kept; it does not shrink this pile by itself.</span></div>
 <div class="bs-row"><span class="bs-state bs-wait">Open</span><b>Whether the new rules work</b><span>Nobody has yet observed whether they change what agents build.</span></div>
-<div class="bs-row"><span class="bs-state bs-wait">Open</span><b>Two ideas, not rules</b><span>An approval covers only what the ask itself said; an ask states the size of what it would build. Both are <a href="../open/approval-scope-and-ask-size.md">questions for the developer</a>.</span></div>
+<div class="bs-row"><span class="bs-state bs-ok">Decided</span><b>Two ideas, now rules</b><span><a href="../../rules/engineering/delivery.md#what-an-approval-covers">An approval covers</a> the ask and the work it plainly needs; an ask for supporting code <a href="../../rules/engineering/code.md#name-the-need-first">states its size</a>.</span></div>
 </div>
 
 <div class="bs-grid g2">

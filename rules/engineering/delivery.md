@@ -74,6 +74,16 @@ at the same time, when a running job depends on files the work would change,
 when the project's workflow asks for one, or when the person asks for one. Coordinate restrictions around the actual conflict so unrelated
 work can continue.
 
+## What an approval covers
+
+An approval covers what the ask said and the work that ask plainly needs.
+Anything that adds a tool, a module or other
+[supporting code](code.md#name-the-need-first) the ask did not name needs an
+ask of its own. "Make the page lighter" covers editing the page's generator;
+it does not cover a new shared tool for all generators, however useful.
+Asked after the fact, the person can still say no: say then what was built
+without an ask and what removing it takes.
+
 ## Decisions and blockers
 
 Escalate changes to agreed goals, design, scope or acceptance requirements.

@@ -103,6 +103,19 @@ the reviews of the zoom view and of the reader's work; both pass in Firefox
 153 and WebKit 26.5 on Linux, as does the page lock's suite. Safari and a
 real phone are not tested.
 
+Two rule sentences are new, both decided by the owner on 2026-11-29 from
+the questions the [approval record](../approval-failed-open/approval-failed-open.md)
+left open.
+[What an approval covers](../../../rules/engineering/delivery.md#what-an-approval-covers):
+the ask and the work it plainly needs; a tool or module the ask did not name
+needs an ask of its own. And in
+[name the need first](../../../rules/engineering/code.md#name-the-need-first):
+each option for supporting code states its size in files and lines. They
+apply to work from now on; lint checks neither.
+
+The kit's records name the person who owns it as "the owner" throughout;
+232 places that used a user name are changed, in the worklog as well.
+
 The [open list](../../open/known-open-after-5.0.0.md) lost four points that
 projects have since met, and the record of the frozen-record machinery,
 which is finished, is deleted; Git keeps it at `5c5a911`.
@@ -711,7 +724,7 @@ how the reader lays out a page and adds one lint warning, which fails
 `--strict`. The [migration guide](migration.md#decide-about-the-text-before-each-first-chapter) gives the step
 for it.
 
-deivid asked why pages had an Introduction chapter at all: it gave him small
+The owner asked why pages had an Introduction chapter at all: it gave him small
 chapters of text alone that did not fill the screen. The reader made that
 chapter from whatever a page has before its first chapter, because the kit
 hides nothing an author wrote. ADP's built site had ten of them on topic
@@ -760,7 +773,7 @@ expect the new tab text: the kit's own tests changed in four files for it.
 
 ### A calmer chapter reader
 
-deivid put adaptation's home page beside one of its chapters and found the
+The owner put adaptation's home page beside one of its chapters and found the
 chapter less inviting: the frame around a chapter competed with the chapter.
 Four prototypes and a fifth built from his choices led to this reader; he
 tried each step in a browser before it was built into the kit.
@@ -1140,7 +1153,7 @@ adaptation's review of 23 November 2026 that 5.4.1 left open. The
 - **All text of a page is 11 px or more.**
   [Page design](../../../rules/writing/pages.md#page-design) now states the
   limit for all text; before, it held for chart labels and the drawing labels
-  of slide faces only. deivid decided this on 24 November 2026, with two
+  of slide faces only. The owner decided this on 24 November 2026, with two
   things outside the limit: formulas, whose subscripts and superscripts are
   smaller by design, and slide faces, which are scaled pictures of a slide
   and keep their own limit for drawing labels.
@@ -1394,7 +1407,7 @@ The 5.2.0 migration guide has the steps.
 
 ## 5.1.0 — the Reference section lists named folders only
 
-5.1.0 is a minor release by deivid's decision of 2026-11-15: "this is a
+5.1.0 is a minor release by the owner's decision of 2026-11-15: "this is a
 pretty small thing for 6.0". It removes the configuration key
 `reference_exclude`, which 5.0.0 added to the stable interfaces; under
 [what a version number promises](#what-a-version-number-promises) a removal
@@ -1459,7 +1472,7 @@ reasons:
   a project module named by `path_resolver` or `evidence_validator`, nor the
   evidence adapter's `document_origin`. A `site.toml` that still names one of
   the two settings fails the build, and the links that only the adapter
-  resolved fail lint. deivid decided it, asked which of three options: "remove
+  resolved fail lint. The owner decided it, asked which of three options: "remove
   all 3". The hooks let a project keep old documents as unedited copies in its
   live tree, which the rule on
   [finished working documents](../../../rules/records.md#finished-working-documents)
@@ -1468,14 +1481,14 @@ reasons:
   practice go with them: `evidence_manifests`, which declared collections of
   copies that had to stay byte for byte, and `legacy_files`, which mapped
   single old paths to current files. A `site.toml` that names either fails the
-  build the same way. deivid decided it: "Yes, remove both". No known project
+  build the same way. The owner decided it: "Yes, remove both". No known project
   sets either.
 - **A new lint error for HTML links to repository files.** Lint now checks a
   link written as `<a href="…">` that points at a repository file, in a topic
   page, a fragment it includes or a registered source page: the target must
   exist, and a fragment into a Markdown file must match an anchor. Up to 4.0.0
   only Markdown links were checked, so a dead HTML link passed strict lint. A
-  project in that case passed before and fails now. deivid decided it: "add
+  project in that case passed before and fails now. The owner decided it: "add
   it". Measured on 2026-11-15 with this check: ADP's 129 such links, read from
   its last build output, all resolve;
   adaptation at `e28472e` has 78, of which 42 fail once its path adapter is
@@ -1486,12 +1499,12 @@ reasons:
   fails on a formula that does not compile, on one that Markdown split and on
   an opening delimiter that does not close. Up to 4.0.0 such a formula showed
   as raw text on the page and lint passed. A project in that case passed
-  before and fails now. deivid decided to move ADP's own formula test into the
+  before and fails now. The owner decided to move ADP's own formula test into the
   kit: "lets move it to kit".
 - **A new lint error for a missing `tooling_roots`.** Every project now sets
   `tooling_roots` in `docs/site/site.toml`: its tooling folders, or `[]` when
   it has none. Lint fails without it, so every project that passed 4.0.0 fails
-  until it adds the line. deivid decided it, asked whether the capability map
+  until it adds the line. The owner decided it, asked whether the capability map
   is optional or required: "Required".
 
 Apart from the two adapter settings and the two kept-copy settings, no

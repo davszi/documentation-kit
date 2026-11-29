@@ -385,10 +385,12 @@ Interpretation, drawn from the timeline above:
   2026-11-11 and 2026-11-15. Nobody has yet observed whether they change what
   agents build.
 - **The developer's hours were never recorded.** Git does not hold them.
-- **Two ideas are under discussion and are not rules:** an approval covers
-  only what the ask itself said; an ask states the size of what it would
-  build. Both are open questions for the developer in
-  [approval scope and ask size](../../open/approval-scope-and-ask-size.md).
+- **Two ideas were under discussion and became rules on 2026-11-29:**
+  [an approval covers](../../../rules/engineering/delivery.md#what-an-approval-covers)
+  the ask and the work it plainly needs; an ask for supporting code
+  [states its size](../../../rules/engineering/code.md#name-the-need-first).
+  The questions as asked, with their options, are in Git at
+  `docs/open/approval-scope-and-ask-size.md` at `d451557`.
 - **The approval search** reads keywords. Approvals in chat, and what the
   developer read before answering, are not measured.
 
