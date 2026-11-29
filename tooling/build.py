@@ -234,8 +234,19 @@ def inline_svg_figures(content: str, name: str, *, namespace_ids: bool = False) 
 TAB_RE = re.compile(r"^<!--\s*tab:\s*(.+?)\s*-->\s*$", re.M)
 # Chapter groups: in the automatic chapter layout a top-level <!-- group: Label --> marker opens a group
 # of chapters in the navigation rail. A page tab does the same there: a page in the reader has no tab bar.
-GROUP_RE = re.compile(r"^<!--\s*group:\s*(.+?)\s*-->\s*$", re.M)
 CHAPTER_GROUP_RE = re.compile(r"^<!--\s*(?:group|tab):\s*(.+?)\s*-->\s*$", re.M)
+
+
+def split_at_markers(marker: re.Pattern, body: str) -> list[str]:
+    """`marker.split(body)`, except that a marker line inside a fenced code block is text of that block."""
+    fences = fenced_spans(body)
+    parts, last = [], 0
+    for found in marker.finditer(body):
+        if any(start <= found.start() < end for start, end in fences):
+            continue
+        parts += [body[last:found.start()], found[1]]
+        last = found.end()
+    return parts + [body[last:]]
 
 # Registry markers render as human-readable callout cards (the label chip
 # comes from CSS ::before); the raw **INVARIANT:**/**DON'T-REDO:** tags stay
@@ -757,15 +768,13 @@ def build_page(md_path: Path, site: dict, shell: str) -> tuple[str, str] | None:
 
     id_to_panel: dict[str, int] = {}
     if not automatic_reader and "chapter-reader" in comps:
-        # A page that brings its own reader names its groups and its reader settings in its own markup.
-        if GROUP_RE.search(body):
-            err(f"{name}: <!-- group: --> works in the automatic chapter layout; this page lists chapter-reader "
-                "in components, so write data-reader-group on the section that opens the group, or drop chapter-reader")
+        # A page that brings its own reader sets these on its own data-reader-title marker. Lint warns
+        # about a group marker on such a page: there it stays a comment.
         for key in ("reader_title", "reader_unit"):
             if key in meta:
                 err(f"{name}: {key} works in the automatic chapter layout; this page lists chapter-reader in "
                     "components, so set it on the page's data-reader-title marker, or drop chapter-reader")
-    parts = (CHAPTER_GROUP_RE if automatic_reader else TAB_RE).split(body)
+    parts = split_at_markers(CHAPTER_GROUP_RE if automatic_reader else TAB_RE, body)
     if automatic_reader:
         from chapter_layout import reader_page
 
@@ -780,7 +789,9 @@ def build_page(md_path: Path, site: dict, shell: str) -> tuple[str, str] | None:
                 opening="keep" if meta.get("opening") == "keep" else "warn",
                 reader_title=meta.get("reader_title"), unit=meta.get("reader_unit"))
         except ValueError as error:
-            err(f"{name}: chapter layout: {error}")
+            hint = ("; a <!-- group: --> or <!-- tab: --> line stands between two chapters, outside any section"
+                    if len(parts) > 1 else "")
+            err(f"{name}: chapter layout: {error}{hint}")
             return None
         # Old page-wide tabs become chapter groups. Local figure tabs keep
         # their original markup, handlers and keyboard ownership.

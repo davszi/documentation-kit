@@ -101,6 +101,16 @@ class ChapterLayoutTests(unittest.TestCase):
         self.assertIn("<section class='card'><h2>Three</h2></section>", markup)
         self.assertEqual([href for _, href in toc], ['#one', '#two', '#three'])
 
+    def test_only_the_sections_own_tag_loses_the_label(self):
+        inner = ('<section class="card" data-reader-group="Inner"><p title=\' data-reader-group="t"\'>'
+                 '<code>&lt;section data-reader-group="lit"&gt;</code></p></section>')
+        for own in ('data-reader-group=Why', 'DATA-READER-GROUP="Why"', "data-reader-group = 'Why'"):
+            with self.subTest(own):
+                text = f'<section class="card" id="a" {own}><h2>A</h2>{inner}</section>'
+                markup, _ = reader_page([(None, text)], [['A', '#a']], 'Guide', '')
+                self.assertIn('id="a" data-reader-chapter="" data-reader-group="Why">', markup)
+                self.assertIn('<section class="card"><h2>A</h2>' + inner + '</section>', markup)
+
     def test_a_marker_group_opens_once_and_a_section_label_is_the_nearer_one(self):
         chunks = [(None, '<h2 id="start">Start</h2>'),
                   ('From the marker', '<h2 id="first">First</h2><h2 id="second">Second</h2>'),

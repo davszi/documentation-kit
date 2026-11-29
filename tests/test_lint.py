@@ -472,22 +472,60 @@ class ChapterGroupsOfAnAutomaticPage(unittest.TestCase):
 
     def test_wrong_values_are_refused(self):
         for frontmatter, message in (('reader_unit = "part"\n', 'reader_unit accepts only "section"'),
-                                     ('reader_title = ""\n', "reader_title must be a non-empty string")):
+                                     ('reader_title = ""\n', "reader_title must be a non-empty string"),
+                                     ('reader_title = " "\n', "reader_title must be a non-empty string")):
             with self.subTest(frontmatter):
                 built = self.project(frontmatter=frontmatter).run("build")
                 self.assertNotEqual(built.returncode, 0)
                 self.assertIn(message, built.stdout + built.stderr)
 
-    def test_a_page_with_its_own_reader_is_told_where_these_go(self):
-        own = 'components = ["nav", "chapter-reader"]\n'
-        for frontmatter, body, message in (
-                (own, self.BODY, "<!-- group: --> works in the automatic chapter layout"),
-                (own + 'reader_title = "Groups"\n', "# Grouped\n\n## One\n\nText.\n", "reader_title works in the automatic chapter layout"),
-                (own + 'reader_unit = "section"\n', "# Grouped\n\n## One\n\nText.\n", "reader_unit works in the automatic chapter layout")):
-            with self.subTest(message):
-                built = self.project(body, frontmatter).run("build")
+    def test_a_marker_line_in_a_code_block_is_code(self):
+        body = ("# Grouped\n\n## One\n\nWrite it like this:\n\n```html\n<!-- group: In the example -->\n```\n\n"
+                "<!-- group: Real -->\n\n## Two\n\nText.\n")
+        project = self.project(body)
+        project.build()
+        page = project.html("grouped")
+        self.assertEqual(self.groups(page), {"one": "", "two": "Real"})
+        self.assertIn("&lt;!-- group: In the example --&gt;", page)
+
+    def test_a_marker_inside_a_section_is_named_in_the_error(self):
+        body = '# Grouped\n\n<section class="card" id="one">\n\n## One\n\n<!-- group: Misplaced -->\n\nText.\n\n</section>\n'
+        built = self.project(body).run("build")
+        self.assertNotEqual(built.returncode, 0)
+        self.assertIn("line stands between two chapters, outside any section", built.stdout + built.stderr)
+
+    def test_a_page_with_the_reader_off_ignores_the_marker(self):
+        project = self.project(frontmatter="reader = false\n")
+        project.build()
+        page = project.html("grouped")
+        self.assertNotIn("data-reader-group", page)
+        self.assertNotIn("ptab", page)  # and it is no page tab
+        self.assertIn("<!-- group: Why: the problem -->", page)
+        strict = project.run("lint", "--strict")
+        self.assertEqual(strict.returncode, 0, strict.stdout + strict.stderr)
+
+    OWN_READER = ('<div hidden data-reader-title="Grouped"></div>\n\n<!-- include: components/chapter-reader.html -->\n\n'
+                  '<section class="card" id="part-one">\n\n## One\n\nText.\n\n</section>\n\n{marker}'
+                  '<section class="card" id="part-two">\n\n## Two\n\nText.\n\n</section>\n')
+    OWN_FRONTMATTER = 'components = ["nav", "chapter-reader"]\n'
+
+    def test_lint_warns_about_a_marker_on_a_page_with_its_own_reader(self):
+        project = self.project(self.OWN_READER.format(marker="<!-- group: Second -->\n\n"), self.OWN_FRONTMATTER)
+        project.build()  # a comment without effect there, as before 6.3.0: the build passes
+        self.assertNotIn("data-reader-group", project.html("grouped"))
+        strict = project.run("lint", "--strict")
+        self.assertNotEqual(strict.returncode, 0)
+        self.assertIn("a <!-- group: --> marker has no effect on a page that lists chapter-reader", strict.stdout + strict.stderr)
+        clean = self.project(self.OWN_READER.format(marker=""), self.OWN_FRONTMATTER)
+        clean.build()
+        self.assertEqual(clean.run("lint", "--strict").returncode, 0)
+
+    def test_a_page_with_its_own_reader_is_told_where_the_settings_go(self):
+        for key in ('reader_title = "Groups"\n', 'reader_unit = "section"\n'):
+            with self.subTest(key):
+                built = self.project(self.OWN_READER.format(marker=""), self.OWN_FRONTMATTER + key).run("build")
                 self.assertNotEqual(built.returncode, 0)
-                self.assertIn(message, built.stdout + built.stderr)
+                self.assertIn(key.split()[0] + " works in the automatic chapter layout", built.stdout + built.stderr)
 
 
 if __name__ == "__main__":

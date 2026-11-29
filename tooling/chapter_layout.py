@@ -86,6 +86,20 @@ def _opens(root: Element, heading: Element) -> bool:
     return False
 
 
+_ATTRIBUTE = re.compile(r"""\s+([^\s=>/]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s>]*))?""")
+
+
+def _without_attribute(markup: str, name: str) -> str:
+    """Remove attribute `name` from the opening tag that `markup` starts with. What follows that tag is not read."""
+    tag = re.match(r"<[^\s>/]+", markup)
+    position = tag.end() if tag else len(markup)
+    while found := _ATTRIBUTE.match(markup, position):
+        if found[1].lower() == name:
+            return markup[:found.start()] + markup[found.end():]
+        position = found.end()
+    return markup
+
+
 def adapt_sections(content: str, toc: list, *, group: str | None = None, reserved_ids: set | None = None,
                    opening: str = "warn"):
     """Return wrapped chapters, generated TOC entries and the original page title."""
@@ -200,7 +214,7 @@ def adapt_sections(content: str, toc: list, *, group: str | None = None, reserve
             body = body[:a] + opening + body[b:]
         if own_group:
             # The chapter around the section carries the label now; one element owns it.
-            body = re.sub(r'\s+data-reader-group=("[^"]*"|\x27[^\x27]*\x27)', "", body, count=1)
+            body = _without_attribute(body, "data-reader-group")
         wrap(anchor.attrs["id"], title, body, own_group)
     if not entries:
         raise ValueError("No readable chapters found")

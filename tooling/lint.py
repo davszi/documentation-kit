@@ -524,6 +524,10 @@ def check_html() -> None:
             warn(f"{rel}: {opening[1]} word(s) stand before the first chapter; they now open that chapter. "
                  "Decide whether the page needs them: move them into a chapter, or keep them on purpose with "
                  'opening = "keep" in the page\'s frontmatter')
+        if 'id="chapter-reader"' in text and "data-reader-adapted" not in text and re.search(r"<!--\s*group:[^>]*-->", text):
+            warn(f"{rel}: a <!-- group: --> marker has no effect on a page that lists chapter-reader in components. "
+                 "Write data-reader-group on the section that opens the group, or remove chapter-reader from "
+                 "components so that the build cuts the page into chapters")
         # Source links are checked by check_source_links from the build's marks.
         source_links = [(m.start(), m.end()) for m in SOURCE_LINK_RE.finditer(text)]
         for m in re.finditer(r'href="([^"]+)"', text):
