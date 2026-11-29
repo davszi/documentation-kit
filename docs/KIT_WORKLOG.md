@@ -2,6 +2,40 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-11-29 — Release 6.3.0
+
+- The owner gave the word for the release on this day. Told that moving
+  four pages of a project to the automatic chapter layout needs a kit
+  release, he answered: "rebuild those 4  we will do the kit release too".
+- What it holds is in the two entries below and in the
+  [release notes](topics/releases/releases.md#630--one-choice-of-also-show-for-the-site-chapter-groups-on-every-page):
+  the Also show options as one choice for the site, and chapter groups and
+  reader settings for pages the build cuts into chapters.
+- A reviewer, a separate agent, read the chapter-group commit `0d4e41d` and
+  found nothing that blocks. Fixed from its findings: the group label was
+  removed from a section by a pattern over the whole chapter, which could
+  miss the section's own tag and change text further down, so it is now
+  removed from that tag alone; a marker line inside a fenced code block was
+  cut as a marker, and is now code; a marker inside a section now gets an
+  error that names the marker. Tests were added for these, for a page with
+  the reader off, and for a title of spaces only. The Also show commit had
+  its own reviewer before, as its entry says.
+- Changed after the review, on my own reading of
+  [what a version number promises](topics/releases/releases.md#what-a-version-number-promises):
+  the group marker on a page with its own reader is a strict lint warning
+  and no build error. A minor release adds no build failure for a project
+  that passed before, and such a line was a comment without effect.
+- Correction to the entry below: it says a page that used its own reader
+  for the groups "can drop `chapter-reader` from `components` and its
+  include and change nothing else". That is wrong. Its `data-reader-title`
+  marker must go too, or it lands in the first chapter and the short name
+  and the unit are lost; `reader_title` and `reader_unit` replace it. The
+  migration guide says so.
+- The full check ran on this commit before the tag.
+- Not checked: Safari, a real phone and a screen reader; the browser's real
+  back-forward cache for the Also show change; any project's pages built
+  with this version, which each project's upgrade does.
+
 ## 2026-11-29 — Chapter groups and reader settings for pages the build cuts into chapters; not released
 
 - The owner asked why not every page uses the automatic chapter layout and

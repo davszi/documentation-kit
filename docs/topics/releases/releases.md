@@ -30,6 +30,50 @@ gives the step for each. A minor upgrade can therefore need work: the
 [project conformance check](../../../rules/conformance.md) runs strict lint and
 shows the new warnings.
 
+## 6.3.0 — one choice of Also show for the site, chapter groups on every page
+
+6.3.0 is a minor release under
+[what a version number promises](#what-a-version-number-promises): it adds
+to the stable interfaces and changes how the shared reader behaves. A
+project has nothing it must do; [New in 6.3.0](migration.md#new-in-630)
+says what it meets.
+
+Also show:
+
+- **The options are one choice for the whole site.** The switches under
+  Also show (Math, Experiments, Code, Not chosen, and All) and the Slides
+  switch were remembered per page, so a reader set them again on every
+  page. They are now remembered once per site, in the reader and in the
+  fold bar of a page without the reader. A fold a reader opened or closed
+  by hand is still remembered for its page alone.
+- **All switches every kind.** It also opens folds that have no kind.
+- **Other pages follow.** A page shown again from the browser's history,
+  and a page open in another tab, take the changed choice, and the text
+  the reader was looking at keeps its place.
+- A choice stored by an earlier version is read until the site has one.
+- Two things stay as they are and may surprise: a fold changed by hand on
+  one page keeps that state when its kind is switched on at another page,
+  and after All, folds without a kind stay open on other pages while every
+  offered kind shows as off.
+
+Chapter groups and reader settings:
+
+- **A page names its chapter groups with a marker.** A line
+  `<!-- group: Name -->` before a chapter opens a group in the reader's
+  chapter list. Until now only a page that brings its own reader could
+  name groups, with `data-reader-group` on a section; on every other page
+  the build dropped that attribute. The build now keeps it, so a page that
+  brought its own reader for the groups can leave it; the
+  [migration guide](migration.md#new-in-630) lists the three lines to
+  remove. On a page with its own reader the marker has no effect, and
+  strict lint warns.
+- **Frontmatter `reader_title` and `reader_unit`.** `reader_title` is the
+  page's short name in the reader; `reader_unit = "section"` makes the
+  reader say sections where it says chapters. Both were settings of a page
+  with its own reader only.
+- [Authoring paths](../../../rules/site/authoring.md#authoring-paths) and
+  the [reader contract](../../../rules/site/reader.md) describe them.
+
 ## 6.2.0 — the zoom view from the keyboard and on a phone
 
 6.2.0 is a minor release under

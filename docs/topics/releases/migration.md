@@ -1,6 +1,6 @@
 # Migrate to the current version
 
-This is the kit's one migration guide. The current version is 6.2.0; the
+This is the kit's one migration guide. The current version is 6.3.0; the
 [release notes](releases.md) say what each version changed. The guide holds
 every step from 5.7.0 on, and each step says which versions it is for. A
 project on a version before 5.7.0 reads the guides of its versions in the
@@ -23,7 +23,7 @@ removals.
 
    ```bash
    git -C .docs-kit fetch --tags origin
-   git -C .docs-kit checkout v6.2.0
+   git -C .docs-kit checkout v6.3.0
    ```
 
    `requirements.txt` is unchanged, so the documentation environment needs no
@@ -54,7 +54,7 @@ removals.
    path that has moved, correct the URL in `.gitmodules` and run
    `git submodule sync` first.
 
-Done when `git -C .docs-kit describe --tags` prints `v6.2.0` and the build
+Done when `git -C .docs-kit describe --tags` prints `v6.3.0` and the build
 passes. Lint fails while the pinned commit is on none of the kit's remote
 branches; a tag alone does not count. A project that comes from 5.7.0 sees
 the warning of the next step until it has decided.
@@ -244,6 +244,33 @@ Only for a project that comes from 5.7.0 or 5.8.0; 5.9.0 brought these.
   a `span`. The classes `nav-section` and `nav-group` are unchanged.
   `folded_groups` now names the groups that start closed; every other group
   starts open and can be closed.
+
+## New in 6.3.0
+
+For a project that comes from 6.2.0 or earlier. Nothing a project must do.
+What it meets:
+
+- **Also show is one choice for the site.** The reader stores it under
+  `reader-also-show:<site name>` and the Slides switch under
+  `reader-slides:<site name>` in the browser's local storage, where each
+  page had keys of its own (`foldlayers:<path>`, `readerslides:<path>`).
+  The old keys are still read until the site has a choice. A check of a
+  project's own that reads or sets these keys has to use the new names.
+- **Chapter groups.** A topic page that the build cuts into chapters may
+  name groups with `<!-- group: Name -->`. A page that already carries
+  `data-reader-group` on its sections, without bringing its own reader,
+  now shows those groups in its chapter list; before, they were dropped.
+  A line that reads exactly `<!-- group: Name -->` in such a page's source,
+  outside a fenced code block, now opens a group, where it was a comment
+  without effect. On a page that lists `chapter-reader` in `components` it
+  stays without effect, and strict lint now warns about it.
+- **A page with its own reader can leave it.** A page that lists
+  `chapter-reader` in `components` only to name groups, a short reader
+  title or the "section" wording removes `chapter-reader` from
+  `components`, removes its `<!-- include: components/chapter-reader.html -->`
+  line and its `data-reader-title` marker, and writes `reader_title` and
+  `reader_unit` in the frontmatter instead. The build then cuts the page
+  into chapters itself. This is a choice, not a step.
 
 ## New in 6.2.0
 
