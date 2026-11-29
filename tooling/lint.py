@@ -135,6 +135,7 @@ def resolve_path(path: Path) -> Path:
 
 import worklog_entries as _worklog_entries
 from page_source import REMOVED_GUIDE_NOTE, REMOVED_GUIDE_PROBLEM, markdown_headings, removed_kit_guide, tracked_paths
+from page_source import is_draft as _draft
 from figure_themes import variant_path
 
 _record_cache: dict = {}
@@ -877,7 +878,8 @@ def main() -> int:
         print(f"ERROR: {e}", file=sys.stderr)
     if errors or (args.strict and warnings):
         return 1
-    print(f"lint clean ({len(warnings)} warning(s))")
+    print(f"lint clean ({len(warnings)} warning(s))" + (
+        "; DRAFT: files Git does not track were read, and check and publish refuse them" if _draft() else ""))
     return 0
 
 

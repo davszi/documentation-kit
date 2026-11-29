@@ -21,6 +21,9 @@ def main():
     for name in ('build', 'lint'):
         command = commands.add_parser(name)
         command.add_argument('--project', type=Path, default=Path.cwd())
+        command.add_argument('--draft', action='store_true',
+                             help='also read files Git does not track yet, to read a change before its commit; '
+                                  'check and publish never do')
         if name == 'build':
             command.add_argument('--check', action='store_true')
             command.add_argument('--page')
@@ -86,6 +89,12 @@ def main():
     if not (project / 'docs/site/site.toml').is_file():
         parser.error(f'No docs/site/site.toml under {project}; use init for a new project.')
     env = dict(os.environ, DOCSITE_PROJECT_ROOT=str(project))
+    # Only build --draft and lint --draft read untracked files. A variable left in the shell never makes
+    # check, publish or slides a draft.
+    env.pop('DOCSITE_DRAFT', None)
+    os.environ.pop('DOCSITE_DRAFT', None)
+    if getattr(args, 'draft', False):
+        env['DOCSITE_DRAFT'] = '1'
     if args.command == 'check':
         sys.path.insert(0, str(KIT / 'tooling'))
         from project_check import run

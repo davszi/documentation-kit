@@ -53,9 +53,11 @@ function buildFixture() {
   // A topic page without the reader, with the same command and a build-sheet label that keeps its code whole.
   fs.mkdirSync(path.join(root, 'docs/topics/plain'));
   fs.writeFileSync(path.join(root, 'docs/topics/plain/index.md'), [
-    '+++', 'title = "Plain"', 'toc = []', 'reader = false', 'page_only = "a fixture"', 'page_css = ["build-sheet.css"]', '+++', '',
+    '+++', 'title = "Plain"', 'toc = []', 'reader = false', 'math = true', 'page_only = "a fixture"', 'page_css = ["build-sheet.css"]', '+++', '',
     '# Plain', '', `Test the pipeline with \`${COMMAND}\` from the project root.`, '',
     '<div class="bs-part"><span class="bs-label">Label with <code>code kept whole</code></span></div>', '',
+    // Set in capitals by the theme; code, a formula and marked text inside keep their letters.
+    '<p><span class="bs-badge">weight <code>ε</code> under 10 <span class="keep-case">ms</span> at \\(\\kappa\\)</span></p>', '',
     '| File | Role |', '|---|---|', '| `tooling/source_pages.py` | renders a repository file |', '',
     '```python', 'print("a code block")', '```', '',
   ].join('\n'));
@@ -204,6 +206,10 @@ const drawer = page => page.evaluate(() => {
           assert.equal(code.cell, 'normal', 'code in a table cell of a topic page is as before');
           assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.bs-label code')).whiteSpace), 'nowrap',
             'a build-sheet label keeps its code on one line');
+          const cases = await page.evaluate(() => Object.fromEntries(['.bs-badge', '.bs-badge code', '.bs-badge .keep-case', '.bs-badge .katex']
+            .map(selector => [selector, getComputedStyle(document.querySelector(selector)).textTransform])));
+          assert.deepEqual(cases, {'.bs-badge': 'uppercase', '.bs-badge code': 'none', '.bs-badge .keep-case': 'none', '.bs-badge .katex': 'none'},
+            'a badge is set in capitals; code, marked text and a formula inside keep their letters');
         }
         if (name === 'notes.long.md.html') {
           assert.equal(code.nested, 'pre', 'code deeper inside a hand-written pre keeps its lines');
@@ -212,7 +218,7 @@ const drawer = page => page.evaluate(() => {
         await assertHorizontalContainment(page);
       }
     }
-    checked.push('a long inline command wraps on Reference pages and on a topic page without the reader at 1440, 1100 and 901 px; code blocks, table cells and build-sheet labels are as before');
+    checked.push('a long inline command wraps on Reference pages and on a topic page without the reader at 1440, 1100 and 901 px; code blocks, table cells and build-sheet labels are as before; code, a formula and keep-case text keep their letters in a badge set in capitals');
 
     // Print with motion on: the reader opens every fold; none may still fade.
     await page.setViewportSize({width: 1280, height: 900});

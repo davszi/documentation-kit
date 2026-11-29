@@ -1652,6 +1652,12 @@ def main() -> int:
         print(f"removed obsolete .build/docs/{r}")
     if not wrote and not removed:
         print("generated site already up to date")
+    if page_source.is_draft():
+        untracked = sorted(path.relative_to(REPO).as_posix() for path in page_source.untracked_paths(REPO))
+        print(f"DRAFT build: {len(untracked)} file(s) that Git does not track were open to it. "
+              "check and publish refuse them until they are committed"
+              + "".join(f"\n  {path}" for path in untracked[:20])
+              + (f"\n  and {len(untracked) - 20} more" if len(untracked) > 20 else ""))
     return 0
 
 

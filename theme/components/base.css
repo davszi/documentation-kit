@@ -555,3 +555,7 @@ body:not(.reader-enabled) .sidebar .brand small{padding-left:41px}
 .open-work-count{margin-left:auto;min-width:26px;padding:1px 8px;border-radius:999px;background:rgba(var(--orange-rgb),.16);
   color:var(--orange);font:600 12px/1.6 var(--mono);text-align:center}
 @media (prefers-reduced-motion:reduce){.toc a.open-work{transition:none}}
+
+/* Where a heading, a label or a badge is set in capitals, code, a formula and text marked keep-case keep their
+   letters: α must not read as A, nor ms as MS. */
+code,kbd,samp,var,.katex,.keep-case{text-transform:none}

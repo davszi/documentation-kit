@@ -2,6 +2,36 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-11-29 — Capitals leave code and formulas alone; a draft build; not released
+
+- Both come from the rewrite of one project page. Asked what of it belongs
+  in the kit, the owner answered for these two: "fix the theme about
+  capitalisation" and "fix the draft thing". This entry holds changes on
+  `main` without a version number, release notes or a tag.
+- Capitals. The build-sheet styles set headlines, card headings, labels
+  and badges in capitals, and a badge that read "ε = 1" showed "Ε = 1".
+  `code` already kept its letters in some of these places and not in
+  others. One rule in `theme/components/base.css` now holds for the whole
+  site: `code`, `kbd`, `samp`, `var`, a formula and text in
+  `class="keep-case"` are not transformed. Plain text still is, so a plain
+  "10 ms" in a headline reads "10 MS" until its author marks the unit;
+  [build-sheet pages](../rules/writing/pages.md#build-sheet-pages) says so.
+  Checked in `tests/test_page_shell.cjs` on a built page.
+- Draft. The build refuses a page input that Git does not track. A page
+  shown to its owner before any commit could therefore not be built, and
+  agents twice worked around it with a second Git index. `docsite.py build
+  --draft` and `lint --draft` now also read files Git neither tracks nor
+  ignores; the build ends with a line that says so and lists them. `check`
+  and `publish` never run as a draft, also when the variable the switch
+  sets is left in the shell. An error about an untracked input names the
+  switch. `tests/test_draft_build.py` holds four tests.
+- Changed: `docsite.py`, `tooling/page_source.py`, `tooling/site_bundle.py`,
+  `tooling/build.py`, `tooling/lint.py`, `theme/components/base.css`,
+  `rules/writing/pages.md`, `rules/site/validation.md`, and one row of the
+  capability map, because the site bundle now imports the page source.
+- Not done: no warning for a plain Greek letter or unit in a heading set in
+  capitals; no reviewer read these changes.
+
 ## 2026-11-29 — Release 6.3.1
 
 - The owner gave the word for the release on this day. Asked "Tag and push

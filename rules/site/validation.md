@@ -2,6 +2,8 @@
 
 ## Validation and review
 
+The build reads only files that Git tracks. To read a change before its commit, `build --draft` and `lint --draft` also read the files Git neither tracks nor ignores, and the build lists them. A draft is for reading: `check` and `publish` never run as one, so a complete validation runs on committed files.
+
 Run checks from the consuming project root using the pinned kit. A complete validation must cover:
 
 - Full build, freshness check and link/anchor/snippet/figure lint, HTML links to repository files and the [formula check](authoring.md#formula-check) included.

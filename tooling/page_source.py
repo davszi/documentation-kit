@@ -225,10 +225,30 @@ def markdown_headings(text: str, *, syntax: re.Pattern = ATX_HEADING, fences: st
     return found
 
 
-def tracked_paths(repo: Path) -> frozenset[Path]:
-    """Every file the project's Git repository tracks; a name that is not UTF-8 is kept as the system reads it."""
-    result = subprocess.run(["git", "ls-files", "-z"], cwd=repo, capture_output=True, check=True)
+DRAFT_VARIABLE = "DOCSITE_DRAFT"
+
+
+def is_draft() -> bool:
+    """Whether this run reads a change before its commit: `docsite.py build --draft` and `lint --draft` set it."""
+    return os.environ.get(DRAFT_VARIABLE) == "1"
+
+
+def untracked_paths(repo: Path) -> frozenset[Path]:
+    """Every file in the project that Git neither tracks nor ignores."""
+    result = subprocess.run(["git", "ls-files", "-z", "--others", "--exclude-standard"], cwd=repo,
+                            capture_output=True, check=True)
     return frozenset(repo / os.fsdecode(path) for path in result.stdout.split(b"\0") if path)
+
+
+def tracked_paths(repo: Path) -> frozenset[Path]:
+    """Every file the project's Git repository tracks; a name that is not UTF-8 is kept as the system reads it.
+
+    A draft run also takes the files Git does not track yet, so that a change can be built and read
+    before it is committed. Ignored files stay out. `check` and `publish` never run as a draft.
+    """
+    result = subprocess.run(["git", "ls-files", "-z"], cwd=repo, capture_output=True, check=True)
+    tracked = frozenset(repo / os.fsdecode(path) for path in result.stdout.split(b"\0") if path)
+    return tracked | untracked_paths(repo) if is_draft() else tracked
 
 
 def local_resource(path: Path, repo: Path, tracked: frozenset[Path]) -> Path:
@@ -237,7 +257,8 @@ def local_resource(path: Path, repo: Path, tracked: frozenset[Path]) -> Path:
     if path.is_symlink() or not resolved.is_relative_to(repo):
         raise ValueError(f"Project resource escapes its root: {path}")
     if resolved not in tracked:
-        raise ValueError(f"Local site input must be tracked by the consumer Git repository: {path}")
+        raise ValueError(f"Local site input must be tracked by the consumer Git repository: {path}"
+                         + ("" if is_draft() else "; to read a change before its commit, build with --draft"))
     return resolved
 
 

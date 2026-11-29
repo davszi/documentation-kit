@@ -63,6 +63,8 @@ let the homepage present the pages through cards or its own composition.
 
 Opt in with `page_css = ["build-sheet.css"]`. Keep page-specific extras in a separate local stylesheet. The shared theme supplies Saira Condensed headings, IBM Plex Sans body text and IBM Plex Mono labels/units. Follow the [shared dependency rules](../site/reader.md#shared-reading-layout) for fonts.
 
+Chapter headlines, card headings, labels and badges are set in capitals. Code and formulas keep their letters there, on every page of the site. Write a symbol as a formula or as code, and put a unit or a name whose small letters carry meaning in `<span class="keep-case">`: `under 10 <span class="keep-case">ms</span>`. Plain text stays in capitals: a plain α reads as A and a plain ms as MS.
+
 Cards keep the reader stage height. Each chapter carries its claim and a meaningful visual block: figure, flow, table or tiles. At 1600 × 1000 it should fill about half a card; merge a thin chapter rather than padding it. Main media uses full width (`bs-grid g1`); photos/renders use at most two per row; paired animations sit together. Fill every row: two, three or four items; five as three over two (`bs-checks r32`); six as three by two; seven as four over three; eight as four by two. Reflow for narrow columns.
 
 | Block | Purpose |

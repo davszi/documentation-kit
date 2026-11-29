@@ -14,6 +14,7 @@ import subprocess
 from urllib.parse import quote, unquote, urlsplit
 
 from site_paths import REPO, DOCS, resolve_site_path, local_artifacts_manifest
+from page_source import is_draft, untracked_paths
 
 ATTR = re.compile(r'(?<![\w-])(href|src|poster)="([^"]*)"')
 TAG = re.compile(r'<(a|img|video|audio|source|iframe)\b[^>]*>', re.I)
@@ -28,6 +29,9 @@ class SiteBundle:
         result = subprocess.run(['git', 'ls-files', '-z'], cwd=root, capture_output=True, check=True)
         self.tracked = {resolve_site_path(root / path, root=root)
                         for path in result.stdout.decode().split('\0') if path}
+        if is_draft():
+            # A draft build packages media that Git does not track yet; see page_source.tracked_paths.
+            self.tracked |= {resolve_site_path(path, root=root) for path in untracked_paths(root)}
         self.resources: dict[str, bytes] = {}
         # Output name to tracked source, so publication can apply source policy.
         self.resource_origins: dict[str, str] = {}
