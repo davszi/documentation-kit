@@ -4,6 +4,8 @@
 
 Order by understanding: purpose, prerequisites, ingredients, mechanism, examples, evidence and limits. Introduce the instrument before its numbers and evidence before a shipping consequence. Define terms before using them. Explain each concept or formula in one canonical place and link to it elsewhere. Keep a brief result label or scope condition beside the evidence whenever it affects how the reader should interpret that evidence. Link to the owning record for the full scope and rationale. An essential repeated equation needs a back-reference.
 
+Purpose is more than a sentence. A page that explains a method opens with chapters of their own: what the thing must do and why, each requirement with its reason; why this choice was made and which requirement each alternative fails; and what makes it hard. The method follows. An alternative that is the reason for the choice stands in the visible Story, not in a fold at the end of the page.
+
 Keep one visible Story. Optional depth uses typed folds:
 
 ```markdown

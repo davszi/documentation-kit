@@ -116,7 +116,7 @@ Full guide: [build-sheet pages](page-design.html#build-sheet-pages) and [slide f
 <figcaption><b>Figure 2.</b> Optional depth branches from a complete visible argument. This illustrative diagram is authored in the page source and contains no measured results.</figcaption>
 </figure>
 
-An explanation fails when the reader meets a number before the instrument that produced it, or a term before its definition, so the Story runs in order of understanding: purpose, prerequisites, ingredients, mechanism, examples, evidence and limits. It also fails when the decisive step hides in a section many readers never open. [Figure 2](#fig-story) shows the guard: the arrow goes one way, and the argument, its narrative figures, comparison cases and verdict stay readable with every fold closed.
+An explanation fails when the reader meets a number before the instrument that produced it, or a term before its definition, so the Story runs in order of understanding: purpose, prerequisites, ingredients, mechanism, examples, evidence and limits. On a page that explains a method, purpose takes chapters of its own: what the thing must do and why, why this choice and which requirement each alternative fails, and what makes it hard. It also fails when the decisive step hides in a section many readers never open. [Figure 2](#fig-story) shows the guard: the arrow goes one way, and the argument, its narrative figures, comparison cases and verdict stay readable with every fold closed.
 
 A fold is chosen by narrative weight, not by element type: a table may carry the Story and a plot may be supporting detail. It starts closed. Writing `(open)` after its kind, as in `<!-- fold: math (open) Derivation -->`, starts it open, for depth that most readers of that chapter need. A fold of none of the four kinds is written with `detail` and has no option of its own. The reader's section options open every fold of one kind across the page, All opens every fold, and a reader's own click on a fold is remembered until an option sets its kind again, as the [reader guide](reader.html#shared-reading-layout) describes. A fold's title is already its heading and is not repeated inside.
 
@@ -210,7 +210,7 @@ A formula with undefined symbols asks the reader to trust it rather than follow 
 
 <!-- fold: detail KaTeX syntax and the formula check -->
 
-With `math = true` in the frontmatter, write `$…$` and `$$…$$` in Markdown and `\(…\)` inside raw HTML. The kit renders with its bundled KaTeX, fetches nothing, and lint compiles every formula of the built pages, naming each one that would show as raw text. A long expression wraps or scrolls in its own box; the type is never shrunk until it is hard to read.
+With `math = true` in the frontmatter, write `$…$` and `$$…$$` in Markdown and `\(…\)` inside raw HTML. The kit renders with its bundled KaTeX, fetches nothing, and lint compiles every formula of the built pages, naming each one that would show as raw text. A formula with break points, such as a sum or a chain of equalities, is broken over lines so that all of it shows in a narrow column, in a fold as in the chapter; only what cannot break, a matrix or one long fraction, scrolls in its own box, and the type is never shrunk until it is hard to read. A symbol is typeset wherever a reader sees it, the label of a generated figure included.
 
 <!-- /fold -->
 

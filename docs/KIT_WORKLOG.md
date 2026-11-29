@@ -2,6 +2,50 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-11-29 — Six rule sentences from the rewrite of one page; not released
+
+- A project's first page was rewritten to the kit's rules, and the owner
+  judged the new page the better one ("the new one is for sure better").
+  Asked what of it belongs in the kit, he took six of seven proposed
+  sentences: "we can put in all other ruels as u proposed". The seventh,
+  a rule for rewriting a published page, was dropped on his objection:
+  "every agent reads it and its rare". Changes on `main` without a version
+  number, release notes or a tag.
+- Why sentences were needed although the rules existed: the first rewrite
+  was written to the rules and still lacked the motivation, drew a curve
+  that overshot beside a sentence that said it rose smoothly, taught a
+  cost term the code does not have, and showed panels as strips and raw
+  subscripts on a phone. Each rule was there in a form too weak to stop
+  it, or missing.
+- The sentences:
+  - [Story and reading layers](../rules/writing/explanations.md#story-and-reading-layers):
+    purpose takes chapters of its own on a page that explains a method:
+    what the thing must do and why, why this choice and which requirement
+    each alternative fails, what makes it hard.
+  - [Figures and comparisons](../rules/writing/figures.md#figures-and-comparisons):
+    a figure computed by code checks its claim in its generator; a figure
+    of several panels is one image per panel under one caption, in a grid
+    that stacks in a narrow column.
+  - [Page design](../rules/writing/pages.md#page-design): a design the code
+    does not have yet is marked where it stands, with what the code does
+    today and its open work.
+  - [Numbers and staleness](../rules/records.md#numbers-and-staleness): a
+    ratio shows the two numbers it divides.
+  - [Mathematical explanation](../rules/writing/math.md#mathematical-explanation):
+    a formula with break points is broken over lines, in a fold as in the
+    chapter, and scrolling is for what cannot break; a symbol is typeset
+    wherever a reader sees it.
+- Decided by the owner on the formula rule: no exception for folds ("yea
+  no exception"). The proposal had allowed formulas in folds to scroll,
+  for no reason but the cost of redoing them.
+- The page for people, `docs/topics/writing-practices/index.md`, said "A
+  long expression wraps or scrolls in its own box", which the new rule
+  contradicts; that sentence and one on purpose were brought in line. Its
+  other chapters were not reread against the changed sections, which lint
+  lists as notes.
+- Not checked: whether a page written to these sentences comes out with
+  the motivation in place; the page they come from is the only case.
+
 ## 2026-11-29 — Capitals leave code and formulas alone; a draft build; not released
 
 - Both come from the rewrite of one project page. Asked what of it belongs

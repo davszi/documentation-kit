@@ -22,7 +22,7 @@ Separate claims requiring different evidence: visual fidelity, smoothness, input
 
 ## Numbers and staleness
 
-A current measured claim requires a source commit, exact reproduction command, runtime/environment, workload, units, baseline, method and scope. Link its raw result and limitations. Config values, derivations and design arithmetic are not measurements; cite their source and label them accordingly.
+A current measured claim requires a source commit, exact reproduction command, runtime/environment, workload, units, baseline, method and scope. Link its raw result and limitations. Config values, derivations and design arithmetic are not measurements; cite their source and label them accordingly. A ratio shows the two numbers it divides, as in "10 ms / 0.06 ms ≈ 170 times"; "orders of magnitude" and "many times" do not stand in for it.
 
 When code, input data, method, workload or runtime conditions affecting a claim change, rerun before quoting it as current evidence. Keep the old record's date, runtime, inputs and scope; a historical label does not qualify changed inputs. Presentation-only edits may reuse captured results only after checking identities, numbers and treatments remain intact.
 
