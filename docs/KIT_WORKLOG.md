@@ -2,6 +2,38 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-11-29 — Chapter groups and reader settings for pages the build cuts into chapters; not released
+
+- The owner asked why not every page uses the automatic chapter layout and
+  whether it has a disadvantage. It had two that kept pages on their own
+  reader: a group name written on a section was dropped, and the reader's
+  short page name and its "section" wording could only be set by a page that
+  brings its own reader. He answered: "well lets fix those first to use the
+  common way add  the correct way to group". Like the entry below, this is a
+  change on `main` without a version number, release notes or a tag.
+- A line `<!-- group: Name -->` opens a group of chapters. In the automatic
+  layout it is cut like a page tab, which already became a group there; a
+  page tab keeps doing so. The marker has its own name because a page in the
+  reader has no tab bar and no rule described the tab marker.
+- A `data-reader-group` written on a chapter's card section is kept: the
+  chapter around the section takes the name and the section loses the
+  attribute, so one element owns it. A page that used its own reader for the
+  groups alone can drop `chapter-reader` from `components` and its include
+  and change nothing else.
+- Frontmatter `reader_title` and `reader_unit = "section"` set what a page
+  with its own reader writes on its `data-reader-title` marker.
+- A page that lists `chapter-reader` in `components` gets a build error for
+  the marker and for either key, with the place where it belongs. A page
+  with the reader off ignores the marker: it has no chapter list.
+- Changed: `tooling/chapter_layout.py`, `tooling/build.py`,
+  `rules/site/authoring.md` (Authoring paths), `rules/site/reader.md`.
+  Tests: three in `tests/test_chapter_layout.py`, class
+  `ChapterGroupsOfAnAutomaticPage` in `tests/test_lint.py`.
+- Not done: the third disadvantage named to the owner stays. The build
+  decides where a chapter starts and joins the opening text to the first
+  chapter; `opening = "keep"` is the author's only switch. No page of a
+  project was moved by this change.
+
 ## 2026-11-29 — The Also show options are one choice for the site; not released
 
 - The owner said the options under Also show "reset on every page". They did

@@ -425,5 +425,70 @@ class OpeningBeforeTheFirstChapter(unittest.TestCase):
         self.assertIn('frontmatter opening accepts only "keep"', built.stdout + built.stderr)
 
 
+
+class ChapterGroupsOfAnAutomaticPage(unittest.TestCase):
+    """A topic page names its chapter groups with a marker, and its reader settings in the frontmatter."""
+
+    BODY = ("# Grouped\n\n## Start\n\nBefore any group.\n\n<!-- group: Why: the problem -->\n\n## First\n\nOne.\n\n"
+            "## Second\n\nTwo.\n\n<!-- group: How it works -->\n\n## Third\n\nThree.\n")
+
+    def project(self, body=None, frontmatter=""):
+        project = StarterProject(self, prefix="docs-kit-groups-")
+        project.page("grouped", body or self.BODY, title="Grouped", frontmatter=frontmatter)
+        return project
+
+    def groups(self, page):
+        import re
+        return dict(re.findall(r'<section class="card reader-adapted" id="([^"]+)" data-reader-chapter=""'
+                               r'(?: data-reader-group="([^"]*)")?>', page))
+
+    def test_the_marker_opens_a_group_at_the_next_chapter(self):
+        project = self.project()
+        project.build()
+        page = project.html("grouped")
+        self.assertEqual(self.groups(page), {"start": "", "first": "Why: the problem", "second": "", "third": "How it works"})
+        self.assertNotIn("ptab", page)  # no tab bar: the marker is no page tab
+        strict = project.run("lint", "--strict")
+        self.assertEqual(strict.returncode, 0, strict.stdout + strict.stderr)
+
+    def test_a_page_tab_still_becomes_a_group_there(self):
+        project = self.project(self.BODY.replace("<!-- group:", "<!-- tab:"))
+        project.build()
+        self.assertEqual(self.groups(project.html("grouped"))["first"], "Why: the problem")
+
+    def test_a_label_on_a_section_is_kept(self):
+        body = ('# Grouped\n\n<section class="card" id="one" data-reader-group="Written on the section">\n\n## One\n\nText.\n\n'
+                '</section>\n\n<section class="card" id="two">\n\n## Two\n\nText.\n\n</section>\n')
+        project = self.project(body)
+        project.build()
+        page = project.html("grouped")
+        self.assertEqual(self.groups(page), {"one": "Written on the section", "two": ""})
+        self.assertEqual(page.count('data-reader-group="Written on the section"'), 1)
+
+    def test_reader_title_and_unit_reach_the_reader(self):
+        project = self.project(frontmatter='reader_title = "Groups"\nreader_unit = "section"\n')
+        project.build()
+        self.assertIn('data-reader-title="Groups" data-reader-unit="section"', project.html("grouped"))
+
+    def test_wrong_values_are_refused(self):
+        for frontmatter, message in (('reader_unit = "part"\n', 'reader_unit accepts only "section"'),
+                                     ('reader_title = ""\n', "reader_title must be a non-empty string")):
+            with self.subTest(frontmatter):
+                built = self.project(frontmatter=frontmatter).run("build")
+                self.assertNotEqual(built.returncode, 0)
+                self.assertIn(message, built.stdout + built.stderr)
+
+    def test_a_page_with_its_own_reader_is_told_where_these_go(self):
+        own = 'components = ["nav", "chapter-reader"]\n'
+        for frontmatter, body, message in (
+                (own, self.BODY, "<!-- group: --> works in the automatic chapter layout"),
+                (own + 'reader_title = "Groups"\n', "# Grouped\n\n## One\n\nText.\n", "reader_title works in the automatic chapter layout"),
+                (own + 'reader_unit = "section"\n', "# Grouped\n\n## One\n\nText.\n", "reader_unit works in the automatic chapter layout")):
+            with self.subTest(message):
+                built = self.project(body, frontmatter).run("build")
+                self.assertNotEqual(built.returncode, 0)
+                self.assertIn(message, built.stdout + built.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

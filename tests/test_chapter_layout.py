@@ -87,6 +87,41 @@ class ChapterLayoutTests(unittest.TestCase):
         self.assertEqual(len(toc), 2)
         self.assertTrue({'first', 'second', 'reader-introduction', 'reader-introduction-intro'} <= set(ids))
 
+    def test_a_group_label_on_a_section_opens_that_group(self):
+        text = ('<section class="card" id="one" data-reader-group="Why &amp; what"><h2>One</h2></section>'
+                '<section class="card" id="two"><h2>Two</h2></section>'
+                "<section class='card' id='three' data-reader-group='How'><h2>Three</h2></section>")
+        markup, toc = reader_page([(None, text)], [['One', '#one'], ['Two', '#two'], ['Three', '#three']], 'Guide', '')
+        chapters = {node.attrs['id']: node for node in Structure(markup).roots if 'data-reader-chapter' in node.attrs}
+        self.assertEqual([chapters[name].attrs.get('data-reader-group') for name in ('one', 'two', 'three')],
+                         ['Why & what', None, 'How'])
+        # One element owns each label: the chapter. The section inside keeps its class and its content.
+        self.assertEqual(markup.count('data-reader-group='), 2)
+        self.assertIn('<section class="card"><h2>One</h2></section>', markup)
+        self.assertIn("<section class='card'><h2>Three</h2></section>", markup)
+        self.assertEqual([href for _, href in toc], ['#one', '#two', '#three'])
+
+    def test_a_marker_group_opens_once_and_a_section_label_is_the_nearer_one(self):
+        chunks = [(None, '<h2 id="start">Start</h2>'),
+                  ('From the marker', '<h2 id="first">First</h2><h2 id="second">Second</h2>'),
+                  ('Overruled', '<section class="card" id="third" data-reader-group="From the section"><h2>Third</h2></section>'
+                                '<section class="card" id="fourth"><h2>Fourth</h2></section>')]
+        markup, _ = reader_page(chunks, [], 'Guide', '')
+        chapters = {node.attrs['id']: node.attrs.get('data-reader-group')
+                    for node in Structure(markup).roots if 'data-reader-chapter' in node.attrs}
+        self.assertEqual(chapters, {'start': None, 'first': 'From the marker', 'second': None,
+                                    'third': 'From the section', 'fourth': None})
+
+    def test_the_reader_title_and_unit_of_an_automatic_page(self):
+        text = '<h2 id="one">One</h2>'
+        plain, _ = reader_page([(None, text)], [], 'A long page title', '')
+        self.assertIn('<div hidden data-reader-adapted="" data-reader-title="A long page title"></div>', plain)
+        named, _ = reader_page([(None, text)], [], 'A long page title', '', reader_title='Short "name"', unit='section')
+        self.assertIn('data-reader-title="Short &quot;name&quot;" data-reader-unit="section"></div>', named)
+        # About this page keeps the page's full title.
+        self.assertIn('A long page title · About this page', named)
+        self.assertNotIn('data-reader-unit', reader_page([(None, text)], [], 'T', '', unit='chapter')[0])
+
     def test_an_opening_is_marked_for_lint_unless_kept_or_a_record(self):
         text = '<h1>A guide</h1><p>Three words here.</p><section class="card" id="one"><h2>One</h2><p>Body.</p></section>'
         toc = [['One', '#one']]

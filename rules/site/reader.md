@@ -20,7 +20,7 @@ One set of section options serves the whole page, under Also show at the bottom 
 
 A page without folds shows no options. Subsection jumps remain beneath their containing chapter, reveal folded targets and highlight their exact location. They do not create extra chapters or reorder prerequisites. Preserve public anchors, tables, figures, media paths and manual folds during adaptation. Local comparison tabs keep their behavior.
 
-An explicitly structured guide may use `data-reader-unit="section"` on its `data-reader-title` marker to change reader labels to Sections. Preserve behavior and accessibility labels consistently; do not fork the reader merely to rename a unit.
+A page sets `reader_unit = "section"` in its frontmatter to change reader labels to Sections, and names its [chapter groups](authoring.md#authoring-paths) with a group marker. A page that brings its own reader, by listing `chapter-reader` in `components`, uses `data-reader-unit="section"` on its `data-reader-title` marker and `data-reader-group` on its sections instead. Preserve behavior and accessibility labels consistently; do not fork the reader merely to rename a unit.
 
 ## Extending reading layers
 

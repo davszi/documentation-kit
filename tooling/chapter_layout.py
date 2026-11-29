@@ -131,7 +131,9 @@ def adapt_sections(content: str, toc: list, *, group: str | None = None, reserve
             # A heading deeper inside, in a fold or a grid, is not the place: the text would hide or sit in a column.
             join = heading.end if heading is not None and _opens(root, heading) else \
                 root.opening_end if root.tag == "section" else root.end
-            boundaries.append((start, anchor, title, join))
+            # A group label written on the section itself names the group this chapter opens.
+            own_group = root.attrs.get("data-reader-group") if root.tag == "section" else None
+            boundaries.append((start, anchor, title, join, own_group))
 
     title_node = next((node for node in roots if node.tag == "h1"), None)
     page_title = content[title_node.start:title_node.end] if title_node else ""
@@ -147,12 +149,14 @@ def adapt_sections(content: str, toc: list, *, group: str | None = None, reserve
         intro_id += "-intro"
     chapters, entries = [], []
 
-    def wrap(identifier, title, body):
+    def wrap(identifier, title, body, own_group=None):
         nonlocal group
         attrs = f' id="{html.escape(identifier, quote=True)}" data-reader-chapter=""'
-        if group:
-            attrs += f' data-reader-group="{html.escape(group, quote=True)}"'
-            group = None  # A group heading appears once in the navigation rail.
+        # The label on the section wins over the marker's: it is the nearer one.
+        opened = own_group or group
+        if opened:
+            attrs += f' data-reader-group="{html.escape(opened, quote=True)}"'
+        group = None  # A group heading appears once in the navigation rail.
         chapters.append('<section class="card reader-adapted"' + attrs + '>\n' + body + '\n</section>\n')
         entries.append([title, "#" + identifier])
 
@@ -179,7 +183,7 @@ def adapt_sections(content: str, toc: list, *, group: str | None = None, reserve
              '<h2 data-reader-generated="">' + html.escape(intro_label) + '</h2>\n' + introduction)
     else:
         chapters.append(introduction)
-    for i, (start, anchor, title, join) in enumerate(boundaries):
+    for i, (start, anchor, title, join, own_group) in enumerate(boundaries):
         end = boundaries[i + 1][0] if i + 1 < len(boundaries) else len(content)
         body = content[start:end]
         moved = len(joined) if i == 0 else 0  # the opening goes into the first chapter and shifts what follows it
@@ -194,13 +198,17 @@ def adapt_sections(content: str, toc: list, *, group: str | None = None, reserve
             a, b = node.start - start + shift, node.opening_end - start + shift
             opening = re.sub(r'\s+id=("[^"]*"|\x27[^\x27]*\x27)', "", body[a:b], count=1)
             body = body[:a] + opening + body[b:]
-        wrap(anchor.attrs["id"], title, body)
+        if own_group:
+            # The chapter around the section carries the label now; one element owns it.
+            body = re.sub(r'\s+data-reader-group=("[^"]*"|\x27[^\x27]*\x27)', "", body, count=1)
+        wrap(anchor.attrs["id"], title, body, own_group)
     if not entries:
         raise ValueError("No readable chapters found")
     return "".join(chapters), entries, page_title
 
 
-def reader_page(chunks: list[tuple[str | None, str]], toc: list, title: str, toolbar: str, *, opening: str = "warn"):
+def reader_page(chunks: list[tuple[str | None, str]], toc: list, title: str, toolbar: str, *, opening: str = "warn",
+                reader_title: str | None = None, unit: str | None = None):
     sections, entries, titles = [], [], []
     reserved = {identifier for _, content in chunks for identifier in re.findall(r'\bid="([^"]+)"', content)}
     for group, content in chunks:
@@ -221,5 +229,6 @@ def reader_page(chunks: list[tuple[str | None, str]], toc: list, title: str, too
     overview = ('<details class="topic-overview" open>\n'
                 '<summary data-reader-generated="">' + html.escape(title) + ' · About this page</summary>\n'
                 + "\n".join(titles) + '\n</details>\n')
-    config = '<div hidden data-reader-adapted="" data-reader-title="' + html.escape(title, quote=True) + '"></div>\n'
+    config = ('<div hidden data-reader-adapted="" data-reader-title="' + html.escape(reader_title or title, quote=True) + '"'
+              + (' data-reader-unit="section"' if unit == "section" else "") + '></div>\n')
     return config + overview + toolbar + "\n".join(sections), entries

@@ -64,7 +64,7 @@ KATEX_SRC = KIT_SITE / "assets" / "vendor" / "katex"
 
 # `brand` is accepted and not read: the sidebar header names the site (site_name).
 FRONTMATTER_KEYS = {"title", "slug", "brand", "brand_sub", "body_class", "math", "components", "page_css", "toc", "raw", "ongoing", "reader",
-                    "description", "thumbnail", "page_only", "opening"}
+                    "description", "thumbnail", "page_only", "opening", "reader_title", "reader_unit"}
 # A [[nav]] table accepts only these keys. TOML assigns every key written after a table header to that
 # table, so a top-level setting placed below the first [[nav]] silently becomes part of a nav entry.
 NAV_KEYS = {"label", "file", "group", "short", "hidden"}
@@ -232,6 +232,10 @@ def inline_svg_figures(content: str, name: str, *, namespace_ids: bool = False) 
 # panels (content before the first marker stays above the bar as the shared
 # header). Distinct hook classes from the mode-views tabs on purpose.
 TAB_RE = re.compile(r"^<!--\s*tab:\s*(.+?)\s*-->\s*$", re.M)
+# Chapter groups: in the automatic chapter layout a top-level <!-- group: Label --> marker opens a group
+# of chapters in the navigation rail. A page tab does the same there: a page in the reader has no tab bar.
+GROUP_RE = re.compile(r"^<!--\s*group:\s*(.+?)\s*-->\s*$", re.M)
+CHAPTER_GROUP_RE = re.compile(r"^<!--\s*(?:group|tab):\s*(.+?)\s*-->\s*$", re.M)
 
 # Registry markers render as human-readable callout cards (the label chip
 # comes from CSS ::before); the raw **INVARIANT:**/**DON'T-REDO:** tags stay
@@ -484,6 +488,10 @@ def validate_frontmatter(meta: dict, name: str) -> None:
         err(f"{name}: frontmatter needs title")
     if "toc" not in meta:
         err(f"{name}: frontmatter needs toc (the sidebar is generated)")
+    if "reader_title" in meta and (not isinstance(meta["reader_title"], str) or not meta["reader_title"].strip()):
+        err(f"{name}: reader_title must be a non-empty string: the page's short name in the chapter reader")
+    if "reader_unit" in meta and meta["reader_unit"] != "section":
+        err(f'{name}: frontmatter reader_unit accepts only "section": the reader then says sections where it says chapters')
     if "opening" in meta and meta["opening"] != "keep":
         err(f'{name}: frontmatter opening accepts only "keep": the text before the first chapter is kept on purpose')
     for key in ("description", "thumbnail"):
@@ -748,7 +756,16 @@ def build_page(md_path: Path, site: dict, shell: str) -> tuple[str, str] | None:
         return rendered
 
     id_to_panel: dict[str, int] = {}
-    parts = TAB_RE.split(body)
+    if not automatic_reader and "chapter-reader" in comps:
+        # A page that brings its own reader names its groups and its reader settings in its own markup.
+        if GROUP_RE.search(body):
+            err(f"{name}: <!-- group: --> works in the automatic chapter layout; this page lists chapter-reader "
+                "in components, so write data-reader-group on the section that opens the group, or drop chapter-reader")
+        for key in ("reader_title", "reader_unit"):
+            if key in meta:
+                err(f"{name}: {key} works in the automatic chapter layout; this page lists chapter-reader in "
+                    "components, so set it on the page's data-reader-title marker, or drop chapter-reader")
+    parts = (CHAPTER_GROUP_RE if automatic_reader else TAB_RE).split(body)
     if automatic_reader:
         from chapter_layout import reader_page
 
@@ -760,7 +777,8 @@ def build_page(md_path: Path, site: dict, shell: str) -> tuple[str, str] | None:
             content, meta["toc"] = reader_page(
                 chunks, meta.get("toc", []), meta["title"],
                 (COMPONENTS / "chapter-reader.html").read_text(),
-                opening="keep" if meta.get("opening") == "keep" else "warn")
+                opening="keep" if meta.get("opening") == "keep" else "warn",
+                reader_title=meta.get("reader_title"), unit=meta.get("reader_unit"))
         except ValueError as error:
             err(f"{name}: chapter layout: {error}")
             return None
