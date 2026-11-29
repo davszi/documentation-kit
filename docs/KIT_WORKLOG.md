@@ -24,6 +24,17 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   each project's upgrade to find.
 - The point is off the open list again, which stands at three untested and
   seven known limits.
+- A reviewer, a separate agent, read this step alone and built it in a
+  copy: nothing blocks. The six fragments differ from before in the box's
+  opening tag only; in Chromium a drawing in a plain box opens by click and
+  by Enter, the arrow keys turn the chapter from it and a swipe on it does
+  not. Taken from him: the migration step now also names a project's own
+  minimum width and `overflow-x: auto` on the box, which would leave a
+  drawing that scrolls and that the keyboard cannot scroll; the step's
+  search no longer finds its own line; the notes say that the helper is a
+  provisional interface and name the protected id `lb-how`; the helper's
+  module text no longer promises a scroll region. Not checked by him:
+  Firefox, WebKit, a phone, a screen reader, the projects' style sheets.
 
 ## 2026-11-29 — 6.1.2 prepared: the zoom view from the keyboard and on a phone
 

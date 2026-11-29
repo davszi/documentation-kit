@@ -2,7 +2,7 @@
 
 A generator reads tracked data, asserts the values its page states, and writes HTML fragments that pages
 include with `<!-- include: fragments/<name>.html -->`. These helpers keep the markup consistent:
-numbered figures with a labelled scroll region and caption, slide faces without ids, and standalone files
+numbered figures in a plain box with a caption, slide faces without ids, and standalone files
 usable as `<img>` (for example a slide shown as an image). A local SVG used as a site-map thumbnail is
 inlined by the build, so it may also use these literal colours.
 

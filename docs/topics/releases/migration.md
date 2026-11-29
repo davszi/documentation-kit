@@ -100,13 +100,19 @@ so the box is plain now: `<div class="figure-scroll">`.
 2. Delete code of the project's own that took the region off the box after
    the call, and style rules for the box's focus, such as
    `.figure-scroll:focus-visible`: nothing matches them any more.
+   The kit has no style rule for the box. If the project's own style sheet
+   gives a drawing a minimum width and the box `overflow-x: auto`, delete
+   both: the drawing would still scroll sideways on a phone, and with the
+   stop gone the keyboard could no longer scroll it.
 3. A box the project wrote by hand around a drawing that fits its column
    loses the same four things: `role="region"`, its `aria-label`,
    `tabindex="0"` and `data-reader-horizontal`. A box around a table or
    another part that still scrolls sideways keeps them.
 
-Done when every generator's `--check` passes and
-`git grep -n 'figure-scroll" role' -- docs` finds nothing.
+Done when every generator's `--check` passes,
+`git grep -n 'figure-scroll" r[o]le' -- docs` finds nothing, and the lines
+that `git grep -n figure-scroll` finds outside the generated pages have been
+read for points 2 and 3.
 
 ## Repoint the offer of the owner's global instructions
 
@@ -248,9 +254,7 @@ the Tab key, with `tabindex="0"`. A drawing without a name gets one, from
 its caption or "Figure", and a drawing without a role and without labels,
 links or controls inside gets the role `img`. A check of a project's own
 that counts the stops of a page, or the elements with a role, sees more of
-them. A wrapper
-that a project made a stop only so that a wide drawing could be scrolled
-with the keys is no longer needed where the drawing fits its column.
+them.
 
 ## New in 6.1.0
 

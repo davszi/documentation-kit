@@ -38,6 +38,7 @@ corrects defects of the zoom view of 6.1.0 and one line of the reader, and
 it changes what the figure helper writes, which is why it is not a patch: a
 project whose generators call the helper has one
 [migration step](migration.md#regenerate-figures-written-with-the-kits-helper).
+The helper is a provisional interface, which a minor release may change.
 [New in 6.2.0](migration.md#new-in-620) says what else a project meets.
 
 The figure helper: `figure` in `tooling/svg_figures.py` wrote each drawing
@@ -78,6 +79,10 @@ The zoom view:
 
 The drawn parts of a formula, such as a wide root sign, no longer open in
 the zoom view.
+
+The zoom view's hidden line of help has the id `lb-how`. It joins the ids
+the kit keeps for itself: an automatically listed record that uses it loses
+that id on its page, as with the other protected ids.
 
 The reader: in Two chapters, a link or the chapter list can send one column
 to another chapter, so that the left column shows chapter 3 and the right
