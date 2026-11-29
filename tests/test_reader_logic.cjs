@@ -206,7 +206,7 @@ function checkFoldsKeysAndDrawer() {
 function checkPageLayers() {
   const page = bootReader('#notation');
   const statesKey = 'foldstates:' + page.location.pathname;
-  const layersKey = 'foldlayers:' + page.location.pathname;
+  const layersKey = 'reader-also-show:' + FIXTURE.siteHomeLabel;
   page.click(page.control('pair'));
   page.assertPair(1, 2);
   page.layers(['math', 'experiment']);
@@ -234,7 +234,7 @@ function checkPageLayers() {
   page.layers(['experiment']);
   assert.deepEqual(page.states(3), [false, true, false, false], 'An option click replaces the saved state of its kind');
   assert.deepEqual(JSON.parse(page.storage.get(statesKey)), [], 'Replaced fold states are not kept');
-  assert.deepEqual(JSON.parse(page.storage.get(layersKey)), ['experiment'], 'The options are stored for the page');
+  assert.deepEqual(JSON.parse(page.storage.get(layersKey)), ['experiment'], 'The options are stored for the site');
   page.click(page.option('all'));
   assert.ok(page.sections.every((_, index) => page.states(index).every(Boolean)), 'All on opens every fold in every chapter');
   assert.equal(page.option('all').getAttribute('aria-checked'), 'true', 'The All switch shows on');
@@ -281,7 +281,7 @@ function checkAuthorOpenAndSavedFolds() {
   const authorOpen = [[0, 'code'], [2, 'math']];
   const page = bootReader('', {authorOpen});
   const statesKey = 'foldstates:' + page.location.pathname;
-  const layersKey = 'foldlayers:' + page.location.pathname;
+  const layersKey = 'reader-also-show:' + FIXTURE.siteHomeLabel;
   assert.deepEqual(page.states(0), [false, false, true, false], 'An author-open fold starts open');
   page.click(page.links[2]);
   assert.deepEqual(page.states(2), [true, false, false, false], 'An author-open fold is open when its chapter is shown');
@@ -332,6 +332,19 @@ function checkStoredLayers() {
   assert.deepEqual(saved.states(0), [false, false, true, false], 'The page-wide choice wins over an older saved form');
   const corrupt = bootReader('', {stored: {[layersKey]: 'broken JSON', [legacyKey]: 'math'}});
   assert.deepEqual(corrupt.states(0), [true, false, false, false], 'A corrupt stored choice falls back to the older form');
+  // Changed behaviour: the options were kept per page (foldlayers:<path>). They
+  // are one choice for the site; what a page had counts only until the site has one.
+  const siteKey = 'reader-also-show:' + FIXTURE.siteHomeLabel;
+  const site = bootReader('', {stored: {[siteKey]: JSON.stringify(['experiment']), [layersKey]: JSON.stringify(['code']), [legacyKey]: 'all'}});
+  assert.deepEqual(site.states(0), [false, true, false, false], "The site's choice wins over what this page had");
+  const emptySite = bootReader('', {stored: {[siteKey]: '[]', [layersKey]: JSON.stringify(['code'])}});
+  assert.deepEqual(emptySite.states(0), [false, false, false, false], 'A site choice of no kind is a choice too');
+  const corruptSite = bootReader('', {stored: {[siteKey]: 'broken JSON', [layersKey]: JSON.stringify(['code'])}});
+  assert.deepEqual(corruptSite.states(0), [false, false, true, false], "A corrupt site choice falls back to this page's own");
+  const fresh = bootReader('', {stored: {[layersKey]: JSON.stringify(['code'])}});
+  fresh.layers(['code', 'math']);
+  assert.deepEqual(JSON.parse(fresh.storage.get(siteKey)).sort(), ['code', 'math'], 'A changed option is stored for the site');
+  assert.deepEqual(JSON.parse(fresh.storage.get(layersKey)), ['code'], "The page's older choice is left as it was");
 
   const page = bootReader('');
   page.click(page.control('pair'));
@@ -343,7 +356,7 @@ function checkStoredLayers() {
       assert.deepEqual(page.states(side), kinds.map(kind => chosen.includes(kind)), `Layers [${chosen}] open exactly those folds`);
     }
   }
-  return 'legacy foldmode and first-column foldcolumns migration, page-wide foldlayers, corrupt storage, all 16 combinations';
+  return 'legacy foldmode, first-column foldcolumns and per-page foldlayers migration, the site choice, corrupt storage, all 16 combinations';
 }
 
 function checkDrawerFocusAndSelection() {
@@ -721,12 +734,13 @@ function checkPageIdentities() {
       assert.equal(page.visible().length, chapters.length, 'Full page shows every chapter of this page');
       page.click(page.control('single'));
       page.assertCentred(2);
-      const key = 'foldlayers:/fixture-site/' + pageName + '.html';
+      const key = 'reader-also-show:' + FIXTURE.siteHomeLabel;
       assert.ok(page.storage.has(key), `Layer choices are stored under ${key}`);
-      storageKeys.add([...page.storage.keys()].find(name => name.startsWith('foldlayers:')));
+      for (const name of page.storage.keys()) if (/^(foldlayers|reader-also-show):/.test(name)) storageKeys.add(name);
     }
   }
-  assert.equal(storageKeys.size, pages.length, 'Each page stores layer choices under its own key');
+  // Changed behaviour: each page stored its layer choices under its own key.
+  assert.deepEqual([...storageKeys], ['reader-also-show:' + FIXTURE.siteHomeLabel], 'Every page stores layer choices under the one key of the site');
 
   const sections = bootReader('', {unit: 'section', title: 'Sectioned page',
     groups: {overview: 'Construct', solver: 'Control', results: 'Compare', limits: 'Check'},
@@ -766,7 +780,7 @@ function checkPageIdentities() {
   sections.assertPair(6, right, 'A subsection link moves the unpinned column to its section');
   assert.ok(sections.folds(6)[0].open, 'A subsection link opens the fold around it');
   assert.ok(sections.states(right).every(open => !open), 'The pinned section keeps its layer state');
-  return 'page titles, units, groups, site tree, page-scoped foldlayers keys; section wording, pins and subsection links';
+  return 'page titles, units, groups, site tree, one layer key for the site; section wording, pins and subsection links';
 }
 
 function checkSmallPagesAndRedirects() {
@@ -841,7 +855,7 @@ function checkFoldsOfNoKind() {
   const subsections = [{id: 'inside-detail', label: 'Inside detail', chapter: 1, fold: 0}];
   const options = {chapters, foldKinds: [['math', 'detail'], ['detail'], []], subsections};
   const page = bootReader('', options);
-  const layersKey = 'foldlayers:' + page.location.pathname;
+  const layersKey = 'reader-also-show:' + FIXTURE.siteHomeLabel;
   const statesKey = 'foldstates:' + page.location.pathname;
   const detail = page.folds(1)[0];
   assert.equal(detail.querySelector('.fold-tag'), null, 'A fold of no kind has no badge');
@@ -856,7 +870,10 @@ function checkFoldsOfNoKind() {
   page.click(page.option('all'));
   assert.deepEqual([page.states(0), page.states(1)], [[true, true], [true]], 'All opens the folds of no kind too');
   assert.equal(page.option('all').getAttribute('aria-checked'), 'true', 'All shows on');
-  assert.deepEqual(JSON.parse(page.storage.get(layersKey)).sort(), ['detail', 'math'], 'All is stored with the kinds');
+  // Changed behaviour: All stored only the kinds this page has. It is a choice
+  // for the site now, so it stores every kind for the pages that have the others.
+  assert.deepEqual(JSON.parse(page.storage.get(layersKey)).sort(), ['code', 'dead-end', 'detail', 'experiment', 'math'],
+    'All is stored as every kind, also the kinds this page has no fold of');
   page.click(page.option('all'));
   assert.deepEqual([page.states(0), page.states(1)], [[false, false], [false]], 'All off closes the folds of no kind');
   page.toggleFold(1, 0);
@@ -961,7 +978,7 @@ function checkFoldControls() {
   const page = bootReader('', options);
   page.nav.dataset.foldControls = 'default';
   const legacyKey = 'foldmode:' + page.location.pathname;
-  const layersKey = 'foldlayers:' + page.location.pathname;
+  const layersKey = 'reader-also-show:' + FIXTURE.siteHomeLabel;
   const statesKey = 'foldstates:' + page.location.pathname;
   const storage = new Map([[legacyKey, 'code']]);
   const local = {getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value)};
@@ -977,7 +994,7 @@ function checkFoldControls() {
   buttons[0].emit('click');
   assert.deepEqual(states(page, 0), [true, true], 'A kind switched on opens its folds');
   assert.equal(buttons[2].getAttribute('aria-checked'), 'true', 'All shows on when every kind is on');
-  assert.deepEqual(JSON.parse(storage.get(layersKey)), ['code', 'math'], 'The kinds are saved under the foldlayers key');
+  assert.deepEqual(JSON.parse(storage.get(layersKey)), ['code', 'math'], "The kinds are saved under the site's key, which the chapter reader shares");
   buttons[2].emit('click');
   assert.deepEqual([states(page, 0), states(page, 1), states(page, 3)], [[false, false], [false], [false]], 'All off closes every fold');
   assert.deepEqual(JSON.parse(storage.get(statesKey)), [['notation|math|Details', false]],
@@ -1043,6 +1060,181 @@ function checkFoldControls() {
     + 'saved clicks, foldmode migration and hash deep links; folds of no kind have no option and open with All';
 }
 
+// The options are one choice for the site: what a reader switches on at one
+// page is on at the next, in the chapter reader and under the plain fold bar
+// alike. Changed behaviour: each page kept its own options, so they looked
+// reset on every page.
+function checkSiteWideOptions() {
+  const siteKey = 'reader-also-show:' + FIXTURE.siteHomeLabel;
+  const pressed = (page, kind) => page.option(kind).getAttribute('aria-pressed');
+  const first = bootReader('', {pageName: 'reader-check'});
+  first.layers(['math', 'code']);
+  first.toggleFold(0, 1);
+  assert.deepEqual(first.states(0), [true, true, true, false], 'The first page shows its options and a fold opened by hand');
+  const second = bootReader('', {pageName: 'second-guide', stored: Object.fromEntries(first.storage)});
+  assert.deepEqual(second.states(0), [true, false, true, false],
+    'The next page opens the kinds switched on at the last one; a fold opened by hand stays with its page');
+  assert.deepEqual(['math', 'experiment', 'code', 'dead-end'].map(kind => pressed(second, kind)), ['true', 'false', 'true', 'false'],
+    'The next page shows the same options switched on');
+  second.layers(['code']);
+  const back = bootReader('', {pageName: 'reader-check', stored: Object.fromEntries(second.storage)});
+  assert.deepEqual(back.states(0), [false, true, true, false], 'A kind switched off at the second page is off at the first again');
+
+  // All carries to a page with kinds the first page has no fold of.
+  const few = {pageName: 'few-kinds', chapters: CHAPTERS.slice(0, 3), foldKinds: [['math'], ['math'], []]};
+  const mathOnly = bootReader('', few);
+  mathOnly.click(mathOnly.option('all'));
+  const every = bootReader('', {pageName: 'reader-check', stored: Object.fromEntries(mathOnly.storage)});
+  assert.ok(every.sections.every((_, index) => every.states(index).every(Boolean)), 'All on at one page opens every kind at the next');
+  assert.equal(every.option('all').getAttribute('aria-checked'), 'true', 'All shows on at the next page');
+  every.layers(['math', 'experiment', 'dead-end']);
+  assert.equal(every.option('all').getAttribute('aria-checked'), 'false', 'All is off once a kind this page has is off');
+  const mathAgain = bootReader('', {...few, stored: Object.fromEntries(every.storage)});
+  assert.equal(mathAgain.option('all').getAttribute('aria-checked'), 'true', 'All shows on where every kind the page has is on');
+  mathAgain.click(mathAgain.option('all'));
+  assert.deepEqual(JSON.parse(mathAgain.storage.get(siteKey)), [], 'All off switches every kind off for the site');
+
+  // A page the browser shows again from its back-forward cache takes the choice
+  // another page left; a fold the reader set by hand keeps its state.
+  const kept = bootReader('', {pageName: 'reader-check'});
+  kept.layers(['math', 'code']);
+  kept.toggleFold(1, 0);
+  assert.deepEqual(kept.states(1), [false, false, true, false], 'A Math fold closed by hand');
+  kept.storage.set(siteKey, JSON.stringify(['dead-end']));
+  kept.window.emit('pageshow', {persisted: false});
+  assert.deepEqual(kept.states(0), [true, false, true, false], 'An ordinary load event changes nothing');
+  kept.window.emit('pageshow', {persisted: true});
+  assert.deepEqual(kept.states(0), [false, false, false, true], "A page shown again takes the site's choice");
+  assert.deepEqual(['math', 'experiment', 'code', 'dead-end'].map(kind => pressed(kept, kind)), ['false', 'false', 'false', 'true'],
+    'Its options show that choice');
+  kept.storage.set(siteKey, JSON.stringify(['math', 'dead-end']));
+  kept.window.emit('pageshow', {persisted: true});
+  assert.deepEqual([kept.states(0), kept.states(1)], [[true, false, false, true], [false, false, false, true]],
+    'A fold the reader closed by hand stays closed when its kind comes back');
+  kept.storage.set(siteKey, 'broken JSON');
+  kept.window.emit('pageshow', {persisted: true});
+  assert.deepEqual(kept.states(0), [true, false, false, true], 'A corrupt stored choice changes nothing');
+
+  // The plain fold bar reads and writes the same choice.
+  const plain = {runReader: false, foldKinds: [['math', 'code'], ['math'], [], ['code'], ['math'], [], [], []]};
+  const states = (target, index) => target.sections[index].querySelectorAll('details.fold').map(fold => fold.open);
+  const storage = new Map([[siteKey, JSON.stringify(['code'])], ['foldlayers:/fixture-site/plain.html', JSON.stringify(['math'])]]);
+  const local = {getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value)};
+  const bar = bootReader('', {...plain, pageName: 'plain'});
+  bar.nav.dataset.foldControls = 'default';
+  runFoldControls(bar, local);
+  assert.deepEqual([states(bar, 0), states(bar, 1), states(bar, 3)], [[false, true], [false], [true]],
+    "The fold bar opens the site's kinds, not what this page had");
+  const barNode = bar.document.querySelector('.fold-bar'), buttons = barNode.querySelectorAll('button');
+  assert.equal(barNode.getAttribute('aria-label'), 'Also show, on every page', 'The bar says its options hold on every page');
+  buttons[2].emit('click');
+  assert.deepEqual(JSON.parse(storage.get(siteKey)).sort(), ['code', 'dead-end', 'detail', 'experiment', 'math'],
+    'All on the fold bar switches every kind on for the site');
+  const reader = bootReader('', {pageName: 'reader-check', stored: Object.fromEntries(storage)});
+  assert.ok(reader.sections.every((_, index) => reader.states(index).every(Boolean)), 'The chapter reader opens what the fold bar switched on');
+  storage.set(siteKey, JSON.stringify(['math']));
+  bar.window.emit('pageshow', {persisted: false});
+  assert.deepEqual(states(bar, 0), [true, true], 'An ordinary load event leaves the fold bar page as it is');
+  bar.window.emit('pageshow', {persisted: true});
+  assert.deepEqual([states(bar, 0), states(bar, 3)], [[true, false], [false]], "A fold bar page shown again takes the site's choice");
+  assert.deepEqual(buttons.map(node => node.getAttribute('aria-pressed') ?? node.getAttribute('aria-checked')), ['true', 'false', 'false'],
+    'Its buttons show that choice');
+  const older = new Map([['foldlayers:/fixture-site/plain.html', JSON.stringify(['math'])]]);
+  const olderPage = bootReader('', {...plain, pageName: 'plain'});
+  olderPage.nav.dataset.foldControls = 'default';
+  runFoldControls(olderPage, {getItem: key => older.get(key) ?? null, setItem: (key, value) => older.set(key, value)});
+  assert.deepEqual([states(olderPage, 0), states(olderPage, 3)], [[true, false], [false]],
+    'Until the site has a choice, the fold bar keeps what its page had');
+
+  // Another tab: its change arrives as a storage event; a click writes only its
+  // own kinds over what is stored, so a tab that missed a change does not undo it.
+  const tab = bootReader('');
+  tab.layers(['math']);
+  tab.storage.set(siteKey, JSON.stringify(['math', 'code']));
+  tab.window.emit('storage', {key: 'foldstates:' + tab.location.pathname});
+  assert.deepEqual(tab.states(0), [true, false, false, false], 'A change of another key is not a change of the options');
+  tab.layers(['math', 'experiment']);
+  assert.deepEqual(JSON.parse(tab.storage.get(siteKey)).sort(), ['code', 'experiment', 'math'],
+    'A click keeps the kinds another tab switched on meanwhile');
+  tab.window.emit('storage', {key: siteKey});
+  assert.deepEqual(tab.states(0), [true, true, true, false], "The storage event brings the other tab's kinds to this page");
+  tab.storage.set(siteKey, JSON.stringify(['math', 'bogus', 7]));
+  tab.window.emit('storage', {key: siteKey});
+  tab.layers(['math', 'code']);
+  assert.deepEqual(JSON.parse(tab.storage.get(siteKey)).sort(), ['code', 'math'], 'Unknown stored values are neither used nor written back');
+
+  // Taking the site's choice touches only the folds whose kind changed, leaves
+  // an author-open fold open and keeps the reader's place.
+  const linked = bootReader('#' + FIXTURE.deepTarget, {authorOpen: [[0, 'code']]});
+  const deepFold = linked.sections[FIXTURE.deepChapter].querySelectorAll('details.fold')[0];
+  assert.equal(deepFold.open, true, 'A deep link opened its fold');
+  const otherKind = ['experiment', 'dead-end', 'code', 'math'].find(kind => kind !== deepFold.dataset.fold && kind !== 'code');
+  linked.storage.set(siteKey, JSON.stringify([otherKind, 'code']));
+  linked.window.emit('pageshow', {persisted: true});
+  assert.equal(deepFold.open, true, 'A fold of a kind that did not change keeps the state the deep link gave it');
+  linked.storage.set(siteKey, JSON.stringify([otherKind]));
+  linked.window.emit('pageshow', {persisted: true});
+  assert.equal(linked.folds(0)[2].open, true, 'An author-open fold stays open when its kind goes off elsewhere');
+  const placed = bootReader('');
+  const body = placed.bodies[0], below = offset => FIXTURE.bodyTop + offset - body.scrollTop;
+  const paragraph = placed.document.getElementById('story-0'), mathFold = placed.folds(0)[0];
+  paragraph.rectFn = () => rect(below(mathFold.open ? 400 : 200), 0, 200, 100);
+  body.scrollTop = 188;
+  const paragraphTop = paragraph.getBoundingClientRect().top;
+  placed.storage.set(siteKey, JSON.stringify(['math']));
+  placed.window.emit('pageshow', {persisted: true});
+  assert.equal(mathFold.open, true, 'The page took the choice');
+  assert.equal(paragraph.getBoundingClientRect().top, paragraphTop, 'A fold opening above the paragraph in view leaves it in place');
+
+  // The fold bar: the same rules.
+  const barStore = new Map([[siteKey, 'broken JSON'], ['foldlayers:/fixture-site/plain.html', JSON.stringify(['math'])]]);
+  const barLocal = {getItem: key => barStore.get(key) ?? null, setItem: (key, value) => barStore.set(key, value)};
+  const barPage = bootReader('', {...plain, pageName: 'plain', authorOpen: [[3, 'code']]});
+  barPage.nav.dataset.foldControls = 'default';
+  runFoldControls(barPage, barLocal);
+  assert.deepEqual([states(barPage, 0), states(barPage, 1), states(barPage, 3)], [[true, false], [true], [true]],
+    "A corrupt site choice falls back to the fold bar page's own; an author-open fold starts open");
+  const mathSummary = barPage.sections[1].querySelector('summary');
+  const closing = mathSummary.emit('click', {preventDefault() { this.defaultPrevented = true; }});
+  if (!closing.defaultPrevented) mathSummary.parentElement.open = !mathSummary.parentElement.open;
+  barStore.set(siteKey, JSON.stringify(['code']));
+  barPage.window.emit('storage', {key: 'unrelated'});
+  assert.deepEqual(states(barPage, 0), [true, false], 'A change of another key leaves the fold bar page alone');
+  barPage.window.emit('storage', {key: siteKey});
+  assert.deepEqual([states(barPage, 0), states(barPage, 1), states(barPage, 3)], [[false, true], [false], [true]],
+    "The storage event brings another tab's choice to the fold bar page");
+  barStore.set(siteKey, JSON.stringify(['math']));
+  barPage.window.emit('pageshow', {persisted: true});
+  assert.deepEqual([states(barPage, 0), states(barPage, 1), states(barPage, 3)], [[true, false], [false], [true]],
+    'On the fold bar page a fold closed by hand stays closed and an author-open fold stays open');
+  barStore.set(siteKey, 'broken JSON');
+  barPage.window.emit('pageshow', {persisted: true});
+  assert.deepEqual(states(barPage, 0), [true, false], 'A corrupt stored choice changes nothing on the fold bar page');
+  barStore.set(siteKey, JSON.stringify(['math', 'code', 'bogus']));
+  barPage.document.querySelector('.fold-bar').querySelectorAll('button')[0].emit('click');
+  assert.deepEqual(JSON.parse(barStore.get(siteKey)), ['code'],
+    'A fold bar click keeps the kinds another tab switched on meanwhile and writes no unknown value back');
+  // The fold bar page keeps the first text in view where it was.
+  const scrolled = bootReader('', {...plain, pageName: 'plain'});
+  scrolled.nav.dataset.foldControls = 'default';
+  const scrollStore = new Map();
+  runFoldControls(scrolled, {getItem: key => scrollStore.get(key) ?? null, setItem: (key, value) => scrollStore.set(key, value)});
+  const inView = scrolled.document.getElementById('story-1'), above = scrolled.sections[0].querySelectorAll('details.fold')[0];
+  for (const node of scrolled.document.querySelectorAll('p, li, h2, h3, h4, summary, pre, table')) {
+    if (node === inView) break;
+    node.rectFn = () => rect(-500, 0, 100, 44);
+  }
+  inView.rectFn = () => rect((above.open ? 400 : 200) - scrolled.window.scrollY, 0, 200, 100);
+  scrollStore.set(siteKey, JSON.stringify(['math']));
+  scrolled.window.emit('pageshow', {persisted: true});
+  assert.equal(above.open, true, 'The fold bar page took the choice');
+  assert.deepEqual([scrolled.window.scrollY, inView.getBoundingClientRect().top], [200, 200],
+    'A fold opening above the text in view leaves that text in place on the fold bar page');
+  return 'options carried between reader pages and the fold bar, All across pages with other kinds, '
+    + 'a page shown again from the back-forward cache and a change in another tab, clicks merged into the stored choice, '
+    + 'hand-set and author-open folds kept, only changed kinds touched, place kept, older per-page and corrupt choices';
+}
+
 function checkSourceRules() {
   const source = readComponent('chapter-reader.js');
   assert.ok(!/\b(?:fetch|XMLHttpRequest|WebSocket)\s*\(/.test(source), 'chapter-reader.js makes no network request');
@@ -1067,6 +1259,7 @@ const checks = [
   ['Reader folds of no kind', checkFoldsOfNoKind],
   ['Reader jump groups', checkJumpGroups],
   ['Fold controls', checkFoldControls],
+  ['Site-wide options', checkSiteWideOptions],
   ['Reader source rules', checkSourceRules],
 ];
 for (const [name, check] of checks) console.log(`${name} checks pass: ${check()}.`);

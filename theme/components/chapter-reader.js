@@ -90,15 +90,20 @@ document.addEventListener('DOMContentLoaded', () => {
   // only All opens it with the others, and it is stored like a kind.
   const detailLayer = 'detail';
   const validKinds = new Set([...kinds.map(([kind]) => kind), detailLayer]);
-  // One set of reading layers for the whole page, in every chapter and column.
-  // A returning reader keeps what the first column had (foldcolumns) or the
-  // single mode of the plain fold bar (foldmode).
-  const layersKey = 'foldlayers:' + location.pathname;
+  // One set of reading layers for the whole site, in every chapter and column
+  // of every page: an option switched on here is on at the next page. Until the
+  // site has a choice, a returning reader keeps what this page had: its own
+  // layers (foldlayers), what the first column had (foldcolumns) or the single
+  // mode of the plain fold bar (foldmode).
+  const siteLabel = document.body.dataset.siteHomeLabel || '';
+  const layersKey = 'reader-also-show:' + siteLabel;
   const readStored = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } };
+  const storedLayers = () => { const saved = readStored(layersKey); return Array.isArray(saved) ? saved.filter(kind => validKinds.has(kind)) : null; };
   let layers = new Set();
   try {
-    const saved = readStored(layersKey), columns = readStored('foldcolumns:' + location.pathname);
-    if (Array.isArray(saved)) layers = new Set(saved.filter(kind => validKinds.has(kind)));
+    const site = storedLayers(), saved = readStored('foldlayers:' + location.pathname), columns = readStored('foldcolumns:' + location.pathname);
+    if (site) layers = new Set(site);
+    else if (Array.isArray(saved)) layers = new Set(saved.filter(kind => validKinds.has(kind)));
     else if (Array.isArray(columns) && Array.isArray(columns[0])) layers = new Set(columns[0].filter(kind => validKinds.has(kind)));
     else {
       const legacy = localStorage.getItem('foldmode:' + location.pathname);
@@ -115,10 +120,11 @@ document.addEventListener('DOMContentLoaded', () => {
   } catch (_) {}
   const foldInfo = new Map(), foldKeyCount = new Map();
   let layerChanges = 0;
-  // All chapters hides slide faces unless the reader turns them on for this page.
-  const slidesKey = 'readerslides:' + location.pathname;
-  let slidesShown = false;
-  try { slidesShown = localStorage.getItem(slidesKey) === 'shown'; } catch (_) {}
+  // All chapters hides slide faces unless the reader turns them on, for the
+  // whole site; until the site has a choice, this page's own one counts.
+  const slidesKey = 'reader-slides:' + siteLabel;
+  const storedSlides = () => { try { return localStorage.getItem(slidesKey) ?? localStorage.getItem('readerslides:' + location.pathname); } catch (_) { return null; } };
+  let slidesShown = storedSlides() === 'shown';
   const positions = new Map();
   topics.forEach((topic, index) => {
     const section = topic.section;
@@ -304,9 +310,10 @@ document.addEventListener('DOMContentLoaded', () => {
   sidebar.insertBefore(tools, toc);
   sidebar.setAttribute('aria-label', 'Documentation drawer'); sidebar.inert = true;
   // "Also show": one set of options for the page, at the bottom of the
-  // navigation. Only the kinds of fold the page has are offered; with nothing
-  // switched on the reader is in the story. All is a switch over every fold,
-  // including the folds of no kind, which have no option of their own.
+  // navigation; the choice itself is kept for the site. Only the kinds of
+  // fold the page has are offered; with nothing switched on the reader is in
+  // the story. All is a switch over every fold, including the folds of no
+  // kind, which have no option of their own.
   const pageHas = kind => topics.some(topic => topic.folds.some(fold => fold.dataset.fold === kind));
   const presentKinds = kinds.filter(([kind]) => pageHas(kind));
   const presentLayers = [...presentKinds.map(([kind]) => kind), ...(pageHas(detailLayer) ? [detailLayer] : [])];
@@ -318,7 +325,9 @@ document.addEventListener('DOMContentLoaded', () => {
     node.addEventListener('click', () => setLayers([kind], !layers.has(kind)));
     layerPanel.querySelector('.reader-layers-row').insertBefore(node, slidesButton); return node;
   });
-  allSwitch.addEventListener('click', () => setLayers(presentLayers, allSwitch.getAttribute('aria-checked') !== 'true'));
+  // All is a choice for the site too: it switches every kind, also the kinds
+  // this page has no fold of, so the next page opens or closes all of its own.
+  allSwitch.addEventListener('click', () => setLayers([...validKinds], allSwitch.getAttribute('aria-checked') !== 'true'));
   allSwitch.hidden = !presentLayers.length;
   sidebar.appendChild(layerPanel);
   const kitLine = sidebar.querySelector('.kit-line'); if (kitLine) sidebar.appendChild(kitLine);
@@ -398,10 +407,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // when its kind is switched on or its author opened it. After that a fold keeps
   // its state while the page is open, however it was opened (a click, a deep or
   // jump link, find in page); only an option click changes it.
-  function resolveFold(fold) {
+  function opensWith(fold, kindsOn) {
     const info = foldInfo.get(fold), saved = foldStates.get(info.key);
-    fold.open = saved !== undefined ? saved : layers.has(fold.dataset.fold) || info.authored;
+    return saved !== undefined ? saved : kindsOn.has(fold.dataset.fold) || info.authored;
   }
+  function resolveFold(fold) { fold.open = opensWith(fold, layers); }
   function saveFoldStates() {
     while (foldStates.size > foldStateLimit) foldStates.delete(foldStates.keys().next().value);
     try { localStorage.setItem(statesKey, JSON.stringify([...foldStates])); } catch (_) {}
@@ -437,39 +447,65 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     return {node, offset, top};
   }
-  // An option sets every fold of its kinds, in every chapter, and replaces the
-  // saved states of those folds: only an author-open fold that the option
-  // closes keeps a saved state, so the next visit shows it closed as well.
-  function setLayers(changed, on) {
-    const index = active, opensAfter = fold => changed.includes(fold.dataset.fold) ? on : fold.open;
-    const anchor = captureAnchor(topics[index], opensAfter);
+  // Changes which folds are open and keeps the reader's place: the paragraph
+  // in view stays where it was, also after a late reflow. `opensAfter` says
+  // whether a fold is open once `change` has run.
+  function keepPlace(opensAfter, change) {
+    const index = active, anchor = captureAnchor(topics[index], opensAfter);
     remember();
-    changed.forEach(kind => { if (on) layers.add(kind); else layers.delete(kind); });
     layerChanges += 1;
-    topics.forEach(topic => topic.folds.forEach(fold => {
-      if (!changed.includes(fold.dataset.fold)) return;
-      const info = foldInfo.get(fold);
-      fold.open = on; foldStates.delete(info.key);
-      if (!on && info.authored) foldStates.set(info.key, false);
-    }));
+    change();
     function restoreAnchor() {
       if (!anchor?.node.isConnected) return;
       const delta = anchor.node.getBoundingClientRect().top - anchor.top - anchor.offset;
       if (full) window.scrollBy({top:delta, behavior:'instant'}); else topics[index].body.scrollTop += delta;
     }
     restoreAnchor();
-    const change = layerChanges, wasFull = full, scroll = full ? window.scrollY : topics[index].body.scrollTop;
+    const stamp = layerChanges, wasFull = full, scroll = full ? window.scrollY : topics[index].body.scrollTop;
     // Responsive figures may finish their reflow on the next frame. Do not
     // overwrite a newer layer change, navigation or deliberate reader scroll.
     requestAnimationFrame(() => {
-      if (layerChanges !== change || full !== wasFull || !shownIndices().includes(index)) return;
+      if (layerChanges !== stamp || full !== wasFull || !shownIndices().includes(index)) return;
       if ((full ? window.scrollY : topics[index].body.scrollTop) !== scroll) return;
       restoreAnchor(); remember();
     });
-    try { localStorage.setItem(layersKey, JSON.stringify([...layers])); } catch (_) {}
+  }
+  // An option sets every fold of its kinds, in every chapter, and replaces the
+  // saved states of those folds: only an author-open fold that the option
+  // closes keeps a saved state, so the next visit shows it closed as well.
+  function setLayers(changed, on) {
+    keepPlace(fold => changed.includes(fold.dataset.fold) ? on : fold.open, () => {
+      changed.forEach(kind => { if (on) layers.add(kind); else layers.delete(kind); });
+      topics.forEach(topic => topic.folds.forEach(fold => {
+        if (!changed.includes(fold.dataset.fold)) return;
+        const info = foldInfo.get(fold);
+        fold.open = on; foldStates.delete(info.key);
+        if (!on && info.authored) foldStates.set(info.key, false);
+      }));
+    });
+    // Only the kinds of this click are written over what the site has stored:
+    // another tab may have changed the other kinds since this page read them.
+    const kept = new Set(storedLayers() || layers);
+    changed.forEach(kind => { if (on) kept.add(kind); else kept.delete(kind); });
+    try { localStorage.setItem(layersKey, JSON.stringify([...kept])); } catch (_) {}
     saveFoldStates();
     syncLayerControls();
     remember();
+  }
+  // The site's choice as another page or another tab left it. A fold the
+  // reader set by hand keeps its state, and the reader keeps their place.
+  function adoptSiteChoice() {
+    const site = storedLayers(), next = new Set(site || []);
+    const changed = site ? [...validKinds].filter(kind => layers.has(kind) !== next.has(kind)) : [];
+    if (changed.length) {
+      keepPlace(fold => changed.includes(fold.dataset.fold) ? opensWith(fold, next) : fold.open, () => {
+        layers = next;
+        topics.forEach(topic => topic.folds.forEach(fold => { if (changed.includes(fold.dataset.fold)) resolveFold(fold); }));
+      });
+      syncLayerControls();
+      remember();
+    }
+    if ((storedSlides() === 'shown') !== slidesShown) showSlides(!slidesShown, false);
   }
   function syncLayerControls() {
     const allOn = presentLayers.length > 0 && presentLayers.every(kind => layers.has(kind));
@@ -891,23 +927,29 @@ document.addEventListener('DOMContentLoaded', () => {
     if ((key === 'f' || key === 'F') && !event.shiftKey && !event.repeat) { event.preventDefault(); toggleFullscreen(); }
   }
   // All chapters: the Slides switch shows or hides slide faces and their bridges.
-  slidesButton?.addEventListener('click', () => {
+  // Shows or hides the slide faces of All chapters and keeps the reader's place.
+  function showSlides(shown, store) {
     const topic = topics[active], line = Math.max(0, nav.getBoundingClientRect().bottom) + 12;
     const anchor = [...topic.body.querySelectorAll('p, h2, h3, h4, li, figure, table, summary')]
       .filter(node => !node.closest('[data-slide-face], .slide-bridge, .present-title-card'))
       .find(node => { const box = node.getBoundingClientRect(); return box.height > 0 && box.bottom > line; }) || topic.section;
     const before = anchor.getBoundingClientRect().top;
-    slidesShown = !slidesShown;
-    try { localStorage.setItem(slidesKey, slidesShown ? 'shown' : 'hidden'); } catch (_) {}
+    slidesShown = shown;
+    if (store) try { localStorage.setItem(slidesKey, slidesShown ? 'shown' : 'hidden'); } catch (_) {}
     syncSlidesButton(); render(false);
     if (full) window.scrollBy({top:anchor.getBoundingClientRect().top - before, behavior:'instant'});
-  });
+  }
+  slidesButton?.addEventListener('click', () => showSlides(!slidesShown, true));
   function syncSlidesButton() {
     if (!slidesButton) return;
     const label = (slidesShown ? 'Hide' : 'Show') + ' slide faces in All ' + plural;
     slidesButton.setAttribute('aria-pressed', String(slidesShown)); slidesButton.setAttribute('aria-label', label); slidesButton.title = label;
   }
   syncSlidesButton();
+  // A page the browser shows again from its back-forward cache, and a page in
+  // another tab, take the site's choice when it changed elsewhere.
+  window.addEventListener('pageshow', event => { if (event.persisted) adoptSiteChoice(); });
+  window.addEventListener('storage', event => { if (event.key === layersKey || event.key === slidesKey) adoptSiteChoice(); });
   prev.addEventListener('click', () => move(-1)); next.addEventListener('click', () => move(1));
   viewButtons.forEach(node => node.addEventListener('click', () => selectView(node.dataset.readerView)));
   document.addEventListener('keydown', event => {

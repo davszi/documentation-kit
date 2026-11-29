@@ -4,8 +4,10 @@
 // offers only the kinds the page has: a kind switched on opens every fold of
 // that kind page-wide, All switches every fold, the folds of no kind (fold:
 // detail) among them, which have no option of their own; with nothing on the
-// reader is in the story. A reader's own click on one fold is saved and wins on the next
-// visit. Deep links auto-open their fold. Storage matches the chapter reader.
+// reader is in the story. The options are one choice for the whole site, kept
+// under the key the chapter reader uses, so a kind switched on here is on at
+// the next page. A reader's own click on one fold is saved for its page and
+// wins on the next visit. Deep links auto-open their fold.
 (() => {
   // The folds' and the bar's styles are in fold-controls.css. The chapter reader
   // owns its own "Also show" options and routing: the build leaves this script
@@ -26,14 +28,16 @@
   const present = KINDS.filter(([kind]) => folds.some((f) => f.dataset.fold === kind));
   const presentLayers = [...present.map(([kind]) => kind), ...(folds.some((f) => f.dataset.fold === DETAIL) ? [DETAIL] : [])];
   const valid = (kind) => kind === DETAIL || KINDS.some(([known]) => known === kind);
-  const layersKey = "foldlayers:" + location.pathname;
+  const layersKey = "reader-also-show:" + (document.body.dataset.siteHomeLabel || "");
   const statesKey = "foldstates:" + location.pathname;
   const LIMIT = 200;
   const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} };
 
-  // One set of switched-on kinds; the single mode of the earlier bar counts.
+  // One set of switched-on kinds for the site. Until the site has a choice,
+  // what this page had counts: its own kinds or the single mode of the earlier bar.
   let saved = read(layersKey);
+  if (!Array.isArray(saved)) saved = read("foldlayers:" + location.pathname);
   if (!Array.isArray(saved)) {
     let legacy = null;
     try { legacy = localStorage.getItem("foldmode:" + location.pathname); } catch (e) {}
@@ -67,10 +71,11 @@
       saveStates();
     });
   }
-  folds.forEach((fold) => {
+  const opensWith = (fold, kindsOn) => {
     const known = info.get(fold), state = states.get(known.key);
-    fold.open = state !== undefined ? state : layers.has(fold.dataset.fold) || known.authored;
-  });
+    return state !== undefined ? state : kindsOn.has(fold.dataset.fold) || known.authored;
+  };
+  folds.forEach((fold) => { fold.open = opensWith(fold, layers); });
 
   let bar = document.querySelector(".fold-bar");
   if (!bar) {
@@ -80,7 +85,7 @@
   }
   bar.className = "fold-bar";
   bar.setAttribute("role", "group");
-  bar.setAttribute("aria-label", "Also show, on this page");
+  bar.setAttribute("aria-label", "Also show, on every page");
   const label = document.createElement("span");
   label.className = "fb-label";
   label.setAttribute("aria-hidden", "true");
@@ -103,7 +108,11 @@
       states.delete(known.key);
       if (!on && known.authored) states.set(known.key, false);
     });
-    write(layersKey, [...layers]);
+    // Only the kinds of this click are written over what the site has stored:
+    // another tab may have changed the other kinds since this page read them.
+    const stored = read(layersKey), kept = new Set(Array.isArray(stored) ? stored.filter(valid) : layers);
+    for (const kind of kinds) { if (on) kept.add(kind); else kept.delete(kind); }
+    write(layersKey, [...kept]);
     saveStates();
     sync();
   }
@@ -120,11 +129,39 @@
   all.className = "fb-all";
   all.setAttribute("role", "switch");
   all.textContent = "All";
-  all.addEventListener("click", () => setKinds(presentLayers, all.getAttribute("aria-checked") !== "true"));
+  // All switches every kind, also the kinds this page has no fold of, so the
+  // next page opens or closes all of its own.
+  all.addEventListener("click", () => setKinds([...KINDS.map(([kind]) => kind), DETAIL], all.getAttribute("aria-checked") !== "true"));
   bar.appendChild(all);
   sync();
   // Folds of an unknown kind have nothing to offer here: no bar, only the deep links below.
   if (!presentLayers.length) bar.parentNode?.removeChild(bar);
+
+  // A page the browser shows again from its back-forward cache, and a page in
+  // another tab, take the site's choice when it changed elsewhere. A fold the
+  // reader set by hand keeps its state, and the first text in view stays put.
+  function adoptSiteChoice() {
+    const site = read(layersKey);
+    if (!Array.isArray(site)) return;
+    const next = new Set(site.filter(valid));
+    const changed = folds.filter((fold) => layers.has(fold.dataset.fold) !== next.has(fold.dataset.fold));
+    let mark = [...document.querySelectorAll("p, li, h2, h3, h4, summary, pre, table")].find((node) => {
+      if (node.closest("nav, #sidebar, .fold-bar")) return false;
+      const box = node.getBoundingClientRect();
+      return box.height > 0 && box.bottom > 0;
+    });
+    for (let fold = mark?.closest("details.fold"); fold; fold = fold.parentElement?.closest("details.fold")) {
+      if (changed.includes(fold) && !opensWith(fold, next)) mark = fold.querySelector("summary") || mark;
+    }
+    const before = mark?.getBoundingClientRect().top;
+    changed.forEach((fold) => { fold.open = opensWith(fold, next); });
+    layers.clear();
+    next.forEach((kind) => layers.add(kind));
+    sync();
+    if (mark && changed.length) window.scrollBy({top: mark.getBoundingClientRect().top - before, behavior: "instant"});
+  }
+  window.addEventListener("pageshow", (event) => { if (event.persisted) adoptSiteChoice(); });
+  window.addEventListener("storage", (event) => { if (event.key === layersKey) adoptSiteChoice(); });
 
   // deep links: opening a hash inside a closed fold expands the chain
   function openHash() {

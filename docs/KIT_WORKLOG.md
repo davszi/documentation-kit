@@ -2,6 +2,55 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-11-29 — The Also show options are one choice for the site; not released
+
+- The owner said the options under Also show "reset on every page". They did
+  not reset: each page kept its own choice under a key with the page's path.
+  Asked whether to make them one choice for the whole site, he answered "Yes,
+  site-wide", and then "but odnt decide tje release yet just impl it". So
+  this entry holds a change on `main` without a version number, release
+  notes or a tag.
+- What changed: the chapter reader and the fold bar of a page without it keep
+  the switched-on kinds under one key for the site,
+  `reader-also-show:<site name>`, and the Slides switch of All chapters under
+  `reader-slides:<site name>`. All switches every kind, also the kinds the
+  page has no fold of, so the next page opens or closes all of its own. A
+  page the browser shows again from its back-forward cache takes the choice
+  the last page left. A fold opened or closed by hand stays saved per page.
+- A choice made before this change is not lost at once: until the site has
+  a choice, a page shows what it had under its own key. The first click on
+  any option then decides for the whole site.
+- The contract is in
+  [the shared reading layout](../rules/site/reader.md#shared-reading-layout).
+  The Slides switch was not named in the question to the owner; it sits
+  under Also show and follows the same rule.
+- A page open in another tab follows a change too, and a click writes only
+  its own kinds over what is stored, so a tab that missed a change does not
+  undo it. A page that takes over a changed choice keeps the text in view
+  where it was.
+- A reviewer, a separate agent, read the first version of the change and
+  found no blocker. Taken from its findings: the place kept when a page
+  takes over a choice, the other tab, tests for parts that had none, one
+  test line that could not fail. Left for the owner to decide: a fold a
+  reader once closed by hand on one page stays closed there when its kind
+  is switched on at another page, and the reverse; and after All, the folds
+  of no kind stay open on other pages while every offered kind is off.
+- Checks: `tests/test_reader_logic.cjs` gained the check "Site-wide
+  options". Sixteen deliberate breaks of the stored-choice code, on copies
+  of the two scripts, each failed a test there. That check does not reach
+  the Slides switch, which the fixture has no slide faces for;
+  `tests/own_site_review.cjs` covers it in a real browser: Slides and Code
+  carried to a second page of the kit's site, Slides changed by a storage
+  event and by a `pageshow` event sent by hand, Code switched off from
+  another tab with the page scrolled down. The test that said each page
+  stores its options under its own key now says the opposite, on the
+  owner's word above.
+- Not checked: the browser's own back-forward cache, since the browser the
+  tests drive does not keep pages there; the event is sent by hand instead.
+  In the real browser the place of the text in view may also be held by the
+  browser's own scroll anchoring, so only the logic test proves the kit's
+  part of it. Safari, a real phone.
+
 ## 2026-11-29 — Release 6.2.0
 
 - The owner gave the word for the release on this day: "Yes, release

@@ -268,9 +268,29 @@ async function reviewPresentation(page, origin, viewport, failures) {
   await page.reload({waitUntil: 'networkidle'});
   await setView(page, 'full');
   shown = await faces();
-  assert.deepEqual([shown.face !== 'none', shown.pressed], [true, 'true'], 'the switch is remembered for the page');
+  assert.deepEqual([shown.face !== 'none', shown.pressed], [true, 'true'], 'the switch is remembered');
+  // The switch is one choice for the site: another page with slide faces shows them too.
+  const elsewhere = await page.context().newPage();
+  await elsewhere.goto(`${origin}/html/discuss-build-record.html`, {waitUntil: 'networkidle'});
+  await setView(elsewhere, 'full');
+  assert.deepEqual(await elsewhere.evaluate(() => [getComputedStyle(document.querySelector('[data-slide-face]')).display !== 'none',
+    document.querySelector('[data-reader-slides]').getAttribute('aria-pressed')]), [true, 'true'], 'the switch holds on another page of the site');
+  await elsewhere.close();
   await clickInNavigation(page, '[data-reader-slides]');
   assert.equal((await faces()).face, 'none', 'the switch hides slides again');
+  // A change made in another tab arrives as a storage event; a page shown again
+  // from the back-forward cache reads the choice itself. Both are sent by hand here.
+  const elsewhereSlides = (value, event) => page.evaluate(([value, event]) => {
+    const key = 'reader-slides:' + document.body.dataset.siteHomeLabel;
+    localStorage.setItem(key, value);
+    window.dispatchEvent(event === 'storage' ? new StorageEvent('storage', {key}) : new PageTransitionEvent('pageshow', {persisted: true}));
+  }, [value, event]);
+  await elsewhereSlides('shown', 'storage');
+  shown = await faces();
+  assert.deepEqual([shown.face !== 'none', shown.pressed], [true, 'true'], 'slides switched on in another tab show here');
+  await elsewhereSlides('hidden', 'pageshow');
+  shown = await faces();
+  assert.deepEqual([shown.face, shown.pressed], ['none', 'false'], 'a page shown again follows the switch as another page left it');
   checked.push('Slides switch off by default, on after the click, remembered, print');
 
   // A page without slide faces offers neither Presentation nor Slides.
@@ -578,8 +598,32 @@ async function reviewArrangements(browser, origin) {
   await setView(page, 'full');
   await settle(page);
   const after = await code();
-  assert.equal(await page.getAttribute('#sidebar .reader-layer[data-reader-layer="code"]', 'aria-pressed'), 'true', 'the options are remembered for the page');
+  assert.equal(await page.getAttribute('#sidebar .reader-layer[data-reader-layer="code"]', 'aria-pressed'), 'true', 'the options are remembered');
   assert.ok(after[0] === false && after.slice(1).every(Boolean), 'after a reload the clicked fold stays closed and the others open: ' + after);
+  // The options are one choice for the site: another page opens its code folds too.
+  const elsewhere = await page.context().newPage();
+  await elsewhere.goto(`${origin}/html/documentation-practices.html`, {waitUntil: 'networkidle'});
+  const there = await elsewhere.evaluate(() => ({pressed: document.querySelector('#sidebar .reader-layer[data-reader-layer="code"]').getAttribute('aria-pressed'),
+    open: [...document.querySelectorAll('details.fold[data-fold="code"]')].map(fold => fold.open)}));
+  assert.ok(there.pressed === 'true' && there.open.length >= 1 && there.open.every(Boolean), 'Code switched on at one page is on at the next: ' + JSON.stringify(there));
+  await elsewhere.close();
+  // Code goes off in another tab while this page is scrolled far down: the folds
+  // above close and the text in view stays where it was.
+  const lastStory = () => [...document.querySelectorAll('section p')].filter(node => node.getClientRects().length && !node.closest('details, [data-slide-face], .slide-bridge')).at(-1);
+  const placeOf = () => page.evaluate(`(${lastStory})().getBoundingClientRect().top`);
+  await page.evaluate(`(${lastStory})().scrollIntoView({block: 'center', behavior: 'instant'})`);
+  await settle(page);
+  const placeBefore = await placeOf();
+  await page.evaluate(() => {
+    const key = 'reader-also-show:' + document.body.dataset.siteHomeLabel;
+    localStorage.setItem(key, JSON.stringify(JSON.parse(localStorage.getItem(key)).filter(kind => kind !== 'code')));
+    window.dispatchEvent(new StorageEvent('storage', {key}));
+  });
+  await settle(page);
+  const closed = await code();
+  assert.ok(closed.every(open => !open), 'Code switched off in another tab closes the code folds here: ' + closed);
+  assert.equal(await page.getAttribute('#sidebar .reader-layer[data-reader-layer="code"]', 'aria-pressed'), 'false', 'the option shows off');
+  assert.ok(Math.abs(await placeOf() - placeBefore) < 2, `the text in view keeps its place: ${placeBefore} then ${await placeOf()}`);
   await page.click('#sidebar .reader-layer-all');
   await page.click('#sidebar .reader-layer-all');
   assert.ok((await page.evaluate(() => [...document.querySelectorAll('details.fold')].every(fold => !fold.open))), 'All on then off closes every fold');
