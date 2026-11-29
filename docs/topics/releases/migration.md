@@ -1,6 +1,6 @@
 # Migrate to the current version
 
-This is the kit's one migration guide. The current version is 6.1.2; the
+This is the kit's one migration guide. The current version is 6.2.0; the
 [release notes](releases.md) say what each version changed. The guide holds
 every step from 5.7.0 on, and each step says which versions it is for. A
 project on a version before 5.7.0 reads the guides of its versions in the
@@ -23,7 +23,7 @@ removals.
 
    ```bash
    git -C .docs-kit fetch --tags origin
-   git -C .docs-kit checkout v6.1.2
+   git -C .docs-kit checkout v6.2.0
    ```
 
    `requirements.txt` is unchanged, so the documentation environment needs no
@@ -54,7 +54,7 @@ removals.
    path that has moved, correct the URL in `.gitmodules` and run
    `git submodule sync` first.
 
-Done when `git -C .docs-kit describe --tags` prints `v6.1.2` and the build
+Done when `git -C .docs-kit describe --tags` prints `v6.2.0` and the build
 passes. Lint fails while the pinned commit is on none of the kit's remote
 branches; a tag alone does not count. A project that comes from 5.7.0 sees
 the warning of the next step until it has decided.
@@ -83,6 +83,30 @@ For each page the warning names, look at the built page and choose:
 A link to `#reader-introduction` still lands on the text. The page has one
 chapter fewer, so a check of the project that counts chapters sees the new
 count. Records shown as pages get no warning.
+
+## Regenerate figures written with the kit's helper
+
+For every project that comes from 6.1.1 or earlier and whose figure
+generators call `figure` from `tooling/svg_figures.py`; 6.2.0 brought this
+step. `git grep -l svg_figures` finds the generators.
+
+`figure` wrote each drawing into a box that was a region with a name and a
+stop for the keyboard, so that a wide drawing could be scrolled with the
+keys. A drawing fits its column since 6.1.0 and is itself a stop from 6.2.0,
+so the box is plain now: `<div class="figure-scroll">`.
+
+1. Run each generator and commit the pages and fragments it rewrites. Until
+   then the generator's `--check` reports them as stale.
+2. Delete code of the project's own that took the region off the box after
+   the call, and style rules for the box's focus, such as
+   `.figure-scroll:focus-visible`: nothing matches them any more.
+3. A box the project wrote by hand around a drawing that fits its column
+   loses the same four things: `role="region"`, its `aria-label`,
+   `tabindex="0"` and `data-reader-horizontal`. A box around a table or
+   another part that still scrolls sideways keeps them.
+
+Done when every generator's `--check` passes and
+`git grep -n 'figure-scroll" role' -- docs` finds nothing.
 
 ## Repoint the offer of the owner's global instructions
 
@@ -215,10 +239,11 @@ Only for a project that comes from 5.7.0 or 5.8.0; 5.9.0 brought these.
   `folded_groups` now names the groups that start closed; every other group
   starts open and can be closed.
 
-## New in 6.1.2
+## New in 6.2.0
 
-For a project that comes from 6.1.1 or earlier. Nothing a project must do.
-What it meets: every picture and drawing a reader can enlarge is a stop for
+For a project that comes from 6.1.1 or earlier. Beyond the
+[step above](#regenerate-figures-written-with-the-kits-helper), nothing a
+project must do. What it meets: every picture and drawing a reader can enlarge is a stop for
 the Tab key, with `tabindex="0"`. A drawing without a name gets one, from
 its caption or "Figure", and a drawing without a role and without labels,
 links or controls inside gets the role `img`. A check of a project's own

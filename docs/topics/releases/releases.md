@@ -30,13 +30,22 @@ gives the step for each. A minor upgrade can therefore need work: the
 [project conformance check](../../../rules/conformance.md) runs strict lint and
 shows the new warnings.
 
-## 6.1.2 — the zoom view from the keyboard and on a phone
+## 6.2.0 — the zoom view from the keyboard and on a phone
 
-6.1.2 is a patch release under
-[what a version number promises](#what-a-version-number-promises): it
+6.2.0 is a minor release under
+[what a version number promises](#what-a-version-number-promises). It
 corrects defects of the zoom view of 6.1.0 and one line of the reader, and
-needs no migration step. [New in 6.1.2](migration.md#new-in-612) says what
-a project meets.
+it changes what the figure helper writes, which is why it is not a patch: a
+project whose generators call the helper has one
+[migration step](migration.md#regenerate-figures-written-with-the-kits-helper).
+[New in 6.2.0](migration.md#new-in-620) says what else a project meets.
+
+The figure helper: `figure` in `tooling/svg_figures.py` wrote each drawing
+into a box that was a region with a name and a stop for the keyboard, for
+drawings wide enough to scroll. Since 6.1.0 a drawing fits its column, so
+the stop led to nothing that scrolls, and with the stops below a reader
+would meet two in a row for one figure. The box is plain now. A page
+generated with the helper is stale until its generator runs again.
 
 The zoom view:
 

@@ -66,16 +66,15 @@ def svg_open(width, height, title, desc):
 
 
 def figure(fid, number, svg, caption):
-    """A numbered figure: the SVG inside a labelled, keyboard-scrollable region, then its caption.
+    """A numbered figure: the SVG in its box, then its caption.
 
-    The caption is trusted HTML (it may contain links). The title is unescaped before it is escaped again
-    for the region label, so an apostrophe is announced once, not as `&#x27;`.
+    The caption is trusted HTML (it may contain links). The box is plain: a drawing fits its column and the
+    reader enlarges it in the zoom view, so nothing scrolls sideways, and the drawing names itself through
+    its own title and description. Until 6.2.0 the box was a labelled region with a stop for the keyboard.
     """
     svg = svg.replace("{id}", fid)
-    title = svg[svg.index("<title"): svg.index("</title>")].split(">", 1)[1]
     return (f'<figure class="network-plate" id="{fid}">\n'
-            f'<div class="figure-scroll" role="region" aria-label="{html.escape(html.unescape(title), quote=True)}" '
-            f'tabindex="0" data-reader-horizontal>\n{svg}\n</div>\n<figcaption><b>Figure {number}.</b> {caption}</figcaption>\n</figure>\n')
+            f'<div class="figure-scroll">\n{svg}\n</div>\n<figcaption><b>Figure {number}.</b> {caption}</figcaption>\n</figure>\n')
 
 
 def slide_svg(svg):

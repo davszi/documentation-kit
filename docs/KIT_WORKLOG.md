@@ -2,6 +2,29 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-11-29 — The prepared 6.1.2 becomes 6.2.0: the figure helper writes a plain box
+
+- The owner was asked whether the figure helper's scroll region should wait
+  for a release with a migration step or go into 6.1.2, and answered:
+  "6.2.0 but we do it asam". Nothing was tagged as 6.1.2, so what the entry
+  below prepared is released as 6.2.0 together with the helper; the link to
+  the release notes in that entry follows the new section name.
+- `figure` in `tooling/svg_figures.py` writes `<div class="figure-scroll">`
+  with no role, name, stop or `data-reader-horizontal`. The drawing keeps its
+  title and description. Its test asserts the plain box.
+- The kit's own generator for the approval-failed-open page wrote the same
+  region by hand; it writes a plain box too, six fragments are regenerated,
+  and the focus rule for that box is deleted.
+- The migration guide has the step, "Regenerate figures written with the
+  kit's helper", for a project that comes from 6.1.1 or earlier: run the
+  generators, delete code that took the region off, and take the same four
+  things off a hand-written box around a drawing that fits.
+- Read in the projects on this day: adaptation, safety gates and Tempo
+  import `svg_figures`; ADP does not. Which of them call `figure` is for
+  each project's upgrade to find.
+- The point is off the open list again, which stands at three untested and
+  seven known limits.
+
 ## 2026-11-29 — 6.1.2 prepared: the zoom view from the keyboard and on a phone
 
 - The owner's word, on 2026-11-28, for a numbered list of what was left
@@ -18,7 +41,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
 - Zoom view (points 10 to 12), `theme/components/lightbox.js`: it opens
   from the keyboard, it opens between the close button and the hint line,
   and its limits are counted from the size a figure opened at. The
-  [release notes](topics/releases/releases.md#612--the-zoom-view-from-the-keyboard-and-on-a-phone)
+  [release notes](topics/releases/releases.md#620--the-zoom-view-from-the-keyboard-and-on-a-phone)
   say what a reader meets.
 - The stepper's "3–2 of 8" (point 13) was looked into and is no fault of
   the columns: in Two chapters a link or the chapter list sends the

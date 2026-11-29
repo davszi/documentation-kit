@@ -174,7 +174,7 @@ def svg(fid, variant, width, height, title, desc, body, surface=SURFACE):
 
 def figure(fid, number, title, wide, tall, caption):
     return (f'<figure class="afo-fig" id="{fid}">\n'
-            f'<div class="afo-scroll" role="region" aria-label="{html.escape(title, quote=True)}" tabindex="0" data-reader-horizontal>\n'
+            f'<div class="afo-scroll">\n'
             f'{wide}\n{tall}\n</div>\n<figcaption><b>Figure {number}.</b> {caption}</figcaption>\n</figure>\n')
 
 

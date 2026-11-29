@@ -14,11 +14,15 @@ def drawing(title="Rates and draws", desc="Two bars."):
 
 
 class SvgFigures(unittest.TestCase):
-    def test_figure_numbers_caption_and_labels_once(self):
+    def test_figure_numbers_caption_and_puts_the_drawing_in_a_plain_box(self):
         out = svg_figures.figure("rates", "R1", drawing(title="Rates' draws"), "Caption with <a href=\"#x\">a link</a>.")
         self.assertIn('<figure class="network-plate" id="rates">', out)
-        self.assertIn('aria-label="Rates&#x27; draws"', out)
-        self.assertNotIn("&amp;#x27;", out)
+        # The drawing fits its column and is itself what the keyboard reaches: the box around it is no
+        # region, no stop and has no name of its own. The drawing keeps its title and description.
+        self.assertIn('<div class="figure-scroll">\n<svg', out)
+        for gone in ('role="region"', "tabindex", "data-reader-horizontal", "aria-label="):
+            self.assertNotIn(gone, out)
+        self.assertIn('aria-labelledby="rates-title rates-desc"', out)
         self.assertIn('<figcaption><b>Figure R1.</b> Caption with <a href="#x">a link</a>.</figcaption>', out)
         self.assertNotIn("{id}", out)
 

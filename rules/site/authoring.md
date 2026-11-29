@@ -602,7 +602,7 @@ as passing. The reader is dark, so a light `bg` fails these checks.
 A figure generator reads tracked data, asserts the values its page states and
 writes fragments the page includes; a `--check` mode compares without writing and
 runs in the project's checks. `tooling/svg_figures.py` supplies the shared markup:
-`figure` (numbered caption and a labelled, keyboard-scrollable region), `slide_svg`
+`figure` (the drawing in a plain box with its numbered caption), `slide_svg`
 (a face without ids), `standalone` (a file usable as `<img>`, such as a slide
 shown as an image) and drawing helpers with a literal colour palette. Generated
 SVG uses literal colours: surrounding cards may redefine page variables, and an

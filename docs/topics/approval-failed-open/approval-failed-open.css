@@ -4,7 +4,6 @@
    chapters and on a phone. */
 .afo-fig { container-type: inline-size; margin: 20px 0 22px; }
 .afo-scroll { border-radius: 14px; }
-.afo-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .afo-fig svg.inline-fig { width: 100%; height: auto; display: block; border-radius: 14px;
   box-shadow: 0 0 0 1px var(--border); transition: box-shadow .25s ease; }
 .afo-fig:hover svg.inline-fig { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, var(--border)),
