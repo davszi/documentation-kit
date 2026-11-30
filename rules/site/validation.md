@@ -35,9 +35,13 @@ A review is a task of its own, asked for by the person; it is not part of an upg
 `python .docs-kit/docsite.py check --project .` runs the checks a push should
 not break, in this order, and stops at the first that fails:
 
-1. `build`, because lint compares the built site with its sources.
-2. `lint --strict`.
-3. A trial `publish` into a temporary folder, when `docs/site/site.toml` has a
+1. `build`, the one time the site is rendered. `--notes` makes it name each
+   tolerated problem of an automatically listed reference page.
+2. `lint --strict --built`. Run alone, lint renders the site again to prove
+   that the built one matches its sources; `--built` skips that render,
+   because step 1 built it from the same sources.
+3. A trial `publish --built` into a temporary folder, which exports the build
+   of step 1 and does not build again, when `docs/site/site.toml` has a
    `[publication]` table. With the [page lock](publication.md#page-lock) on
    and its passwords not in the environment, it runs with two throwaway
    passwords; it is skipped with a note only when the lock's package

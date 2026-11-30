@@ -256,7 +256,8 @@ def _fresh_output(path: Path, what: str, generated: Path) -> Path:
     return path
 
 
-def publish_project(root: Path, destination: Path, *, kit: Path, plain_copy: Path | None = None) -> None:
+def publish_project(root: Path, destination: Path, *, kit: Path, plain_copy: Path | None = None,
+                    built: bool = False) -> None:
     """Build the project and atomically export a fresh public bundle.
 
     Generated pages and assets come from the same build as ``docsite.py build``.
@@ -267,6 +268,9 @@ def publish_project(root: Path, destination: Path, *, kit: Path, plain_copy: Pat
     ``plain_copy`` names a second fresh directory that gets the same bundle as
     it is before the page lock step, for checks that read published pages.
     It is never the directory to deploy.
+
+    ``built`` says the caller built the site from these sources just before;
+    the export then reads that build and does not build again.
     """
     root, kit = Path(root).resolve(), Path(kit).resolve()
     generated = root / '.build/docs/html'
@@ -318,8 +322,12 @@ def publish_project(root: Path, destination: Path, *, kit: Path, plain_copy: Pat
     for target, name in extra_assets.items():
         require_public(name)
         require_public('assets/' + target)
-    subprocess.run([sys.executable, str(kit / 'docsite.py'), 'build', '--project', str(root)], check=True, cwd=root)
-    built = json.loads((root / '.build/docs/site-build.json').read_text())
+    if not built:
+        subprocess.run([sys.executable, str(kit / 'docsite.py'), 'build', '--project', str(root)], check=True, cwd=root)
+    record = root / '.build/docs/site-build.json'
+    if not record.is_file():
+        raise ValueError('--built was given and there is no built site; run docsite.py build first')
+    built = json.loads(record.read_text())
     for name, origin in built.get('resource_origins', {}).items():
         if name.startswith('html/'):
             require_public(origin)

@@ -95,8 +95,10 @@ def run(project: Path, kit: Path, environ=None) -> int:
         print(f"check: {problem}", file=sys.stderr)
         return 2
     steps: list[tuple[str, list[str] | None]] = [
-        ("build", [*docsite, "build", "--project", str(project)]),
-        ("lint --strict", [*docsite, "lint", "--project", str(project), "--strict"]),
+        # The site is rendered once. Lint and the trial publish read that build: --built stops each from
+        # rendering it again, and --notes makes the build name what lint would have read from its own render.
+        ("build", [*docsite, "build", "--project", str(project), "--notes"]),
+        ("lint --strict", [*docsite, "lint", "--project", str(project), "--strict", "--built"]),
     ]
     skipped, trial = None, {}
     if "publication" in site:
@@ -117,7 +119,7 @@ def run(project: Path, kit: Path, environ=None) -> int:
             try:
                 if command is None:
                     status = subprocess.run([*docsite, "publish", "--project", str(project),
-                                             "--out", str(Path(folder) / "site"), "--plain-copy", str(plain)],
+                                             "--out", str(Path(folder) / "site"), "--plain-copy", str(plain), "--built"],
                                             cwd=project, stdout=subprocess.DEVNULL,
                                             env={**outside, **{name: environ[name] for name in PASSWORD_VARIABLES.values()
                                                                if name in environ}, **trial}).returncode

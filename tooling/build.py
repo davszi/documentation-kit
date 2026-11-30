@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render docs/topics/ into .build/docs/html/ (the build output — never hand-edit).
 
-    python .docs-kit/docsite.py build --project . [--check] [--page <slug>]
+    python .docs-kit/docsite.py build --project . [--check] [--page <slug>] [--notes]
     python .docs-kit/docsite.py build --project . --check-reader
 
 Sources: docs/topics/*/index.md, or one level deeper in a `topic_group_folders`
@@ -1304,6 +1304,8 @@ def main() -> int:
     ap.add_argument("--page", help="only build this page slug (assets still sync)")
     ap.add_argument("--check-reader", action="store_true",
                     help="verify the chapter reader keeps every topic page's content; write nothing")
+    ap.add_argument("--notes", action="store_true",
+                    help="name each tolerated problem of an automatically listed reference page, not their count")
     args = ap.parse_args()
 
     site = tomllib.loads(local_resource(SRC / "site.toml").read_text())
@@ -1605,8 +1607,9 @@ def main() -> int:
         for e in _errors:
             print(f"ERROR: {e}", file=sys.stderr)
         return 1
-    # Lint reads these lines from `build --check` and shows them as its own notes.
-    if args.check:
+    # Lint reads these lines from `build --check` and shows them as its own notes. `check` asks the one
+    # build it runs for them with --notes, because its lint does not render the site again.
+    if args.check or args.notes:
         for message in _notes:
             print(f"NOTE: reference page {message}")
     elif _notes:

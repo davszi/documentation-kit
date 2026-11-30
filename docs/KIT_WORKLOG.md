@@ -2,6 +2,40 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-11-30 — `check` renders the site once; not released
+
+- Asked whether the pre-push check lists are necessary, the owner was shown
+  one project's check timed step by step: 368 s, of which build 67 s, lint
+  138 s, the trial publish 72 s and the project's own "build is current"
+  step 67 s. He chose to trim both sides ("both").
+- Measured cause: the site was rendered four times in one check. Step 1
+  built it; lint rendered it again through `build --check`; the trial
+  publish built it again; the project's own step ran `build --check` once
+  more. The first figure given to the owner, three renders, missed the one
+  inside the trial publish.
+- Change: `check` renders once. `lint --built` skips the render that proves
+  the built site current, `publish --built` exports the build as it is, and
+  `build --notes` names each tolerated problem of an automatically listed
+  reference page, which lint read from its own render until now. `check`
+  passes all three. Each command run alone behaves as before: lint still
+  proves the site current and publish still builds.
+- Why options and not an environment variable: a variable left in a shell
+  would make a later `lint` skip its proof without a word. An option is
+  typed for the one run it applies to.
+- What `check` no longer proves: that two renders of the same sources give
+  the same bytes. `build --check` after a build still proves it, and the
+  kit's own tests run it.
+- A project that declares `build --check` as a check of its own can remove
+  it: lint proved the same thing before this change, and step 1 makes it
+  true after it.
+- Tests: `tests/test_project_check.py` (the three commands `check` runs;
+  lint alone reports a stale site and `--built` does not; `publish --built`
+  exports the old build where `publish` rebuilds; both fail without a built
+  site), `tests/test_reference_listing.py` (`build --notes`).
+- Rules and guide: [One command and a pre-push gate](../rules/site/validation.md#one-command-and-a-pre-push-gate),
+  [publication](../rules/site/publication.md), the command table of the
+  build guide.
+
 ## 2026-11-29 — Six rule sentences from the rewrite of one page; not released
 
 - A project's first page was rewritten to the kit's rules, and the owner

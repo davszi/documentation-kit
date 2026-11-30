@@ -61,6 +61,11 @@ Failed publications leave no output directory.
 It is for [checks that read published pages](#checks-that-read-published-pages)
 and is never the directory to deploy. Without the lock it equals the bundle.
 
+`--built` exports the site as it is built and does not build first. Give it
+only when the same sources were built just before, as
+[`docsite.py check`](validation.md#one-command-and-a-pre-push-gate) does;
+without a built site it fails.
+
 ## Exporting into an existing publication
 
 `tooling/publication.py` exports an already-generated kit bundle into a

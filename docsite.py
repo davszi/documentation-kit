@@ -29,8 +29,14 @@ def main():
             command.add_argument('--page')
             command.add_argument('--check-reader', action='store_true',
                                  help="verify the chapter reader keeps every topic page's content; write nothing")
+            command.add_argument('--notes', action='store_true',
+                                 help='name each tolerated problem of an automatically listed reference page, '
+                                      'as lint does, in place of their count')
         else:
             command.add_argument('--strict', action='store_true')
+            command.add_argument('--built', action='store_true',
+                                 help='the site was built from these sources just before: do not render it a '
+                                      'second time to prove that it is current')
             command.add_argument('--registry', action='store_true')
             command.add_argument('--since', metavar='REV',
                                  help='compare record changes with REV instead of HEAD')
@@ -50,6 +56,8 @@ def main():
     publish.add_argument('--out', type=Path, default=Path('_site'))
     publish.add_argument('--plain-copy', type=Path, default=None, metavar='DIR',
                          help='also write the bundle as it is before the page lock, for checks; never deploy it')
+    publish.add_argument('--built', action='store_true',
+                         help='the site was built from these sources just before: export it without building again')
     args = parser.parse_args()
     if sys.version_info < (3, 12):
         parser.error('Python 3.12 or newer is required; validation uses Python 3.12.')
@@ -103,7 +111,7 @@ def main():
         sys.path.insert(0, str(KIT / 'tooling'))
         from publication import publish_project
         try:
-            publish_project(project, args.out, kit=KIT, plain_copy=args.plain_copy)
+            publish_project(project, args.out, kit=KIT, plain_copy=args.plain_copy, built=args.built)
         except (ValueError, OSError, subprocess.CalledProcessError) as error:
             parser.exit(1, f'Publication failed: {error}\n')
         return 0
@@ -115,7 +123,7 @@ def main():
         for value in args.select:
             deck.extend(('--select', value))
         return subprocess.run(deck, env=env, cwd=project).returncode
-    options = [option for option in ('--check', '--check-reader', '--strict', '--registry')
+    options = [option for option in ('--check', '--check-reader', '--notes', '--strict', '--built', '--registry')
                if getattr(args, option[2:].replace('-', '_'), False)]
     if getattr(args, 'page', None):
         options.extend(('--page', args.page))

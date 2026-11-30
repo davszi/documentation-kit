@@ -191,6 +191,62 @@ class Check(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('check failed at step 3: publish', result.stderr)
 
+    def stale(self):
+        """Build the starter, then change a source, so that the built site no longer matches."""
+        self.assertEqual(self.docsite('build', '--project', self.root).returncode, 0)
+        page = self.root / 'docs/topics/guide/index.md'
+        page.write_text(page.read_text() + '\nA sentence the built site does not hold yet.\n')
+        self.git('add', '-A')
+
+    def test_the_check_renders_the_site_once(self):
+        import project_check
+        from unittest.mock import patch
+        self.declare('\n[publication]\npages = ["guide.html"]\n')
+        with patch('project_check.subprocess.run') as ran, patch('builtins.print'):
+            ran.return_value.returncode = 0
+            self.assertEqual(project_check.run(self.root, KIT, clean_env()), 0)
+        build, lint, publish = (call.args[0][2:] for call in ran.call_args_list)
+        self.assertEqual(build[0], 'build')
+        self.assertNotIn('--check', build)
+        self.assertIn('--notes', build)
+        self.assertEqual((lint[0], '--strict' in lint, '--built' in lint), ('lint', True, True))
+        self.assertEqual((publish[0], '--built' in publish), ('publish', True))
+
+    def test_lint_alone_still_proves_the_site_current_and_built_skips_that(self):
+        self.stale()
+        alone = self.docsite('lint', '--project', self.root)
+        self.assertNotEqual(alone.returncode, 0)
+        self.assertIn('is stale', alone.stderr)
+        told = self.docsite('lint', '--project', self.root, '--built')
+        self.assertNotIn('is stale', told.stdout + told.stderr)
+
+    def test_lint_built_needs_a_built_site(self):
+        result = self.docsite('lint', '--project', self.root, '--built')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('--built was given and there is no built site', result.stderr)
+
+    def test_publish_built_exports_the_build_as_it_is(self):
+        self.declare('\n[publication]\npages = ["guide.html"]\n')
+        self.stale()
+        as_built, rebuilt = self.root.parent / (self.root.name + '-as-built'), self.root.parent / (self.root.name + '-rebuilt')
+        import shutil
+        self.addCleanup(shutil.rmtree, as_built, True)
+        self.addCleanup(shutil.rmtree, rebuilt, True)
+        result = self.docsite('publish', '--project', self.root, '--out', as_built, '--built')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn('does not hold yet', (as_built / 'guide.html').read_text())
+        result = self.docsite('publish', '--project', self.root, '--out', rebuilt)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('does not hold yet', (rebuilt / 'guide.html').read_text())
+
+    def test_publish_built_needs_a_built_site(self):
+        self.declare('\n[publication]\npages = ["guide.html"]\n')
+        result = self.docsite('publish', '--project', self.root, '--out', self.root.parent / (self.root.name + '-none'),
+                              '--built')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('--built was given and there is no built site', result.stderr)
+        self.assertNotIn('Traceback', result.stderr)
+
 
 class Hook(unittest.TestCase):
     """The hook finds an interpreter and hands over to `docsite.py check`; a stub stands in for the kit."""

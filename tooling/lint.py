@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Doc-system lint — run before pushing docs.
 
-    python .docs-kit/docsite.py lint --project . [--strict] [--registry] [--since <rev>]
+    python .docs-kit/docsite.py lint --project . [--strict] [--built] [--registry] [--since <rev>]
 
 Checks (the shared guides under rules/ are the spec):
   1. markdown links + anchors resolve (docs/**, AGENTS.md, CLAUDE.md, README.md,
@@ -28,7 +28,8 @@ Checks (the shared guides under rules/ are the spec):
   6. OPEN.md format: every bullet links its owning doc; no strikethrough /
      checkboxes / DONE markers (lines get deleted, not struck)
   7. worklog format: ## YYYY-MM-DD sections newest-first; probe-line shape
-  8. .build/docs/html freshness (`build.py --check`)
+  8. .build/docs/html freshness (`build.py --check`); --built skips the render
+     when the caller built the site just before, as `check` does
   9. built html loads no external resources (external <a> navigation is fine)
  10. the project's pinned kit commit is on a remote branch of the kit
  11. topic structure: each topic page, docs/topics/<topic>/index.md or one level
@@ -753,7 +754,13 @@ def check_tails() -> None:
             warn(f"{f.relative_to(REPO)}: working-notes tail with no OPEN.md link into it")
 
 
-def check_build() -> None:
+def check_build(built: bool = False) -> None:
+    if built:
+        # The caller built the site from these sources just before; a second render would prove nothing new.
+        if not (REPO / ".build/docs/site-build.json").is_file():
+            error("--built was given and there is no built site — run "
+                  "`python .docs-kit/docsite.py build --project .` first")
+        return
     r = subprocess.run([sys.executable, str(Path(__file__).with_name("build.py")), "--check"],
                        capture_output=True, text=True)
     # A configuration error also exits with 2; it is reported as a failure, not as staleness.
@@ -840,6 +847,8 @@ def check_kit_pin() -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--strict", action="store_true", help="warnings fail the run")
+    ap.add_argument("--built", action="store_true",
+                    help="the site was built from these sources just before: skip the render that proves it current")
     ap.add_argument("--registry", action="store_true", help="dump the INVARIANT/DON'T-REDO registry and exit")
     ap.add_argument("--since", metavar="REV",
                     help="list pages explaining record sections changed since REV (default: HEAD)")
@@ -860,7 +869,7 @@ def main() -> int:
     check_tails()
     check_topic_structure()
     check_capability_map()
-    check_build()
+    check_build(args.built)
     check_slide_faces()
     check_formulas()
     check_kit_pin()

@@ -296,6 +296,12 @@ class ReferenceListing(Project):
         result = self.build()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('problem(s) in automatically listed reference pages were tolerated', result.stdout)
+        self.assertNotIn('NOTE: reference page', result.stdout)
+        # `check` renders the site once and asks that build for what lint would have named.
+        named = self.build('--notes')
+        self.assertEqual(named.returncode, 0, named.stderr)
+        self.assertIn('NOTE: reference page notes/', named.stdout)
+        self.assertNotIn('were tolerated', named.stdout)
         page = self.page('notes.messy.md.html')
         self.assertIn(' · messy</title>', page)
         self.assertIn(GONE + 'dead link</span>', page)
