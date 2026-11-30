@@ -1,6 +1,6 @@
 # Migrate to the current version
 
-This is the kit's one migration guide. The current version is 6.3.1; the
+This is the kit's one migration guide. The current version is 6.4.0; the
 [release notes](releases.md) say what each version changed. The guide holds
 every step from 5.7.0 on, and each step says which versions it is for. A
 project on a version before 5.7.0 reads the guides of its versions in the
@@ -23,7 +23,7 @@ removals.
 
    ```bash
    git -C .docs-kit fetch --tags origin
-   git -C .docs-kit checkout v6.3.1
+   git -C .docs-kit checkout v6.4.0
    ```
 
    `requirements.txt` is unchanged, so the documentation environment needs no
@@ -54,7 +54,7 @@ removals.
    path that has moved, correct the URL in `.gitmodules` and run
    `git submodule sync` first.
 
-Done when `git -C .docs-kit describe --tags` prints `v6.3.1` and the build
+Done when `git -C .docs-kit describe --tags` prints `v6.4.0` and the build
 passes. Lint fails while the pinned commit is on none of the kit's remote
 branches; a tag alone does not count. A project that comes from 5.7.0 sees
 the warning of the next step until it has decided.
@@ -244,6 +244,28 @@ Only for a project that comes from 5.7.0 or 5.8.0; 5.9.0 brought these.
   a `span`. The classes `nav-section` and `nav-group` are unchanged.
   `folded_groups` now names the groups that start closed; every other group
   starts open and can be closed.
+
+## New in 6.4.0
+
+For a project that comes from 6.3.1 or earlier. Nothing a project must do.
+What it meets:
+
+- **Capitals.** Code, a formula and text in `class="keep-case"` keep their
+  letters in chapter headlines, card headings, labels and badges. Look once
+  at a headline or badge that holds code or a symbol: it reads as written
+  now. A plain unit in such a place still reads in capitals; mark it,
+  `under 10 <span class="keep-case">ms</span>`.
+- **`check` is faster and runs the same steps.** A project that declares
+  `build --check` among its own `[[checks]]` can remove that entry: lint
+  proved the same before, and the build of step 1 makes it true now. A
+  workflow that runs `build`, then `lint --strict`, then `publish` on the
+  same checkout may pass `--built` to the two later commands. Both are
+  choices, not steps.
+- **A draft.** `build --draft` reads a page before its first commit. A
+  second Git index or a temporary commit for that purpose is no longer
+  needed.
+- **Rule sentences.** The [release notes](releases.md) list six; they apply
+  to work from now on, and no page has to be rewritten for them.
 
 ## New in 6.3.0
 

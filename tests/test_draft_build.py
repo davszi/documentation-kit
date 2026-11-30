@@ -62,6 +62,42 @@ class DraftBuild(unittest.TestCase):
         self.assertNotEqual(plain.returncode, 0)
         self.assertIn("must be tracked", plain.stdout + plain.stderr)
 
+    def test_a_draft_build_is_not_taken_for_the_built_site(self):
+        self.project.configure(last='\n[publication]\npages = ["guide.html", "fresh.html"]\n')
+        self.assertEqual(self.docsite("build", "--draft").returncode, 0)
+        out = self.project.root.parent / (self.project.root.name + "-bundle")
+        for env in (None, dict(self.project.env, DOCSITE_DRAFT="1")):  # also with the variable left in the shell
+            published = self.docsite("publish", "--out", str(out), "--built", env=env)
+            self.assertNotEqual(published.returncode, 0, published.stdout + published.stderr)
+            self.assertIn("the built site is a draft", published.stderr)
+            self.assertNotIn("Traceback", published.stderr)
+            self.assertFalse(out.exists())
+        strict = self.docsite("lint", "--strict", "--built")
+        self.assertNotEqual(strict.returncode, 0)
+        self.assertIn("the built site is a draft", strict.stderr)
+        # A draft lint may read the draft build it was told about.
+        draft = self.docsite("lint", "--draft", "--strict", "--built")
+        self.assertEqual(draft.returncode, 0, draft.stdout + draft.stderr)
+
+    def test_publish_is_never_a_draft(self):
+        self.project.configure(last='\n[publication]\npages = ["guide.html", "fresh.html"]\n')
+        out = self.project.root.parent / (self.project.root.name + "-bundle")
+        published = self.docsite("publish", "--out", str(out), env=dict(self.project.env, DOCSITE_DRAFT="1"))
+        self.assertNotEqual(published.returncode, 0, published.stdout + published.stderr)
+        self.assertFalse(out.exists())
+
+    def test_a_record_that_is_no_build_record_is_refused(self):
+        self.project.configure(last='\n[publication]\npages = ["guide.html"]\n')
+        record = self.project.root / ".build/docs/site-build.json"
+        out = self.project.root.parent / (self.project.root.name + "-bundle")
+        for content in ("{not json", "[]", "{}"):
+            record.write_text(content)
+            for command in (("lint", "--built"), ("publish", "--out", str(out), "--built")):
+                result = self.docsite(*command)
+                self.assertNotEqual(result.returncode, 0, (content, command))
+                self.assertIn("is not the record of a build", result.stderr, (content, command))
+                self.assertNotIn("Traceback", result.stderr, (content, command))
+
 
 if __name__ == "__main__":
     unittest.main()

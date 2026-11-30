@@ -30,6 +30,66 @@ gives the step for each. A minor upgrade can therefore need work: the
 [project conformance check](../../../rules/conformance.md) runs strict lint and
 shows the new warnings.
 
+## 6.4.0 — one render per check, a draft build, capitals that leave code alone
+
+6.4.0 is a minor release under
+[what a version number promises](#what-a-version-number-promises): it adds
+options to three commands, changes how the shared theme sets capitals and
+adds rule sentences. A project has nothing it must do;
+[New in 6.4.0](migration.md#new-in-640) says what it meets.
+
+The check:
+
+- **`check` renders the site once.** It rendered it up to three times: its
+  build, the render inside lint that proves the built site current, and the
+  build inside the trial publish. On one project whose site has 373 built
+  pages the three kit steps took 277 s and take 144 s now. `check` passes three new options to
+  do it, and each command run alone behaves as before.
+- **`lint --built`** skips the render that proves the built site current.
+  It is for a run right after `build`, from the same sources.
+- **`publish --built`** exports the site as it is built and does not build
+  first.
+- Both fail without a built site, and both refuse a site built with
+  `--draft`: its record says that it is one.
+- **`build --notes`** names each tolerated problem of an automatically
+  listed reference page, as lint does, in place of their count.
+- `check` no longer proves that two renders of the same sources give the
+  same bytes; `build --check` after a build still does.
+
+A draft:
+
+- **`build --draft` and `lint --draft`** also read the files Git neither
+  tracks nor ignores, so a page can be built and read before its first
+  commit. The build ends with a line that says so and lists them, and
+  writes `"draft": true` into `site-build.json`. `check` and `publish`
+  never run as a draft. The error about an untracked input names the
+  option.
+
+The theme:
+
+- **Capitals leave code and formulas alone.** Chapter headlines, card
+  headings, labels and badges are set in capitals, and a badge that read
+  "ε = 1" showed a capital epsilon. `code`, `kbd`, `samp`, `var`, a formula
+  and text in `class="keep-case"` now keep their letters on every page,
+  with everything inside them. Plain text is still set in capitals.
+
+Rules, for work from now on:
+
+- [Story and reading layers](../../../rules/writing/explanations.md#story-and-reading-layers):
+  on a page that explains a method, purpose takes chapters of its own.
+- [Figures and comparisons](../../../rules/writing/figures.md#figures-and-comparisons):
+  a figure computed by code checks its claim in its generator; a figure of
+  several panels is one image per panel, in a grid that stacks.
+- [Page design](../../../rules/writing/pages.md#page-design): a design the
+  code does not have yet is marked where it stands.
+- [Build-sheet pages](../../../rules/writing/pages.md#build-sheet-pages):
+  a unit or a name whose small letters carry meaning is marked `keep-case`.
+- [Numbers and staleness](../../../rules/records.md#numbers-and-staleness):
+  a ratio shows the two numbers it divides.
+- [Mathematical explanation](../../../rules/writing/math.md#mathematical-explanation):
+  a formula with break points is broken over lines, in a fold too; a symbol
+  is typeset wherever a reader sees it.
+
 ## 6.3.1 — a page's own About box stays the About box
 
 6.3.1 is a patch release under

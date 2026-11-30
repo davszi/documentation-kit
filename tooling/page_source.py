@@ -233,6 +233,34 @@ def is_draft() -> bool:
     return os.environ.get(DRAFT_VARIABLE) == "1"
 
 
+BUILT_RECORD = ".build/docs/site-build.json"
+
+
+def built_record(repo: Path) -> dict:
+    """The record of the built site, for a command told with --built that the site is built.
+
+    A command told so does not render the site again, so the record must be a
+    whole one, and a draft only where the command itself runs as a draft:
+    what Git does not track must not pass lint or leave with `publish`.
+    """
+    import json
+    path = Path(repo) / BUILT_RECORD
+    if not path.is_file():
+        raise ValueError("--built was given and there is no built site; "
+                         "run `python .docs-kit/docsite.py build --project .` first")
+    try:
+        record = json.loads(path.read_text())
+    except (OSError, ValueError):
+        record = None
+    if not isinstance(record, dict) or not isinstance(record.get("files"), list) \
+            or not isinstance(record.get("resource_origins"), dict):
+        raise ValueError(f"--built was given and {BUILT_RECORD} is not the record of a build; build the site again")
+    if record.get("draft") and not is_draft():
+        raise ValueError("--built was given and the built site is a draft, built with --draft from files Git does "
+                         "not track; build it without --draft first")
+    return record
+
+
 def untracked_paths(repo: Path) -> frozenset[Path]:
     """Every file in the project that Git neither tracks nor ignores."""
     result = subprocess.run(["git", "ls-files", "-z", "--others", "--exclude-standard"], cwd=repo,

@@ -547,13 +547,14 @@ One slug belongs to one page. With `reader = true`, the file's opening joins its
 | `build --page <slug>` | Renders one page while you work; validates nothing else |
 | `build --check` | Fails when the output no longer matches its sources; writes nothing and ignores the build time in `html/build-info.js` |
 | `build --check-reader` | Fails when the reader changes a page's words, links, media, tables, folds, anchors or SVG figures |
+| `build --draft` | Also reads files Git neither tracks nor ignores, to read a change before its commit; the build lists them, and `lint --draft` reads the same |
 | `build --notes` | Also names each tolerated problem of an automatically listed reference page, as lint does |
 | `lint --strict` | Checks the records and the built pages; [lint](#lint) |
-| `lint --built` | Skips the render that proves the built site current; for a run right after `build`, as `check` does |
+| `lint --built` | Skips the render that proves the built site current, and with it the notes on automatically listed reference pages, which `build --notes` prints; for a run right after `build`, as `check` does. Refuses a draft build |
 | `check` | [Figure 8](#fig-check) |
 | `slides` | A deck of slide faces; [figures and slides](#figures-and-slides) |
 | `publish --out _site` | Builds and exports the public bundle that `[publication]` configures; does not deploy |
-| `publish --built` | Exports the site as built, without building again; for a run right after `build`, as `check` does |
+| `publish --built` | Exports the site as built, without building again; for a run right after `build`, as `check` does. Refuses a draft build |
 | `capability-map` | Rewrites the generated column of the project's capability map |
 | `init <folder>` | Adds the starter, refusing to overwrite any file |
 

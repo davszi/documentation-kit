@@ -2,6 +2,41 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-11-30 — Release 6.4.0
+
+- The owner gave the word for the release on this day. Shown the measured
+  check times and asked "Release the kit as 6.4.0, or only push ADP?", he
+  answered "Yes, release 6.4.0". It holds the three changes since 6.3.1:
+  capitals that leave code and formulas alone with the draft build
+  (`b9b6e47`), six rule sentences (`85e2e24`) and one render per check
+  (`cd1759d`).
+- An independent reviewer read the three commits before the release and
+  found no break of the minor-release promise. Its findings and what was
+  done:
+  - A draft build could be published. `publish --built` and `lint --built`
+    took whatever stood in `.build`, so `build --draft` followed by
+    `publish --built` exported a page Git does not track, against the
+    sentence "`check` and `publish` never run as one". The reviewer ran it.
+    The option of `cd1759d` had opened what `b9b6e47` closed. Now a draft
+    build writes `"draft": true` into `site-build.json`, and both options
+    refuse such a record unless the command itself runs as a draft.
+  - The capitals rule lost against `.bs-arrow span`, which matches every
+    span inside an arrow label, a formula's spans included. The rule now
+    holds for the listed elements and everything inside them, and is
+    marked `!important`. `tests/test_page_shell.cjs` checks an arrow label.
+  - `publish --built` with a record that was a list ended in a traceback,
+    and an empty record skipped the privacy checks of resource origins.
+    Both options now refuse a record that is not a build's.
+  - The build guide's command table lacked `build --draft`.
+- Not changed after the review: an untracked nested repository is one
+  entry to Git, so a draft does not read the files inside it; the wording
+  "files Git neither tracks nor ignores" is a little too wide there.
+- Not tested: that the notes on automatically listed reference pages show
+  exactly once in the output of `check`.
+- Changed for the release: `VERSION`, the [release notes](topics/releases/releases.md#640--one-render-per-check-a-draft-build-capitals-that-leave-code-alone),
+  [New in 6.4.0](topics/releases/migration.md#new-in-640), the version in
+  `README.md`, `KIT_INDEX.md` and `KIT_CONTEXT.md`.
+
 ## 2026-11-30 — `check` renders the site once; not released
 
 - Asked whether the pre-push check lists are necessary, the owner was shown

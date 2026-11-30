@@ -558,4 +558,4 @@ body:not(.reader-enabled) .sidebar .brand small{padding-left:41px}
 
 /* Where a heading, a label or a badge is set in capitals, code, a formula and text marked keep-case keep their
    letters: α must not read as A, nor ms as MS. */
-code,kbd,samp,var,.katex,.keep-case{text-transform:none}
+:is(code,kbd,samp,var,.katex,.keep-case),:is(code,kbd,samp,var,.katex,.keep-case) *{text-transform:none!important}

@@ -136,7 +136,7 @@ def resolve_path(path: Path) -> Path:
 
 import worklog_entries as _worklog_entries
 from page_source import REMOVED_GUIDE_NOTE, REMOVED_GUIDE_PROBLEM, markdown_headings, removed_kit_guide, tracked_paths
-from page_source import is_draft as _draft
+from page_source import built_record, is_draft as _draft
 from figure_themes import variant_path
 
 _record_cache: dict = {}
@@ -757,9 +757,10 @@ def check_tails() -> None:
 def check_build(built: bool = False) -> None:
     if built:
         # The caller built the site from these sources just before; a second render would prove nothing new.
-        if not (REPO / ".build/docs/site-build.json").is_file():
-            error("--built was given and there is no built site — run "
-                  "`python .docs-kit/docsite.py build --project .` first")
+        try:
+            built_record(REPO)
+        except ValueError as problem:
+            error(str(problem))
         return
     r = subprocess.run([sys.executable, str(Path(__file__).with_name("build.py")), "--check"],
                        capture_output=True, text=True)

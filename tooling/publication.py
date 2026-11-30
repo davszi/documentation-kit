@@ -31,6 +31,7 @@ from urllib.parse import unquote, urlsplit
 
 from chapter_layout import Structure
 from page_lock import prepare_lock
+from page_source import BUILT_RECORD, built_record
 
 
 # Applied only to an actual opening tag found by Structure, never page text.
@@ -322,17 +323,17 @@ def publish_project(root: Path, destination: Path, *, kit: Path, plain_copy: Pat
     for target, name in extra_assets.items():
         require_public(name)
         require_public('assets/' + target)
-    if not built:
+    if built:
+        # Refuses a missing or broken record, and a draft: what Git does not track is never published.
+        record = built_record(root)
+    else:
         subprocess.run([sys.executable, str(kit / 'docsite.py'), 'build', '--project', str(root)], check=True, cwd=root)
-    record = root / '.build/docs/site-build.json'
-    if not record.is_file():
-        raise ValueError('--built was given and there is no built site; run docsite.py build first')
-    built = json.loads(record.read_text())
-    for name, origin in built.get('resource_origins', {}).items():
+        record = json.loads((root / BUILT_RECORD).read_text())
+    for name, origin in record.get('resource_origins', {}).items():
         if name.startswith('html/'):
             require_public(origin)
     # A page rendered from a private file is private too, whatever listed it.
-    for route, origin in built.get('source_pages', {}).items():
+    for route, origin in record.get('source_pages', {}).items():
         if origin.endswith(suffixes) or origin.startswith(prefixes):
             raise ValueError(f'Private source cannot be published as a page: {origin} ({route}); '
                              'remove its [[source_pages]] table or its private suffix or prefix')
@@ -359,7 +360,7 @@ def publish_project(root: Path, destination: Path, *, kit: Path, plain_copy: Pat
             staged = Path(tempfile.mkdtemp(prefix='.docsite-plain-', dir=plain_copy.parent))
             try:
                 shutil.copytree(output, staged / 'site', symlinks=True)
-                locked = lock.apply(output, built) if lock else ''
+                locked = lock.apply(output, record) if lock else ''
                 (staged / 'site').rename(plain_copy)
                 try:
                     output.rename(destination)
@@ -369,10 +370,10 @@ def publish_project(root: Path, destination: Path, *, kit: Path, plain_copy: Pat
             finally:
                 shutil.rmtree(staged, ignore_errors=True)
         else:
-            locked = lock.apply(output, built) if lock else ''
+            locked = lock.apply(output, record) if lock else ''
             output.rename(destination)
     # Automatically listed Reference pages are published too; their routes end in .md.html.
-    listed = sum(route.endswith('.md.html') for route in built.get('source_pages', {}))
+    listed = sum(route.endswith('.md.html') for route in record.get('source_pages', {}))
     print(f'Published {len(pages)} configured pages, {listed} automatically listed Reference pages '
           f'and {len(public)} project resources to {destination}')
     if locked:

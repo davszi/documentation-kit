@@ -58,6 +58,8 @@ function buildFixture() {
     '<div class="bs-part"><span class="bs-label">Label with <code>code kept whole</code></span></div>', '',
     // Set in capitals by the theme; code, a formula and marked text inside keep their letters.
     '<p><span class="bs-badge">weight <code>ε</code> under 10 <span class="keep-case">ms</span> at \\(\\kappa\\)</span></p>', '',
+    // An arrow label is itself a span set in capitals, so its rule also matches the spans inside it.
+    '<div class="bs-arrow"><span>after <code>ε</code> in 10 <span class="keep-case">ms</span> at \\(\\kappa\\)</span></div>', '',
     '| File | Role |', '|---|---|', '| `tooling/source_pages.py` | renders a repository file |', '',
     '```python', 'print("a code block")', '```', '',
   ].join('\n'));
@@ -210,6 +212,12 @@ const drawer = page => page.evaluate(() => {
             .map(selector => [selector, getComputedStyle(document.querySelector(selector)).textTransform])));
           assert.deepEqual(cases, {'.bs-badge': 'uppercase', '.bs-badge code': 'none', '.bs-badge .keep-case': 'none', '.bs-badge .katex': 'none'},
             'a badge is set in capitals; code, marked text and a formula inside keep their letters');
+          const arrow = await page.evaluate(() => Object.fromEntries(
+            ['.bs-arrow > span', '.bs-arrow code', '.bs-arrow .keep-case', '.bs-arrow .katex', '.bs-arrow .katex .mord']
+              .map(selector => [selector, getComputedStyle(document.querySelector(selector)).textTransform])));
+          assert.deepEqual(arrow, {'.bs-arrow > span': 'uppercase', '.bs-arrow code': 'none', '.bs-arrow .keep-case': 'none',
+            '.bs-arrow .katex': 'none', '.bs-arrow .katex .mord': 'none'},
+            'an arrow label is set in capitals by a rule that matches every span inside it; code, marked text and a formula keep their letters');
         }
         if (name === 'notes.long.md.html') {
           assert.equal(code.nested, 'pre', 'code deeper inside a hand-written pre keeps its lines');

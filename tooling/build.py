@@ -1555,6 +1555,8 @@ def main() -> int:
                              "<meta http-equiv=\"refresh\" content=\"0; url=html/index.html\">"
                              "<a href=\"html/index.html\">Open the documentation</a></html>\n").encode()
     outputs["site-build.json"] = (json.dumps({"schema_version": 1, "source": "docs/topics",
+        # A draft read files Git does not track; `lint --built` and `publish --built` refuse its record.
+        **({"draft": True} if page_source.is_draft() else {}),
         "public_pages": sorted(name for name in outputs if name.startswith("html/") and name.endswith(".html")),
         "source_pages": {page.route: page.source for page in source_pages + automatic},
         # The Reference tree written once when it is too large to inline; it carries page titles.
