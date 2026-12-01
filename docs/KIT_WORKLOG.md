@@ -2,6 +2,21 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-12-01 — No Safari trial; the slide-face trial is closed
+
+- Asked to work on the points known open after 5.0.0, the owner said "i
+  wont do safari trial, also te slide face thing seems stale".
+- The Safari point moves from "Not tested" to the known limits in
+  [known open after 5.0.0](open/known-open-after-5.0.0.md), with his words.
+  Safari, real phones and screen readers stay untested.
+- The owed trial of the changed slide-face rule on adaptation's faces is
+  dropped as stale. Its record, `docs/open/upgrade-to-4.0.0-findings.md`,
+  is deleted with its route; Git keeps it at `270ee60`. The decisions it
+  pointed to stay under "Seen but not built" in the
+  [capability map](KIT_CAPABILITY_MAP.md#seen-but-not-built), and the
+  link to it in the approval topic's background now cites that commit.
+- Checks: build and strict lint of the kit's site.
+
 ## 2026-12-01 — The keep-case release and roll-out are open items
 
 - Asked "Release the kit as 6.4.1 and roll it out to the four projects?",

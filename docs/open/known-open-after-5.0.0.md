@@ -7,19 +7,6 @@ does, and this record with its route when the last one goes.
 
 ## Not tested
 
-- **Safari and the real host.** The kit's checks run in Chromium only. The
-  page lock's browser suite was also run by hand in Firefox 153 and WebKit
-  26.5 on Linux and passes there. Safari on macOS or iOS, real phones and
-  screen readers are not tested. The lock runs on a GitHub Pages host:
-  the owner unlocked adaptation's live site in Firefox on a Windows PC and
-  reported on 2026-11-23 "the unlocking works". Which of the two passwords
-  he used, and the Firefox version, are not recorded. On 2026-11-28 the lock
-  suite passed again in both, with the compressed files of 6.1.0, and so did
-  the reviews of the zoom view and of the reader's work in
-  `tests/test_browser_checks.cjs`, which take `DOCS_BROWSER` from 6.2.0. The
-  Presentation view and the Reference tree outside the lock suite were run
-  in Chromium only.
-  Closes with one pass in real Safari on a locked site that is live.
 - **A locked page replaced while its lock page loads.** In Chromium such
   a page sometimes ran none of its scripts; 5.5.2 waits for the lock page's
   load event first. Four points stay open: why Chromium drops the scripts;
@@ -45,6 +32,20 @@ does, and this record with its route when the last one goes.
 
 ## Known limits, not fixed
 
+- **Safari, real phones and screen readers.** The kit's checks run in
+  Chromium only. The page lock's browser suite was also run by hand in
+  Firefox 153 and WebKit 26.5 on Linux and passes there. Safari on macOS or iOS, real phones and
+  screen readers are not tested. The lock runs on a GitHub Pages host:
+  the owner unlocked adaptation's live site in Firefox on a Windows PC and
+  reported on 2026-11-23 "the unlocking works". Which of the two passwords
+  he used, and the Firefox version, are not recorded. On 2026-11-28 the lock
+  suite passed again in both, with the compressed files of 6.1.0, and so did
+  the reviews of the zoom view and of the reader's work in
+  `tests/test_browser_checks.cjs`, which take `DOCS_BROWSER` from 6.2.0. The
+  Presentation view and the Reference tree outside the lock suite were run
+  in Chromium only.
+  The owner decided on 2026-12-01 not to run a Safari trial ("i wont do
+  safari trial"), so Safari stays untested and this is a known limit.
 - **A tracked file whose name is not UTF-8.** `build` and `lint` stop with a
   traceback, `UnicodeDecodeError`, when the project tracks such a file
   (measured on a starter project with kit 5.4.0). `tooling/page_source.py`

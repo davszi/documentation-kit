@@ -426,5 +426,6 @@ Interpretation, drawn from the timeline above:
 - Kit records: [the worklog](../../KIT_WORKLOG.md) from 2026-11-09,
   the frozen-record work, `docs/open/simplify-frozen-record-machinery.md`
   in Git at `5c5a911`,
-  [the 4.0.0 findings](../../open/upgrade-to-4.0.0-findings.md) and
+  the 4.0.0 findings, `docs/open/upgrade-to-4.0.0-findings.md` in Git at
+  `270ee60`, and
   [the releases record](../releases/releases.md), sections 4.0.0 and 5.0.0.
