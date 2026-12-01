@@ -2,6 +2,13 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-12-01 — The keep-case release and roll-out are open items
+
+- Asked "Release the kit as 6.4.1 and roll it out to the four projects?",
+  the owner answered that the push, the release and the roll-out are to be
+  kept as open items. [Release and roll-out](open/keep-case-release.md)
+  holds them; nothing was pushed or released.
+
 ## 2026-12-01 — The keep-case mark works on listed pages and in the reader toolbar
 
 - The owner decided that the consuming projects mark each unit in a
