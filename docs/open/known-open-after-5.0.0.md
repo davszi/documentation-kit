@@ -5,38 +5,29 @@ Open points, for the kit owner. Raised on 2026-11-15, at the release of
 None blocked the release. Each closes on its own; delete its item when it
 does, and this record with its route when the last one goes.
 
-## Not tested
+## Not explained
 
-- **A locked page replaced while its lock page loads.** In Chromium such
-  a page sometimes ran none of its scripts; 5.5.2 waits for the lock page's
-  load event first. Four points stay open: why Chromium drops the scripts;
-  the fallback, which replaces the page in the old state when that load
-  takes more than three seconds after the page is decrypted; Firefox and
-  Safari, where neither the defect nor the fix was run; and the suite,
-  which tells the fix from the defect only in a run where the page is
-  decrypted before the lock page has loaded. Closes with the cause, or with
-  a run of the lock suite in the other two engines under a processor limit
-  and a suite that forces that order.
-- **Lint and the build find headings differently.** The build reads
-  Markdown; lint's anchor list and the record notes match lines that start
-  with `#`. They disagree on a setext heading, a heading indented or inside
-  a quote or list, a heading inside an HTML block, and a heading whose text
-  holds a link; the record notes also count a heading inside an HTML
-  comment. From 5.4.1 a repeated heading is numbered, so on a page with
-  repeated headings one such disagreement shifts the ids after it: lint can
-  then reject a fragment the page has, or accept one it lacks. From 5.5.2
-  the build numbers a heading past the ids of the page's shell; the record
-  notes count the reader's bar only, so on a site with a Reference section
-  they name a chapter "Repo tree label" by `repo-tree-label`. Closes when
-  the three read headings through one function.
+- **Why Chromium drops a locked page's scripts.** In Chromium a locked
+  page replaced while its lock page was still loading sometimes ran none of
+  its scripts; 5.5.2 waits for the lock page's load event first. On
+  2026-12-01 step 5b of `tests/test_page_lock_browser.cjs` holds an image
+  of the lock page until after the page is decrypted, so every run takes
+  that order. With the wait removed, step 5b failed in Chromium 151
+  (3 runs, and 11 of 12 runs under a 40 % processor quota), Firefox 153
+  and WebKit 26.5 on Linux (1 run each); with the wait, the suite passed in
+  all three. In the forced order every engine still ran the written page's
+  scripts, so the defect itself was not reproduced on 6.4.0: 0 drops in 50
+  openings without the wait at full speed, under 6 times processor
+  throttling and under the 40 % quota. The cause stays unknown. Closes with
+  the cause, or by deletion when the owner judges the wait enough.
 
 ## Known limits, not fixed
 
 - **Safari, real phones and screen readers.** The kit's checks run in
   Chromium only. The page lock's browser suite was also run by hand in
-  Firefox 153 and WebKit 26.5 on Linux and passes there. Safari on macOS or iOS, real phones and
-  screen readers are not tested. The lock runs on a GitHub Pages host:
-  the owner unlocked adaptation's live site in Firefox on a Windows PC and
+  Firefox 153 and WebKit 26.5 on Linux and passes there. Safari on macOS or
+  iOS, real phones and screen readers are not tested. The lock runs on a
+  GitHub Pages host: the owner unlocked adaptation's live site in Firefox on a Windows PC and
   reported on 2026-11-23 "the unlocking works". Which of the two passwords
   he used, and the Firefox version, are not recorded. On 2026-11-28 the lock
   suite passed again in both, with the compressed files of 6.1.0, and so did
@@ -46,11 +37,6 @@ does, and this record with its route when the last one goes.
   in Chromium only.
   The owner decided on 2026-12-01 not to run a Safari trial ("i wont do
   safari trial"), so Safari stays untested and this is a known limit.
-- **A tracked file whose name is not UTF-8.** `build` and `lint` stop with a
-  traceback, `UnicodeDecodeError`, when the project tracks such a file
-  (measured on a starter project with kit 5.4.0). `tooling/page_source.py`
-  reads such names and the capability map skips them; other places that
-  read Git's output do neither.
 - **Reference titles for general-password readers.** A page that the general
   password opens can still link to a Reference page, through a `[[nav]]`
   entry, a site-map card or a link in the text. The link's text and address
@@ -66,14 +52,28 @@ does, and this record with its route when the last one goes.
   or load outside content, and so can a tracked file under `docs/figures` or
   `docs/site/fragments`. A project authors these itself.
 - **Tags shown as text on listed pages.** The allowlist for automatically
-  listed pages does not admit `<center>`, `<figure>` or `<picture>`; a
-  record that uses one shows the tag as literal text. Admitting them is a
-  product choice for the owner.
+  listed pages does not admit `<center>` or `<picture>`; a record that uses
+  one shows the tag as literal text. The owner chose on 2026-12-01 to admit
+  `<figure>` and `<figcaption>` only ("figure only").
 - **Image files with a second format inside.** A listed page packages a
   raster image whose first bytes match its suffix. A file that is also valid
   in a second format is packaged; in the final review none ran in Chromium,
   Firefox or WebKit.
-- **The list of protected ids.** The allowlist keeps a listed file from
-  using an `id` that the kit's own components look up. The list is written
-  by hand in `tooling/source_pages.py` and can go stale when a component
-  gains an id.
+- **A lock-page file that never arrives.** When the lock page still waits
+  for one of its files after a page is decrypted, the kit writes the page
+  after 3 s. Firefox then cancels the old request and fires the written
+  page's load event. Chromium and WebKit fire it only once the old file is
+  answered, so if it never is, the page's `load` handlers never run: the
+  lock's re-scroll to a fragment, `fitFaces`, the lightbox's `keyStops`,
+  `measureAll` of slide faces and the deck's `flag`. Seen in runs on
+  2026-12-01; the list of handlers is read from the code.
+- **The record notes read a topic page before the build transforms it.**
+  From 2026-12-01 lint, the record notes and the build read headings with
+  one function and number them alike, past the ids of the page's shell. The
+  record notes still do not expand includes, apply `content_transform`,
+  split tabs or chapter groups, or run the callout and fold transforms, so
+  a heading inside an included fragment can still shift their chapter
+  numbers. Lint's anchors read a heading without the math and the raw-HTML
+  filter of a listed page, so the two can differ for a heading that holds
+  math or filtered HTML. Frontmatter is always skipped, while the build
+  shows `+++` at the top of a registered source page as text.

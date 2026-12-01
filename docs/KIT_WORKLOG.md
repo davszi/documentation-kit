@@ -2,6 +2,77 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-12-01 — Four points known open after 5.0.0 are closed; not released
+
+- Asked "see what u can do on the known open", the owner left out the
+  Safari trial. Three agents worked in parallel worktrees; their commits
+  were taken onto `main` after the keep-case commits. Nothing is pushed
+  or released.
+- **Headings** (`89b1db7`). Lint's anchor list, the record notes and the
+  page numbers now read headings through `page_source.markdown_headings`,
+  which renders with the build's Mistune configuration and renderer and
+  tags each heading with its source line. A setext heading, a heading
+  indented or inside a quote, list or HTML block, a heading that holds a
+  link, and a heading inside a comment are now read as the build reads
+  them, and the record notes number past the ids of the page's whole
+  shell. The old line patterns and their keywords are removed; a source
+  page's title and a worklog entry keep their own narrow patterns, local
+  to their modules, because neither gives a heading id. Build output is
+  unchanged: the starter's build is byte-identical, the kit's site differs
+  only in `build-info.js` and the capability map's edited row, and old and
+  new renderers give identical hashes on 5878 local Markdown files. What
+  still differs is a known limit in
+  [known open after 5.0.0](open/known-open-after-5.0.0.md).
+- **File names that are not UTF-8** (`5d7b733`). `build` stopped with
+  `UnicodeDecodeError` in `tooling/site_bundle.py` on a starter project
+  that tracks `bad\xff.txt`; a tracked `docs/record\xfe.md` then also
+  crashed the listed page and the draft list. Every read of Git's file list
+  goes through `page_source.git_listed_paths`; a check that needs a
+  printable name skips such a file, and lint notes a `.md` file with such
+  a name as not listed. `tests/test_undecodable_names.py` fails on the
+  code before and passes now.
+- **Protected ids** (`9f76a95`). The `KitIds` test scans `theme/` for every
+  id the components look up. It found one missing from `KIT_IDS`:
+  `width-sampling-comparison`, which `theme/components/chapter-reader.js`
+  selects. It is now in the list. It reads like one project's id in shared
+  code; that question is for the owner.
+- **`<figure>` and `<figcaption>` on listed pages** (`e92ab98`). Asked which
+  tags listed pages should accept, the owner chose "figure only". Both keep
+  `id`, `title` and `align` only; `<picture>`, `<source>` and `<center>`
+  still show as text.
+- **The lock suite forces the order** (`439bb2c`). Step 5b holds an image of
+  the lock page until 1 s after the page is decrypted. With the 5.5.2 wait
+  removed it failed in Chromium 151.0.7922.34 (3 of 3 runs; 11 of 12 under
+  a 40 % processor quota, the twelfth stopped earlier without kept
+  output), Firefox 153.0 and WebKit 26.5 on Linux (1 run each); with the
+  wait the suite passed (Chromium 3 runs, the others 1). WebKit on Linux
+  stands in for no Safari. The written page's scripts ran in every forced
+  run, so the dropped scripts were not reproduced and their cause is still
+  open. The 3 s fallback writes the page in all three engines; Chromium
+  and WebKit hold the written page's load event until the old file is
+  answered, now a known limit.
+- An independent review (Opus, high effort) of the merged commits found
+  three points, each fixed in the commit it belongs to:
+  - The record notes counted line breaks from the start of the text for
+    every block and read a record again for every changed section.
+    `record_change_notes --since v6.0.0` on the kit took 33.06 s; with the
+    breaks found once and each record read once it takes 0.32 s, with the
+    same 22 notes (the code before these commits: 1.93 s, measured by the
+    reviewer).
+  - Lint stopped with `UnicodeEncodeError` when it printed a finding in a
+    file whose name is not UTF-8. `docsite.py` now starts its tools with
+    `PYTHONIOENCODING=:backslashreplace` unless the shell sets it, and
+    `tests/test_undecodable_names.py` holds that case.
+  - `tests/test_page_lock.py` patched `subprocess.run` for every module and
+    added `stdout`, which clashed with `capture_output` in the new Git
+    listing; its helper `quiet` passes such a call on unchanged.
+- Not fixed after the review: `tooling/kit_pin.py` reads Git's output
+  strictly, which matters only for a kit path that is not UTF-8.
+- Checks: `bash tests/run_checks.sh` with the browser suites, exit 0, on
+  the tree before the review fixes; after them, every Python test (`OK`,
+  2 skipped), the build and strict lint (0 warnings); then the full script
+  again on the final state with these records, exit 0, nothing skipped.
+
 ## 2026-12-01 — No Safari trial; the slide-face trial is closed
 
 - Asked to work on the points known open after 5.0.0, the owner said "i
