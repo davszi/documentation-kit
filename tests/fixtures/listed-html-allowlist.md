@@ -18,6 +18,7 @@ Every admitted tag with every admitted attribute:
 <ol id="ol" title="t" align="left"><li>ol</li></ol>
 <dl id="dl" title="t" align="left"><dt id="dt" title="t" align="left">dt</dt><dd id="dd" title="t" align="left">dd</dd></dl>
 <table id="tab" title="t" align="center" width="50%"><caption id="cap" title="t" align="top">cap</caption><thead id="th0" title="t" align="left"><tr id="tr" title="t" align="left"><th id="th" title="t" align="left" colspan="2" rowspan="1" width="9">th</th></tr></thead><tbody id="tb" title="t" align="left"><tr><td id="td" title="t" align="right" colspan="1" rowspan="2" width="8">td</td></tr></tbody><tfoot id="tf" title="t" align="left"><tr><td>tf</td></tr></tfoot></table>
+<figure id="fig" title="t" align="center"><img src="media/x.png" alt="x"><figcaption id="figc" title="t" align="left">figcaption</figcaption></figure>
 </div>
 
 Tags outside the allowlist show as text:

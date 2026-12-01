@@ -499,9 +499,9 @@ _QUOTED_ATTRIBUTE = re.compile(r"""\s[^\s"'<>/=]+\s*=\s*(?:"[^"]*"|'[^']*')""")
 _ANY = frozenset({"id", "title", "align"})
 ADMITTED_HTML: dict[str, frozenset[str]] = {
     **dict.fromkeys(("abbr", "b", "blockquote", "br", "caption", "code", "dd", "del", "div", "dl", "dt", "em",
-                     "h1", "h2", "h3", "h4", "h5", "h6", "hr", "i", "ins", "kbd", "li", "mark", "ol", "p", "pre",
-                     "s", "small", "span", "strong", "sub", "summary", "sup", "tbody", "tfoot", "thead", "tr", "u",
-                     "ul"), _ANY),
+                     "figcaption", "figure", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "i", "ins", "kbd", "li",
+                     "mark", "ol", "p", "pre", "s", "small", "span", "strong", "sub", "summary", "sup", "tbody",
+                     "tfoot", "thead", "tr", "u", "ul"), _ANY),
     "a": _ANY | {"href", "name"},
     "details": _ANY | {"open"},
     "img": _ANY | {"src", "alt", "width", "height"},

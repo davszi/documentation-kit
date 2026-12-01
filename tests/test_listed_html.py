@@ -213,6 +213,22 @@ class KeepCase(unittest.TestCase):
         self.assertEqual({pair for pair in ADMITTED_VALUES if pair[1] in ADMITTED_HTML[pair[0]]}, set())
         self.assertEqual(ADMITTED_VALUES, {('span', 'class'): frozenset({'keep-case'})})
 
+class Figures(unittest.TestCase):
+    def test_figure_and_figcaption_stay_with_the_common_attributes_only(self):
+        # Admitted with id, title and align on 2026-12-01; <picture>, <source> and <center> still show as text.
+        rendered, notes = render_listed_file(
+            '# F\n\n<figure style="color:red" class="c" onclick="alert(1)" id="f1" align="center">'
+            '<img src="media/x.png" alt="x"><figcaption class="k" title="t">Cap</figcaption></figure>\n\n'
+            '<picture><source srcset="x.png"><img src="media/x.png" alt="y"></picture>\n\n<center>c</center>\n', 'f.md')
+        self.assertIn('<figure id="f1" align="center"><img src="media/x.png" alt="x">'
+                      '<figcaption title="t">Cap</figcaption></figure>', rendered)
+        self.assertIn('&lt;picture&gt;&lt;source srcset=&quot;x.png&quot;&gt;', rendered)
+        self.assertIn('&lt;/picture&gt;', rendered)
+        self.assertIn('&lt;center&gt;c&lt;/center&gt;', rendered)
+        self.assertEqual(notes, ['f.md: 5 raw HTML tag(s) outside the allowlist shown as text: center (2), picture (2), '
+                                 'source',
+                                 'f.md: 4 raw HTML attribute(s) outside the allowlist removed: class (2), on…, style'])
+
 
 class Addresses(unittest.TestCase):
     def test_an_address_is_read_as_browsers_read_it(self):

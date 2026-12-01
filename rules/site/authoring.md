@@ -488,10 +488,11 @@ lint prints each case as a note, which never fails, not even under `--strict`:
   automatically listed page whose fragment matches no anchor stays a link to
   the page;
 - raw HTML keeps only the tags `a`, `abbr`, `b`, `blockquote`, `br`, `code`,
-  `del`, `details`, `div`, `dl`, `dt`, `dd`, `em`, `h1` to `h6`, `hr`, `i`,
-  `img`, `ins`, `kbd`, `li`, `mark`, `ol`, `p`, `pre`, `s`, `small`, `span`,
-  `strong`, `sub`, `summary`, `sup`, `table`, `caption`, `thead`, `tbody`,
-  `tfoot`, `tr`, `th`, `td`, `u` and `ul`, and only the attributes `id`,
+  `del`, `details`, `div`, `dl`, `dt`, `dd`, `em`, `figure`, `figcaption`,
+  `h1` to `h6`, `hr`, `i`, `img`, `ins`, `kbd`, `li`, `mark`, `ol`, `p`,
+  `pre`, `s`, `small`, `span`, `strong`, `sub`, `summary`, `sup`, `table`,
+  `caption`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `u` and `ul`, and
+  only the attributes `id`,
   `title` and `align`, `href` and `name` on `a`, `src`, `alt`, `width` and
   `height` on `img`, `open` on `details`, `width` on `table`, `th` and `td`,
   and `colspan` and `rowspan` on `th` and `td`. One class passes, on a `span`
