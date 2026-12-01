@@ -2,6 +2,51 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-12-01 — The keep-case mark works on listed pages and in the reader toolbar
+
+- The owner decided that the consuming projects mark each unit in a
+  capitalised heading, label or table header with `keep-case`. The marking
+  left 35 spots in capitals in three projects, for two reasons that lie in
+  the kit. Asked "Fix the documentation kit so the unit mark also works on
+  listed pages and in the reader toolbar?", he answered "Fix the kit".
+- Automatically listed pages dropped every `class`, so a mark in a record's
+  heading or table header did nothing there (32 spots). `ListedHtml` now
+  keeps `class="keep-case"` on a `span`, when that word is the whole value
+  (`ADMITTED_VALUES` in `tooling/source_pages.py`). The kit writes the
+  value itself. Every other class, and the same class on another tag, is
+  dropped and counted as before.
+- The reader built a chapter's toolbar label from the plain text of the
+  sidebar link, so a build sheet showed "226 MS" in the toolbar above a
+  headline that read "226 ms" (3 spots). `chapterLabel` in
+  `theme/components/chapter-reader.js` now copies the marks of the headline
+  where label and headline hold the same text. A label that differs from
+  its headline stays plain text.
+- An independent reviewer read the change before the commit. It tried 43
+  spellings of the attribute in six places of a file and found no class
+  other than `keep-case` on a `span`, and no other attribute or tag, in the
+  output. Its findings and what was done:
+  - A headline that held a mark and no text stopped the reader: the label
+    code read the first of no text runs. The label now stays as it is in
+    that case, and the page-shell fixture holds such a headline. With the
+    guard taken out, that test times out waiting for the reader.
+  - A value outside `ADMITTED_VALUES` fell through to the attributes
+    admitted with any value. Harmless today, since no tag admits `class`,
+    but a later entry could have opened an attribute by mistake. A pair
+    with listed values is now decided by that list alone, and a test keeps
+    the two tables apart.
+  - The rule sentence said "alone", which read as "a span with no other
+    attribute". It now says that the word is the whole value.
+- Not changed after the review: a `span` a listed file opens and never
+  closes ends with the file, as before, so a stray open mark keeps the
+  letters of every heading after it on that page. The effect stays on the
+  file's own page.
+- Checks: `tests/test_listed_html.py` (`KeepCase`, four tests) and two
+  chapters in `tests/test_page_shell.cjs`, one with two marked units and
+  one with an empty marked headline.
+- Not done: the sidebar link itself stays plain text. It is not set in
+  capitals, so nothing reads wrong there. A toolbar label that differs
+  from its headline cannot carry a mark.
+
 ## 2026-11-30 — Release 6.4.0
 
 - The owner gave the word for the release on this day. Shown the measured

@@ -14,7 +14,7 @@ FIXTURES = Path(__file__).resolve().parent / 'fixtures'
 sys.path.insert(0, str(KIT / 'tooling'))
 
 from build import render_listed_file  # noqa: E402
-from source_pages import ADMITTED_HTML, KIT_IDS, browser_address  # noqa: E402
+from source_pages import ADMITTED_HTML, ADMITTED_VALUES, KIT_IDS, browser_address  # noqa: E402
 from source_tree import TREE_LABEL_ID  # noqa: E402
 
 GONE = '<span class="link-gone" title="The target of this link no longer exists.">'
@@ -178,6 +178,40 @@ class Allowlist(unittest.TestCase):
         self.assertEqual({tag for tag, _ in Elements(rest).elements}, {'p', 'img', 'a', 'blockquote', 'td', 'details'})
         self.assertEqual({name for _, attributes in Elements(rest).elements for name, _ in attributes},
                          {'src', 'href', 'open'})
+
+
+class KeepCase(unittest.TestCase):
+    """The one class a listed file may write: `keep-case`, alone, on a span."""
+
+    def test_the_mark_stays_in_a_heading_a_table_header_and_raw_html(self):
+        source = ('# Times\n\n## Under 10 <span class="keep-case">ms</span>\n\n'
+                  '| Age (<span class="keep-case">d</span>) | Share |\n|---|---|\n| 7 | 1 |\n\n'
+                  '<p>raw <span class="keep-case" id="unit">Hz</span> and <span class=" keep-case\n">mm</span></p>\n')
+        rendered, notes = render_listed_file(source, 'times.md')
+        self.assertEqual(notes, [])
+        self.assertIn('Under 10 <span class="keep-case">ms</span></h2>', rendered)
+        self.assertIn('<th>Age (<span class="keep-case">d</span>)</th>', rendered)
+        self.assertIn('<span class="keep-case" id="unit">Hz</span> and <span class="keep-case">mm</span>', rendered)
+        self.assertTrue(nests(rendered))
+
+    def test_any_other_class_is_removed(self):
+        source = ('# Classes\n\n<p><span class="keep-case toc">two</span> <span class="KEEP-CASE">case</span> '
+                  '<span class="keep-case&#32;x">entity</span> <span class="">empty</span> <span class>bare</span> '
+                  '<span class="bs-badge" class="keep-case">first counts</span> <b class="keep-case">tag</b></p>\n\n'
+                  '<div class="keep-case">block</div>\n\n## Heading <code class="keep-case">code</code>\n')
+        rendered, notes = render_listed_file(source, 'classes.md')
+        self.assertNotIn('class=', rendered[rendered.index('two</span>') - 20:])
+        self.assertEqual(notes, ['classes.md: 9 raw HTML attribute(s) outside the allowlist removed: class (9)'])
+
+    def test_the_marked_value_is_written_by_the_kit(self):
+        rendered, _ = render_listed_file('# V\n\n<p><span class=keep-case>a</span> <span class=\'keep-case\'>b</span> '
+                                         '<span CLASS="keep-case">c</span> <span class="keep&#45;case">d</span></p>\n', 'v.md')
+        self.assertEqual(rendered.count('<span class="keep-case">'), 4)
+
+    def test_a_value_list_decides_alone(self):
+        # A pair with listed values never falls back to the attributes admitted with any value.
+        self.assertEqual({pair for pair in ADMITTED_VALUES if pair[1] in ADMITTED_HTML[pair[0]]}, set())
+        self.assertEqual(ADMITTED_VALUES, {('span', 'class'): frozenset({'keep-case'})})
 
 
 class Addresses(unittest.TestCase):

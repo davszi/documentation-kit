@@ -35,6 +35,26 @@ document.addEventListener('DOMContentLoaded', () => {
     if (text !== undefined) node.textContent = text;
     return node;
   };
+  // A toolbar label that repeats its chapter's headline keeps the headline's keep-case marks. A build
+  // sheet sets both in capitals, and a unit must read the same in both: "226 ms", not "226 MS".
+  const squeezed = text => text.replace(/\s+/g, ' ').trim();
+  const chapterLabel = (label, heading) => {
+    const node = make('span', 'chapter-label', label);
+    if (!heading?.querySelector('.keep-case') || squeezed(heading.textContent) !== squeezed(label)) return node;
+    const runs = [];
+    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+    for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+      const mark = text.parentElement.closest('.keep-case');
+      const keep = !!mark && heading.contains(mark);
+      if (runs.length && runs.at(-1).keep === keep) runs.at(-1).text += text.data;
+      else runs.push({keep, text: text.data});
+    }
+    if (!runs.length) return node;  // a headline with a mark and no text
+    runs[0].text = runs[0].text.trimStart();
+    runs.at(-1).text = runs.at(-1).text.trimEnd();
+    node.replaceChildren(...runs.map(run => run.keep ? make('span', 'keep-case', run.text) : document.createTextNode(run.text)));
+    return node;
+  };
   const button = (cls, text, label) => {
     const node = make('button', cls, text);
     node.type = 'button';
@@ -146,7 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const number = make('span', 'chapter-number', String(index + 1).padStart(2, '0'));
     identity.appendChild(number);
     // The toolbar carries a short label; the chapter keeps its full headline.
-    identity.appendChild(make('span', 'chapter-label', topic.label));
+    identity.appendChild(chapterLabel(topic.label, heading));
     heading?.classList.add('chapter-headline');
     const tools = make('div', 'chapter-tools');
     const pin = button('chapter-pin', '', `Pin ${topic.label}`);

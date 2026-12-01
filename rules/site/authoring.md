@@ -494,8 +494,11 @@ lint prints each case as a note, which never fails, not even under `--strict`:
   `tfoot`, `tr`, `th`, `td`, `u` and `ul`, and only the attributes `id`,
   `title` and `align`, `href` and `name` on `a`, `src`, `alt`, `width` and
   `height` on `img`, `open` on `details`, `width` on `table`, `th` and `td`,
-  and `colspan` and `rowspan` on `th` and `td`. Any other tag and an unclosed
-  comment show as text. Any other attribute, a comment, an `id` or `name` that
+  and `colspan` and `rowspan` on `th` and `td`. One class passes, on a `span`
+  only: `class="keep-case"`, when that word in small letters is the whole
+  value. It is the [mark](../writing/pages.md#build-sheet-pages) that keeps
+  the letters of a unit where text is set in capitals. Any other tag and an
+  unclosed comment show as text. Any other attribute, a comment, an `id` or `name` that
   the kit's page uses and an end tag that closes nothing the file opened are
   dropped. Addresses are read as browsers read them and then checked like
   Markdown links, so no script runs and nothing loads from outside the bundle;

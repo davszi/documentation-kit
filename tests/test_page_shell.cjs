@@ -63,6 +63,13 @@ function buildFixture() {
     '| File | Role |', '|---|---|', '| `tooling/source_pages.py` | renders a repository file |', '',
     '```python', 'print("a code block")', '```', '',
   ].join('\n'));
+  // A chapter of the reader page whose headline carries a marked unit; its toolbar label repeats the headline.
+  fs.appendFileSync(path.join(root, 'docs/topics/guide/index.md'), [
+    '', '## A warm request <em>answers</em> in about 226 <span class="keep-case">ms</span>, cold in 2 <span class="keep-case">s</span>', '',
+    'The headline and the toolbar label name the same units.', '',
+    // A headline that holds a mark and no text: the reader still starts.
+    '<h2 id="unnamed"><span class="keep-case"></span></h2>', '', 'A chapter whose headline is empty.', '',
+  ].join('\n'));
   const config = path.join(root, 'docs/site/site.toml');
   fs.writeFileSync(config, fs.readFileSync(config, 'utf8').replace(
     '# reference_roots = ["docs"]', 'reference_roots = ["docs", "notes"]')
@@ -232,6 +239,20 @@ const drawer = page => page.evaluate(() => {
     await page.setViewportSize({width: 1280, height: 900});
     await page.goto(url('guide.html'));
     await page.waitForSelector('body.reader-enabled');
+    // A build sheet sets headline and toolbar label in capitals; a marked unit keeps its letters in both.
+    const label = await page.evaluate(() => {
+      const marks = [...document.querySelectorAll('.chapter-label .keep-case')];
+      const node = marks[0]?.closest('.chapter-label');
+      const headline = node?.closest('section').querySelector('.chapter-headline');
+      return node && {text: node.textContent, units: marks.map(mark => mark.textContent), label: getComputedStyle(node).textTransform,
+        unit: [...new Set(marks.map(mark => getComputedStyle(mark).textTransform))], children: node.children.length,
+        headline: headline.textContent.trim(), headlineUnit: getComputedStyle(headline.querySelector('.keep-case')).textTransform,
+        plain: [...document.querySelectorAll('.chapter-label')].filter(other => other !== node && other.children.length).length};
+    });
+    assert.deepEqual(label, {text: 'A warm request answers in about 226 ms, cold in 2 s', units: ['ms', 's'], label: 'uppercase', unit: ['none'],
+      children: 2, headline: 'A warm request answers in about 226 ms, cold in 2 s', headlineUnit: 'none', plain: 0},
+      'the toolbar label repeats the headline with its marked units and no other markup');
+    checked.push('a chapter label set in capitals keeps the marked units of its headline');
     await page.emulateMedia({media: 'print'});
     const print = await page.evaluate(() => {
       window.dispatchEvent(new Event('beforeprint'));

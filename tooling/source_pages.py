@@ -11,7 +11,8 @@ is listed too, under a route derived from its path (`automatic_pages`).
 `reference_listing = false` in site.toml turns that off.
 An automatically listed page never fails the build: what a registered page
 would reject is rendered tolerantly and returned as a note. Its raw HTML keeps
-only the tags and attributes of `ADMITTED_HTML` (`ListedHtml`).
+only the tags and attributes of `ADMITTED_HTML` and the one class of
+`ADMITTED_VALUES` (`ListedHtml`).
 
 The file stays the single editable source. Its relative links and media resolve
 from the file's own folder: links to other registered files become their HTML
@@ -488,8 +489,9 @@ _QUOTED_ATTRIBUTE = re.compile(r"""\s[^\s"'<>/=]+\s*=\s*(?:"[^"]*"|'[^']*')""")
 
 # The raw HTML an automatically listed file keeps: these tags, each with these
 # attributes. Every other tag shows as text and every other attribute is
-# dropped, so no class, style, data-* or on… attribute passes, and no tag that
-# loads, runs, embeds or encloses content.
+# dropped, so no style, data-* or on… attribute passes, and no tag that
+# loads, runs, embeds or encloses content. A class passes in one case only,
+# `ADMITTED_VALUES`.
 _ANY = frozenset({"id", "title", "align"})
 ADMITTED_HTML: dict[str, frozenset[str]] = {
     **dict.fromkeys(("abbr", "b", "blockquote", "br", "caption", "code", "dd", "del", "div", "dl", "dt", "em",
@@ -503,6 +505,12 @@ ADMITTED_HTML: dict[str, frozenset[str]] = {
     "td": _ANY | {"colspan", "rowspan", "width"},
     "th": _ANY | {"colspan", "rowspan", "width"},
 }
+# An attribute a tag keeps with these values only, each written out in full: the
+# mark that keeps the letters of a unit or a name where a heading or a table
+# header is set in capitals (rules/writing/pages.md). With any other value, or
+# with a second class beside it, the attribute is dropped like every class;
+# `ADMITTED_HTML` is not asked about such a pair.
+ADMITTED_VALUES: dict[tuple[str, str], frozenset[str]] = {("span", "class"): frozenset({"keep-case"})}
 # Ids the kit's shell, sidebar and components own or look up, and the globals
 # its scripts read, which an element's id or name would define. A listed file
 # gives none of them to an element, in any letter case, so its content cannot
@@ -660,6 +668,12 @@ class ListedHtml:
             if attribute in seen:
                 continue  # as in browsers, the first of a repeated attribute counts
             seen.add(attribute)
+            if (name, attribute) in ADMITTED_VALUES:
+                if (word := html.unescape(value or "").strip(" \t\n\f\r")) in ADMITTED_VALUES[name, attribute]:
+                    kept.append(f'{attribute}="{word}"')
+                else:
+                    self.attributes[attribute] += 1
+                continue
             if attribute not in ADMITTED_HTML[name]:
                 self.attributes["on…" if attribute.startswith("on")
                                 else "data-…" if attribute.startswith("data-") else attribute] += 1
