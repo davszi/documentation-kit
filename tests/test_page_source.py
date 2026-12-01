@@ -201,7 +201,7 @@ class PageSource(unittest.TestCase):
         self.assertEqual(page_source(self.page, self.root)[1], '<p>first</p>\n\n')
         self.assertEqual(page_source('docs/topics/guide/index.md', other)[1], '<p>other</p>\n\n')
         code = ('import os, sys; sys.path.insert(0, sys.argv[1]); import page_source; '
-                'print(sorted(name for name in sys.modules if name in ("build", "site_paths")))')
+                'print(sorted(name for name in sys.modules if name in ("build", "site_paths", "mistune")))')
         env = {name: value for name, value in os.environ.items() if name != 'DOCSITE_PROJECT_ROOT'}
         result = subprocess.run([sys.executable, '-c', code, str(KIT / 'tooling')], capture_output=True, text=True,
                                 env=env, cwd=tempfile.gettempdir())
@@ -275,94 +275,93 @@ class EqualsTheBuild(unittest.TestCase):
 
 
 class MarkdownHeadings(unittest.TestCase):
-    """One heading reader with each caller's rule as a keyword; these inputs show where the rules differ."""
+    """Lint's anchors and the record notes read headings as the build does: with its Markdown reader and its ids."""
+
+    # Where the lines that start with `#` and the Markdown differ, each with the build's ids.
+    CASES = [
+        ('Title\n=====\n\nSub\nline two\n---\n', ['title', 'sub-line-two']),  # setext headings
+        ('   ## Indented\n    ## Code\n', ['indented']),  # up to three spaces; four make code
+        ('> ## Quoted\n>\n> Quoted setext\n> ---\n', ['quoted', 'quoted-setext']),
+        ('- ## In a list\n- b\n\n  ## Second\n\n1.\n   ## Below its marker\n', ['in-a-list', 'second', 'below-its-marker']),
+        ('<div>\n## In HTML\n</div>\n\n## After\n', ['after']),  # an HTML block runs to a blank line
+        ('<!--\n## In a comment\n-->\n## Out\n', ['out']),
+        ('## [Results](x.md) of *runs*\n', ['results-of-runs']),  # the link's text, not its target
+        ('## a &amp; b\n', ['a--b']),
+        ('```\n## In code\n~~~\n## Still code\n```\n## Out\n', ['out']),  # a fence closes with its own kind
+        ('##\xa0x\n#nospace\n## \n', ['']),  # an empty heading has an empty id
+        ('## T {#título}\n## Named {#named}\n', ['t-título', 'named']),
+    ]
 
     @staticmethod
-    def anchors(text, **rules):
+    def anchors(text, **keywords):
         from page_source import markdown_headings
-        return [heading.anchor for heading in markdown_headings(text, **rules)]
+        return [heading.anchor for heading in markdown_headings(text, **keywords)]
 
     @staticmethod
-    def texts(text, **rules):
-        from page_source import markdown_headings
-        return [heading.text for heading in markdown_headings(text, **rules)]
+    def built(text):
+        import re
+        import build
+        import mistune
+        rendered = mistune.create_markdown(renderer=build.DocsRenderer(), plugins=['table', 'math'])(text)
+        return re.findall(r'<h[1-6] id="([^"]*)"', rendered)
+
+    def test_the_build_gives_the_same_ids(self):
+        for text, ids in self.CASES:
+            with self.subTest(text=text):
+                self.assertEqual(self.anchors(text), ids)
+                self.assertEqual(self.built(text), ids)
 
     def test_heading_fields(self):
         from page_source import Heading, markdown_headings
         self.assertEqual(markdown_headings('Intro\n\n## Result {#runs}\n## Result\n'),
                          [Heading(3, 7, 2, 'Result', 'runs'), Heading(4, 25, 2, 'Result', 'result')])
-
-    def test_fences(self):
-        # Lint and the record sections: a fence line may be indented, and either character closes it.
-        self.assertEqual(self.anchors(' ```\n# In\n```\n# Out\n'), ['out'])
-        self.assertEqual(self.anchors('```\n## A\n~~~\n## B\n'), ['b'])
-        # A source page's title: only a fence line in the first column counts.
-        self.assertEqual(self.anchors(' ```\n# In\n```\n', fences='column0'), ['in'])
-        # The chapter index reads masked text and skips nothing itself.
-        self.assertEqual(self.anchors('```\n## A\n```\n', fences=None), ['a'])
-        # The worklog entries skip the blocks that fenced_spans finds: a fence closes only with its own kind.
-        from worklog_entries import fenced_spans
-        text = '````\n## A\n```\n## B\n````\n## C\n'
-        self.assertEqual(self.anchors(text), ['b'])
-        self.assertEqual(self.anchors(text, fences=None, skip=fenced_spans(text), line_breaks='newline'), ['c'])
+        # A heading's line is where it starts in the source, inside a quote or list too; its text is plain.
+        self.assertEqual(markdown_headings('- a\n- > b\n  > ## [L](x.md) *c*\n\nS\n-\n'),
+                         [Heading(3, 10, 2, 'L c', 'l-c'), Heading(5, 32, 2, 'S', 's')])
 
     def test_line_breaks(self):
-        # str.splitlines also breaks at a form feed, a lone carriage return and other Unicode breaks.
-        self.assertEqual(self.anchors('a\x0c## B\n'), ['b'])
-        self.assertEqual(self.anchors('a\x0c## B\n', line_breaks='newline'), [])
-        self.assertEqual(self.anchors('a\r## B\n', line_breaks='newline'), [])
-        with self.assertRaises(ValueError):
-            self.anchors('', line_breaks='crlf')
-
-    def test_syntax(self):
-        from page_source import ATX_HEADING_WITH_TEXT, ENTRY_HEADING, TITLE_HEADING
-        # Any white space separates in lint's reading; the chapter index wants a space or tab and some text.
-        self.assertEqual(self.anchors('##\xa0x\n## \n'), ['x', ''])
-        self.assertEqual(self.anchors('##\xa0x\n## \n##  \n', syntax=ATX_HEADING_WITH_TEXT), [''])
-        # A source page's title is `# ` at level one; a worklog entry is `## ` at level two.
-        self.assertEqual(self.texts('#\tTab\n## Two\n#  Title\n', syntax=TITLE_HEADING), ['Title'])
-        self.assertEqual(self.texts('##\tTab\n### Three\n##  Entry\n', syntax=ENTRY_HEADING), ['Entry'])
+        # Lines are counted at `\n`, as Git counts them; Mistune reads a carriage return as a line break.
+        from page_source import markdown_headings
+        self.assertEqual([(h.line, h.offset, h.anchor) for h in markdown_headings('a\r\n## B\r\nc\r## D\n')],
+                         [(2, 3, 'b'), (3, 9, 'd')])
+        self.assertEqual(self.anchors('a\x0c## B\n'), [])  # a form feed breaks no line
 
     def test_frontmatter(self):
-        self.assertEqual(self.anchors('+++\n# k\n+++\n# T\n'), ['k', 't'])
-        self.assertEqual(self.anchors('+++\n# k\n+++\n# T\n', frontmatter=True), ['t'])
-        self.assertEqual(self.anchors('+++\n# k\n', frontmatter=True), ['k'])  # never closed: read as text
-
-    def test_id_suffix(self):
-        from page_source import LAST_ID_SUFFIX
-        text = '# A {#x} b {#y}\n'
-        self.assertEqual(self.texts(text), ['A'])
-        self.assertEqual(self.texts(text, id_suffix=LAST_ID_SUFFIX), ['A {#x} b'])
-        self.assertEqual(self.texts(text, id_suffix=None), ['A {#x} b {#y}'])
-        self.assertEqual(self.anchors(text), ['y'])
-        self.assertEqual(self.anchors('# A {#x}}\n'), ['a'])  # no explicit id, the end is still cut off
+        from page_source import markdown_headings
+        self.assertEqual([(h.line, h.anchor) for h in markdown_headings('+++\n# k\n+++\n# T\n')], [(4, 't')])
+        self.assertEqual(self.anchors('+++\n# k\n'), ['k'])  # never closed: read as text
 
     def test_seen_starts_the_numbering(self):
         from page_source import taken_ids
         self.assertEqual(self.anchors('## Menu\n## Menu\n', seen=taken_ids(reader=True)), ['menu-1', 'menu-2'])
         self.assertEqual(self.anchors('## Menu\n## Menu\n'), ['menu', 'menu-1'])
 
-    def test_slugify_of_source_and_of_rendered_text(self):
+    def test_source_order_with_the_ids_numbered_in_the_build_order(self):
+        # Mistune renders a list that ends a quote's lazy text before the quote, and the build numbers the
+        # repeated heading in that order; the headings still come in the order of their lines.
+        from page_source import markdown_headings
+        text = '> - ## A\n1. ## A\n> # A\n'
+        self.assertEqual(self.built(text), ['a', 'a-1', 'a-2'])
+        self.assertEqual([(heading.line, heading.anchor) for heading in markdown_headings(text)],
+                         [(1, 'a-1'), (2, 'a'), (3, 'a-2')])
+
+    def test_slugify_of_rendered_text(self):
         import html
         from page_source import slugify
         self.assertEqual(slugify('Results: a <em>b</em>  c'), 'results-a-b--c')
-        # The build decodes character references in the rendered text first; the source text keeps them.
         self.assertEqual(slugify(html.unescape('a &amp; b')), 'a--b')
-        self.assertEqual(slugify('a &amp; b'), 'a-amp-b')
         self.assertEqual(slugify(html.unescape('&lt;b&gt;x')), 'x')
         self.assertEqual(slugify('Straße İ'), 'straße-i')  # İ lowers to i and a combining dot, which is dropped
 
-    def test_where_the_build_gives_another_id(self):
-        # Present behaviour, not a contract: the build slugifies rendered text and allows only ASCII in `{#id}`.
-        import re
-        import build
-        import mistune
-        for text, source_id, built_id in [('## [L](u.md)\n', 'lumd', 'l'), ('## a &amp; b\n', 'a-amp-b', 'a--b'),
-                                          ('## T {#título}\n', 'título', 't-título')]:
-            with self.subTest(text=text):
-                rendered = mistune.create_markdown(renderer=build.DocsRenderer(), plugins=['table', 'math'])(text)
-                self.assertEqual(self.anchors(text), [source_id])
-                self.assertEqual(re.findall(r'<h2 id="([^"]*)"', rendered), [built_id])
+    def test_titles_and_worklog_entries_read_their_own_lines(self):
+        # A source page's title is the first `# ` line outside a fence that starts in the first column, its
+        # last `{#…}` cut off; a worklog entry is a `## ` line outside the blocks that fenced_spans finds.
+        from source_pages import first_heading
+        from worklog_entries import _entry_headings
+        self.assertEqual(first_heading('#\tTab\n## Two\n ```\n#  A {#x} b {#y}\n'), 'A {#x} b')
+        self.assertIsNone(first_heading('```\n# In code\n```\nTitle\n=====\n'))
+        self.assertEqual([text for _, text in _entry_headings('##\tTab\n### Three\n##  Entry\n')], ['Entry'])
+        self.assertEqual([text for _, text in _entry_headings('````\n## A\n```\n## B\n````\n## C\n')], ['C'])
 
 
 if __name__ == '__main__':

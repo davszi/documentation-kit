@@ -75,6 +75,7 @@ from __future__ import annotations
 
 import argparse
 from fnmatch import fnmatchcase
+from functools import lru_cache
 import html
 from html.parser import HTMLParser
 import importlib.util
@@ -267,10 +268,19 @@ def strip_code(text: str) -> str:
 
 
 def md_anchors(path: Path) -> set[str]:
-    text = re.sub(r"<!--[\s\S]*?-->", "", path.read_text())
-    anchors = set(re.findall(r'''<[A-Za-z][^>]*\bid\s*=\s*["']([^"']+)["']''', strip_code(text)))
-    anchors.update(heading.anchor for heading in markdown_headings(text))  # repeats numbered as the build numbers them
-    return anchors
+    return _text_anchors(path.read_text())
+
+
+@lru_cache(maxsize=256)
+def _text_anchors(text: str) -> frozenset[str]:
+    """The ids a Markdown file holds: its headings' ids as the build gives them, and ids written in its HTML.
+
+    Headings are numbered from an empty page, as GitHub shows the file. One
+    file is read once, however many links point into it.
+    """
+    anchors = set(re.findall(r'''<[A-Za-z][^>]*\bid\s*=\s*["']([^"']+)["']''', strip_code(re.sub(r"<!--[\s\S]*?-->", "", text))))
+    anchors.update(heading.anchor for heading in markdown_headings(text))
+    return frozenset(anchors)
 
 
 def html_ids(path: Path) -> set[str]:

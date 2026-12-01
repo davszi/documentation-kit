@@ -256,6 +256,72 @@ def invoke(*args):
                           capture_output=True, text=True)
 
 
+SETEXT_RECORD = """# Setext rules
+
+Limits
+------
+
+Old limit.
+
+> ## Quoted
+
+Quoted text.
+
+<!--
+## Commented
+-->
+
+Text after the comment.
+
+- ## Listed
+
+  Listed text.
+"""
+
+TREE_PAGE = """+++
+title = "Tree"
+toc = []
++++
+
+## Repo tree label
+
+See [limits](../../rules/setext.md#limits), [quoted](../../rules/setext.md#quoted)
+and [listed](../../rules/setext.md#listed).
+"""
+
+
+class HeadingsAsTheBuildReadsThem(unittest.TestCase):
+    """The record notes find a record's sections and a page's chapters with the build's headings and ids."""
+
+    TREE = 'docs/topics/tree/index.md  (chapter: repo-tree-label-1)'
+    write, edit, notes = RecordChangeNotes.write, RecordChangeNotes.edit, RecordChangeNotes.notes
+
+    def setUp(self):
+        RecordChangeNotes.setUp(self)
+        self.write('rules/setext.md', SETEXT_RECORD)
+        self.write('docs/topics/tree/index.md', TREE_PAGE)
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-q', '-m', 'Add the setext record')
+
+    def test_a_setext_heading_opens_a_section(self):
+        self.edit('Old limit.', 'New limit.', 'rules/setext.md')
+        self.assertEqual(self.notes(), [note('rules/setext.md › Limits', self.TREE)])
+
+    def test_a_heading_in_a_quote_or_list_opens_a_section_and_one_in_a_comment_does_not(self):
+        self.edit('Text after the comment.', 'Changed after the comment.', 'rules/setext.md')
+        self.assertEqual(self.notes(), [note('rules/setext.md › Quoted', self.TREE)])
+        self.edit('Changed after the comment.', 'Text after the comment.', 'rules/setext.md')
+        self.edit('Listed text.', 'Changed listed text.', 'rules/setext.md')
+        self.assertEqual(self.notes(), [note('rules/setext.md › Listed', self.TREE)])
+
+    def test_a_chapter_is_numbered_past_the_reference_tree(self):
+        # The site lists a source page, so its pages carry the Reference tree and the heading gives way to its label.
+        self.edit('Old limit.', 'New limit.', 'rules/setext.md')
+        self.assertIn('(chapter: repo-tree-label-1)', self.notes()[0])
+        self.write('docs/site/site.toml', 'title = "Fixture"\nreference_listing = false\n')
+        self.assertIn('(chapter: repo-tree-label)', self.notes()[0])
+
+
 class LintCommand(unittest.TestCase):
     """End to end on the starter: notes never fail --strict; page warnings do."""
 

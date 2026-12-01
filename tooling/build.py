@@ -287,7 +287,6 @@ def markers_to_callouts(body: str) -> str:
         position = end
     parts.append(_marker_cards(body[position:]))
     return "".join(parts)
-HEADING_ID_RE = re.compile(r"\s*\{#([A-Za-z0-9][A-Za-z0-9_-]*)\}\s*$")
 
 _errors: list[str] = []
 
@@ -384,29 +383,11 @@ def note(msg: str) -> None:
     _notes.append(msg)
 
 
-class DocsRenderer(mistune.HTMLRenderer):
+class DocsRenderer(page_source.heading_renderer()):
     """HTML renderer with explicit-{#id} headings, source-anchored code
-    fences and explicit display/inline math delimiters."""
-
-    def __init__(self, math_enabled: bool = False) -> None:
-        super().__init__(escape=False)
-        self.heading_ids: list[str] = []
-        # The ids of the page so far. A page rendered in several parts, one per tab, hands every part the same dict.
-        self.seen_ids: dict[str, int] = page_source.taken_ids()  # a heading never takes an id of the shell
-        self.math_enabled = math_enabled
-
-    def heading(self, text: str, level: int, **attrs) -> str:
-        m = HEADING_ID_RE.search(text)
-        if m:
-            hid, text = m.group(1), text[: m.start()]
-        else:
-            hid = page_source.slugify(html.unescape(text))  # the rendered text, its character references decoded
-        hid = page_source.unique_heading_id(hid, self.seen_ids)  # a repeated heading: result, result-1, …
-        self.heading_ids.append(hid)
-        return f'<h{level}{self.id_attribute(hid)}>{text}</h{level}>\n'
-
-    def id_attribute(self, hid: str) -> str:
-        return f' id="{hid}"'
+    fences and explicit display/inline math delimiters; headings and inline
+    math come from `page_source.heading_renderer`, which lint and the record
+    notes read headings with."""
 
     def block_code(self, code: str, info: str | None = None) -> str:
         lang, source = "", ""
@@ -452,13 +433,6 @@ class DocsRenderer(mistune.HTMLRenderer):
         # Keep the $$ fences: KaTeX auto-render finds them in the text node.
         return f'<div class="math">$${html.escape(text)}$$</div>\n'
 
-    def inline_math(self, text: str) -> str:
-        if not self.math_enabled:
-            return f"${html.escape(text)}$"
-        # Markdown has already identified this as math. Explicit delimiters
-        # avoid interpreting arbitrary dollar signs in raw HTML as formulas.
-        return f'<span class="math-inline">\\({html.escape(text)}\\)</span>'
-
 
 class ListedFileRenderer(DocsRenderer):
     """The renderer for an automatically listed file: every HTML fragment of the
@@ -487,7 +461,7 @@ def render_listed_file(text: str, source: str, *, reader: bool = False, tree: bo
     text = text.replace("\x00", "\ufffd")  # ListedHtml marks tags with U+0000
     renderer = ListedFileRenderer(raw_html)
     renderer.seen_ids = page_source.taken_ids(reader=reader, tree=tree)
-    rendered = mistune.create_markdown(renderer=renderer, plugins=["table", "math"])(text)
+    rendered = page_source.markdown(renderer)(text)
     return raw_html.finish(rendered)
 
 
@@ -701,20 +675,6 @@ def content_transform():
     return module
 
 
-READER_BAR_ID_RE = re.compile(r"""\bid\s*=\s*["']chapter-reader["']""")
-
-
-def places_reader_bar(body: str) -> bool:
-    """Whether a page's own source places the reader's bar: the include of the component, or its id written out.
-
-    Listing the `chapter-reader` component loads its script and styles; the bar is in the page only when
-    the source puts it there. A bar that arrives through a project's own fragment is not seen here, and a
-    heading "Chapter reader" then shares the bar's id, as it did before headings were numbered past the shell.
-    """
-    return (any(match.group(1) == "components/chapter-reader.html" for match in page_source.INCLUDE_RE.finditer(body))
-            or bool(READER_BAR_ID_RE.search(body)))
-
-
 def build_page(md_path: Path, site: dict, shell: str) -> tuple[str, str] | None:
     name = md_path.relative_to(PAGES).as_posix()
     meta, body = parse_frontmatter(md_path.read_text(), name)
@@ -736,15 +696,13 @@ def build_page(md_path: Path, site: dict, shell: str) -> tuple[str, str] | None:
     slug = meta.get("slug", md_path.parent.name)
     body = page_source.rendered_part(body)
     comps = list(meta.get("components", ["toc", "nav"]))
-    automatic_reader = (bool(site.get("chapter_reader")) and meta.get("reader", True)
-                        and "chapter-reader" not in comps and "page-redirect" not in comps and "location.replace(" not in body)
+    automatic_reader = page_source.uses_automatic_reader(meta, body, site)
     if SITE_MAP_MARKER in body:
         body = body.replace(SITE_MAP_MARKER, site_map_html(site))
 
     # Heading ids are unique across the tabs of the page, and none is an id of the shell around them.
-    seen_ids = page_source.taken_ids(reader=automatic_reader or places_reader_bar(body),
-                                     tree=bool(site.get("_repository_tree")),
-                                     plot_labels="plot-toggles" in comps and bool(site.get("plot_toggle_labels")))
+    seen_ids = page_source.page_taken_ids(meta, body, site, automatic_reader=automatic_reader,
+                                          tree=bool(site.get("_repository_tree")))
 
     def render_chunk(chunk: str) -> str:
         chunk = expand_includes(chunk, name)
@@ -756,7 +714,7 @@ def build_page(md_path: Path, site: dict, shell: str) -> tuple[str, str] | None:
             return slides_to_html(chunk, name)
         renderer = DocsRenderer(math_enabled=bool(meta.get("math")))
         renderer.seen_ids = seen_ids
-        md = mistune.create_markdown(renderer=renderer, plugins=["table", "math"])
+        md = page_source.markdown(renderer)
         # Slide markers are matched after rendering: Markdown passes standalone
         # comments through unchanged, while code blocks escape example markers.
         rendered = slides_to_html(md(folds_to_html(markers_to_callouts(chunk), name)), name)
@@ -975,7 +933,7 @@ def build_source_page(page, routes: dict[str, str], site: dict, shell: str,
             else:
                 renderer = DocsRenderer(math_enabled=page.math)
                 renderer.seen_ids = page_source.taken_ids(**around)
-                content = mistune.create_markdown(renderer=renderer, plugins=["table", "math"])(text)
+                content = page_source.markdown(renderer)(text)
         except Exception as problem:  # noqa: BLE001 - only an automatic page reaches the fallback
             if not page.automatic:
                 raise

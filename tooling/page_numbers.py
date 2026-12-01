@@ -29,7 +29,8 @@ import tomllib
 from pathlib import Path
 
 from page_source import git_listed_paths
-from record_changes import PAGE_END, _chapter_at, _chapter_index, masked, page_links, source_routes, topic_pages
+from record_changes import (PAGE_END, _chapter_at, _chapter_index, has_reference_tree, masked, page_links, site_settings,
+                            source_routes, topic_pages)
 
 # The atomic group keeps a number whole: "2.5x" is no number at all, not a "2".
 NUMBER_RE = re.compile(r"(?<![\w.,#/-])(?>\d[\d,]*(?:\.\d+)?)(?![\w/-])")
@@ -110,12 +111,14 @@ def page_number_notes(root: Path) -> list[str]:
     if not enabled(root):
         return []
     records = _records(root)
-    routes = {slug: source for slug, source in source_routes(root).items() if source in records}
+    site = site_settings(root)
+    tree = has_reference_tree(root, site)
+    routes = {slug: source for slug, source in source_routes(site).items() if source in records}
     inside = root.resolve()
     notes = []
     for page in topic_pages(root):
         text = page.read_text(errors="replace")
-        linked = sorted({link.record for link in page_links(root, page, records, routes)})
+        linked = sorted({link.record for link in page_links(root, page, records, routes, site, tree)})
         if not linked:
             continue
         stated: set[str] = set()
@@ -127,7 +130,7 @@ def page_number_notes(root: Path) -> list[str]:
                 stated |= stated_numbers(path.read_text(errors="replace"))
             except OSError:
                 continue  # lint reports the missing link target
-        events = _chapter_index(masked(text))
+        events = _chapter_index(text, site, tree)
         by_chapter: dict[str | None, list[str]] = {}
         for position, number in shown_numbers(text):
             if number in stated:

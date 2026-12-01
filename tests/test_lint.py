@@ -78,10 +78,47 @@ Text.
     def test_record_notes_number_the_same_way(self):
         import record_changes
         from page_source import markdown_headings
-        self.assertEqual([heading.anchor for heading in markdown_headings(self.TEXT, frontmatter=True)], self.IDS)
-        chapters = [value for _, kind, value in record_changes._chapter_index(self.TEXT) if kind == "heading"]
+        self.assertEqual([heading.anchor for heading in markdown_headings(self.TEXT)], self.IDS)
+        chapters = [value for _, kind, value in record_changes._chapter_index(self.TEXT, {}, False) if kind == "heading"]
         self.assertEqual(chapters, ["result", "result-1", "result-1-1", "result-3", "", ""])
 
+
+
+class AnchorsAsTheBuildReadsThem(unittest.TestCase):
+    """Lint's anchor list holds the ids the build gives a file's headings, where lines that start with `#` differ."""
+
+    TARGET = ("Result\n======\n\n"  # a setext heading
+              "   ## Result\n\n"  # indented
+              "> ## Result\n\n"  # in a quote
+              "- ## Result\n\n"  # in a list
+              "<div>\n## Result\n</div>\n\n"  # in an HTML block: no heading
+              "<!--\n## Result\n-->\n\n"  # in a comment: no heading
+              "## [Result](other.md)\n")  # a link: the id of its text
+    IDS = {"result", "result-1", "result-2", "result-3", "result-4"}
+
+    def test_the_anchor_list_is_the_build_ids(self):
+        import re
+        import build
+        import mistune
+        rendered = mistune.create_markdown(renderer=build.DocsRenderer(), plugins=["table", "math"])(self.TARGET)
+        self.assertEqual(set(re.findall(r'<h[1-6] id="([^"]*)"', rendered)), self.IDS)
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "target.md"
+            source.write_text(self.TARGET)
+            self.assertEqual(lint.md_anchors(source), self.IDS)
+
+    def test_links_into_the_file_follow_the_build(self):
+        # Lines that start with `#` found two headings here: the one in the HTML block, as `result`, and the
+        # linked one, as `resultothermd`. So lint rejected `#result-4`, which the page has, and accepted
+        # `#resultothermd`, which it lacks.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            (root / "target.md").write_text(self.TARGET)
+            (root / "page.md").write_text("[a](target.md#result-4) [b](target.md#result-5) [c](target.md#resultothermd)\n")
+            with mock.patch.object(lint, "REPO", root), mock.patch.object(lint, "errors", []):
+                lint._check_chunk_links(root / "page.md", (root / "page.md").read_text(), root)
+                self.assertEqual(lint.errors, ["page.md: anchor #result-5 not found in target.md",
+                                               "page.md: anchor #resultothermd not found in target.md"])
 
 
 class RecordRoots(unittest.TestCase):
@@ -254,9 +291,38 @@ class ShellIds(unittest.TestCase):
 
     def test_the_record_notes_name_the_chapter_as_the_page_has_it(self):
         import record_changes
-        chapters = [value for _, kind, value in record_changes._chapter_index("## Menu\n\n## Chapter reader\n")
-                    if kind == "heading"]
-        self.assertEqual(chapters, ["menu-1", "chapter-reader-1"])
+
+        def chapters(text, site, tree):
+            return [value for _, kind, value in record_changes._chapter_index(text, site, tree) if kind == "heading"]
+
+        text = "## Menu\n\nText.\n\n## Chapter reader\n\nText.\n\n## Repo tree label\n\nText.\n"
+        reader = {"chapter_reader": True}
+        self.assertEqual(chapters(text, reader, True), ["menu-1", "chapter-reader-1", "repo-tree-label-1"])
+        # The record notes take the shell's ids as the build does: the Reference tree only on a site that has one,
+        # the reader's bar only on a page that the reader lays out or that places the bar.
+        self.assertEqual(chapters(text, reader, False), ["menu-1", "chapter-reader-1", "repo-tree-label"])
+        self.assertEqual(chapters(text, {}, True), ["menu-1", "chapter-reader", "repo-tree-label-1"])
+        self.assertEqual(chapters('+++\ntitle = "T"\ntoc = []\nreader = false\n+++\n' + text, reader, False),
+                         ["menu-1", "chapter-reader", "repo-tree-label"])
+        self.assertEqual(chapters(text + "\n<!-- include: components/chapter-reader.html -->\n", {}, False),
+                         ["menu-1", "chapter-reader-1", "repo-tree-label"])
+
+    def test_the_record_notes_and_the_built_page_agree_on_the_chapters(self):
+        import re
+        import record_changes
+        for tree in (True, False):
+            with self.subTest(tree=tree):
+                project = StarterProject(self, prefix="docs-kit-chapter-ids-")
+                page = project.page("chapters", "# Chapters\n\n" + self.HEADINGS, title="Chapters", label="Chapters")
+                if not tree:
+                    project.configure(first="reference_listing = false\n")
+                project.build()
+                built = re.findall(r'<section class="card reader-adapted" id="([^"]*)" data-reader-chapter', project.html("chapters"))
+                site = record_changes.site_settings(project.root)
+                self.assertEqual(record_changes.has_reference_tree(project.root, site), tree)
+                index = record_changes._chapter_index(page.read_text(), site, tree)
+                self.assertEqual([value for _, kind, value in index if kind == "heading"], built)
+                self.assertIn("repo-tree-label-1" if tree else "repo-tree-label", built)
 
     def test_lint_reads_the_file_as_github_shows_it(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -298,12 +364,12 @@ class ShellIds(unittest.TestCase):
         self.assertIn('<h2 id="chapter-reader">', project.html("plainids"))
 
     def test_the_readers_id_is_taken_only_where_the_page_places_the_bar(self):
-        import build
+        from page_source import places_reader_bar
         bar = "<!-- include: components/chapter-reader.html -->"
-        self.assertTrue(build.places_reader_bar("## Chapter reader\n\n" + bar + "\n"))
-        self.assertTrue(build.places_reader_bar('<nav id="chapter-reader"></nav>\n'))
-        self.assertFalse(build.places_reader_bar("## Chapter reader\n\nA [link](#chapter-reader).\n"))
-        self.assertFalse(build.places_reader_bar("<!-- include: fragments/chapter-reader.html -->\n"))
+        self.assertTrue(places_reader_bar("## Chapter reader\n\n" + bar + "\n"))
+        self.assertTrue(places_reader_bar('<nav id="chapter-reader"></nav>\n'))
+        self.assertFalse(places_reader_bar("## Chapter reader\n\nA [link](#chapter-reader).\n"))
+        self.assertFalse(places_reader_bar("<!-- include: fragments/chapter-reader.html -->\n"))
 
     def test_a_page_that_lists_the_reader_without_its_bar_keeps_the_heading(self):
         bar = "\n<!-- include: components/chapter-reader.html -->\n"

@@ -18,14 +18,14 @@ from __future__ import annotations
 from datetime import date
 import re
 
-from page_source import ENTRY_HEADING, markdown_headings
-
 ENTRY_DEFAULTS = {"worklog": "docs/worklog.md", "open_work": "docs/open/OPEN.md"}
 CUTOFF_ERROR = 'worklog_links_checked_from must be a date written as "YYYY-MM-DD"'
 
 # Level-two headings in rendered HTML; group 1 is the heading text, which
 # starts with the entry's date. `_entry_headings` finds them in Markdown source.
 HTML_HEADING = re.compile(r"<h2\b[^>]*>(.*?)</h2>", re.S)
+# An entry heading in Markdown source: a line written `## `; group 1 is the rest of the line.
+ENTRY_HEADING = re.compile(r"^## (.*)", re.M)
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _FENCE = re.compile(r"(?m)^ {0,3}(`{3,}|~{3,})")
 
@@ -77,10 +77,15 @@ def fenced_spans(text: str) -> list[tuple[int, int]]:
 
 
 def _entry_headings(text: str) -> list[tuple[int, str]]:
-    """(offset, text) of each `## ` line of Markdown source outside fenced code, the whole line after `## ` kept."""
-    found = markdown_headings(text, syntax=ENTRY_HEADING, fences=None, skip=fenced_spans(text),
-                              line_breaks="newline", id_suffix=None)
-    return [(heading.offset, heading.text) for heading in found]
+    """(offset, text) of each `## ` line of Markdown source outside fenced code, the whole line after `## ` kept.
+
+    It finds the entries of a chronology by the line that the worklog format
+    prescribes, as `HTML_HEADING` finds them in the built page; it reads no
+    heading id, so it does not go through `page_source.markdown_headings`.
+    """
+    fenced = fenced_spans(text)
+    return [(match.start(), match.group(1).strip()) for match in ENTRY_HEADING.finditer(text)
+            if not within(fenced, match.start())]
 
 
 def markdown_entry_dates(text: str) -> list[str]:

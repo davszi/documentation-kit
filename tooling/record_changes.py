@@ -16,6 +16,7 @@ from __future__ import annotations
 import codecs
 import posixpath
 import re
+from functools import lru_cache
 import subprocess
 import sys
 import tomllib
@@ -23,7 +24,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import unquote
 
-from page_source import ATX_HEADING_WITH_TEXT, Heading, markdown_headings, taken_ids
+from page_source import (Heading, markdown_headings, page_taken_ids, rendered_part, split_frontmatter, tracked_paths,
+                         uses_automatic_reader)
 
 HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 MARKDOWN_LINK_RE = re.compile(r"!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?")
@@ -152,8 +154,8 @@ def changed_sections(root: Path, since: str | None = None) -> list[ChangedSectio
         path = root / record
         if not path.is_file():
             continue
-        # ATX headings outside fenced code and TOML frontmatter, as lint anchors them.
-        heads = markdown_headings(path.read_text(errors="replace"), frontmatter=True)
+        # The headings as the build reads them, with the ids that lint knows.
+        heads = _record_headings(path.read_text(errors="replace"))
         for position in positions:
             chain = _enclosing(heads, position)
             key = (record, chain[-1].line if chain else 0)
@@ -191,10 +193,18 @@ def masked(text: str) -> str:
     return "".join(chars)
 
 
-def _chapter_index(text: str) -> list[tuple[int, str, str | None]]:
-    """Ordered (position, kind, value) events for card sections and `## ` headings."""
+def _chapter_index(text: str, site: dict, tree: bool) -> list[tuple[int, str, str | None]]:
+    """Ordered (position, kind, value) events for card sections and level-two headings of a topic page's source.
+
+    `site` is the site's settings and `tree` whether it has a Reference tree:
+    with the page's frontmatter they say which ids the page's shell holds, so
+    a heading's id is the one the built page gives it.
+    """
+    meta, body = split_frontmatter(text, "page", lambda problem: None)  # the build reports a broken frontmatter
+    meta, body = meta or {}, rendered_part(body)
+    seen = page_taken_ids(meta, body, site, automatic_reader=uses_automatic_reader(meta, body, site), tree=tree)
     events = []
-    for match in SECTION_RE.finditer(text):
+    for match in SECTION_RE.finditer(masked(text)):
         if match.group(0).startswith("</"):
             events.append((match.start(), "close", None))
             continue
@@ -203,10 +213,7 @@ def _chapter_index(text: str) -> list[tuple[int, str, str | None]]:
         ident = re.search(r"""\bid\s*=\s*(?:"([^"]*)"|'([^']*)')""", attributes)
         card = classes and "card" in (classes.group(1) or classes.group(2) or "").split()
         events.append((match.start(), "open", (ident.group(1) or ident.group(2)) if card and ident else None))
-    # These are the chapter ids of the built page, so the numbering starts as the build's does on a reader page.
-    # The text comes masked, so no fence is left to skip.
-    seen = taken_ids(reader=True)
-    for heading in markdown_headings(text, syntax=ATX_HEADING_WITH_TEXT, fences=None, line_breaks="newline", seen=seen):
+    for heading in markdown_headings(text, seen=seen):
         if heading.level == 2:  # every level takes part in the numbering of repeats
             events.append((heading.offset, "heading", heading.anchor))
     return sorted(events, key=lambda event: event[0])
@@ -229,13 +236,17 @@ def _chapter_at(events, position: int) -> str | None:
     return card or heading
 
 
-def page_links(root: Path, page: Path, records: set[str], routes: dict[str, str]) -> list[RecordLink]:
-    """Links from a topic page to records, by file path or by built route."""
+def page_links(root: Path, page: Path, records: set[str], routes: dict[str, str], site: dict,
+               tree: bool) -> list[RecordLink]:
+    """Links from a topic page to records, by file path or by built route.
+
+    `site` and `tree` are as `_chapter_index` takes them.
+    """
     root = Path(root)
     raw = page.read_text(errors="replace")
     page_end = raw.find(PAGE_END)  # read before masking, which blanks the marker with every comment
     text = masked(raw)
-    events = _chapter_index(text)
+    events = _chapter_index(raw, site, tree)
     html = root / "docs/html"
     links = []
     found = [(m.start(), m.group(1)) for m in MARKDOWN_LINK_RE.finditer(text)]
@@ -273,13 +284,16 @@ def topic_pages(root: Path) -> list[Path]:
     return pages(Path(root))
 
 
-def source_routes(root: Path) -> dict[str, str]:
-    """Built route stem (slug) to the record it renders, from [[source_pages]]."""
-    config = Path(root) / "docs/site/site.toml"
+def site_settings(root: Path) -> dict:
+    """The project's docs/site/site.toml; empty when it is missing or does not parse, which the build reports."""
     try:
-        site = tomllib.loads(config.read_text())
+        return tomllib.loads((Path(root) / "docs/site/site.toml").read_text())
     except (OSError, tomllib.TOMLDecodeError):
         return {}
+
+
+def source_routes(site: dict) -> dict[str, str]:
+    """Built route stem (slug) to the record it renders, from [[source_pages]]."""
     entries = site.get("source_pages", [])
     if not isinstance(entries, list):
         return {}  # the build reports a malformed registry
@@ -288,11 +302,39 @@ def source_routes(root: Path) -> dict[str, str]:
             and isinstance(entry.get("source"), str)}
 
 
+def has_reference_tree(root: Path, site: dict) -> bool:
+    """Whether the built pages carry the Reference tree, as the build decides: the site lists a source page.
+
+    A registered `[[source_pages]]` entry lists one, and so does a file that the
+    automatic listing finds under `reference_roots`.
+    """
+    from source_pages import automatic_pages, load_registry
+    root = Path(root)
+    try:
+        tracked = tracked_paths(root)
+    except (OSError, subprocess.CalledProcessError):
+        return False  # outside Git the build reads no file
+    registered, _ = load_registry(site, root, tracked)
+    if registered:
+        return True
+    try:
+        listed, _ = automatic_pages(site, root, tracked, registered, set(), Path(__file__).resolve().parents[1])
+    except ValueError:
+        return False  # settings the build rejects: it builds no page
+    return bool(listed)
+
+
+@lru_cache(maxsize=64)
+def _record_headings(text: str) -> tuple[Heading, ...]:
+    """The headings of one record's text, read once: the notes ask for the same record once per changed section."""
+    return tuple(markdown_headings(text))
+
+
 def _subsection_anchors(record: Path, heading: Heading) -> set[str]:
     """The anchors of the headings below `heading` in its record, down to the next heading of its level or above."""
     if not record.is_file():
         return set()
-    heads = markdown_headings(record.read_text(errors="replace"), frontmatter=True)
+    heads = _record_headings(record.read_text(errors="replace"))
     below: set[str] = set()
     inside = False
     for head in heads:
@@ -312,8 +354,10 @@ def record_change_notes(root: Path, since: str | None = None) -> list[str]:
     if not sections:
         return []
     changed = {section.record for section in sections}
-    routes = {slug: source for slug, source in source_routes(root).items() if source in changed}
-    links = [link for page in topic_pages(root) for link in page_links(root, page, changed, routes)]
+    site = site_settings(root)
+    routes = {slug: source for slug, source in source_routes(site).items() if source in changed}
+    tree = has_reference_tree(root, site)
+    links = [link for page in topic_pages(root) for link in page_links(root, page, changed, routes, site, tree)]
     notes = []
     for section in sections:
         readers: dict[tuple[str, str | None], int] = {}

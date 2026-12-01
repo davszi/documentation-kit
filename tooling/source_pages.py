@@ -34,8 +34,7 @@ import posixpath
 import re
 from urllib.parse import quote, unquote, urlsplit
 
-from page_source import (LAST_ID_SUFFIX, REMOVED_GUIDE_NOTE, REMOVED_GUIDE_PROBLEM, TITLE_HEADING, markdown_headings,
-                         printable_name, removed_kit_guide, shown_name)
+from page_source import REMOVED_GUIDE_NOTE, REMOVED_GUIDE_PROBLEM, printable_name, removed_kit_guide, shown_name
 from topic_structure import is_topic_page, topic_group_folders
 from worklog_entries import HTML_HEADING, unchecked_spans, within
 
@@ -278,10 +277,26 @@ def automatic_pages(site: dict, root: Path, tracked: frozenset[Path], explicit: 
     return pages, notes
 
 
+# A source page's title: a line written `# `, and the last `{#…}` at its end, which is cut off.
+TITLE_HEADING = re.compile(r"# (.*)")
+LAST_ID_SUFFIX = re.compile(r"\s*\{#[^}]*\}\s*$")
+
+
 def first_heading(text: str) -> str | None:
-    """The text of the first level-one ATX heading outside fenced code."""
-    found = markdown_headings(text, syntax=TITLE_HEADING, fences="column0", id_suffix=LAST_ID_SUFFIX)
-    return found[0].text if found else None
+    """The text of the first line written `# ` outside fenced code whose fence starts in the first column.
+
+    The title of a source page, in its tab, the site map and the Reference
+    tree. It reads lines, not Markdown: the built titles rest on it, and
+    a title is no heading id, so it does not go through
+    `page_source.markdown_headings`.
+    """
+    in_fence = False
+    for line in text.splitlines():
+        if line.startswith(("```", "~~~")):
+            in_fence = not in_fence
+        elif not in_fence and (match := TITLE_HEADING.match(line)):
+            return LAST_ID_SUFFIX.sub("", match.group(1)).strip()
+    return None
 
 
 LINK_GONE = '<span class="link-gone" title="The target of this link no longer exists.">'

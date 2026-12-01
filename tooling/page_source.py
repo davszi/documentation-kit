@@ -22,20 +22,24 @@ Every problem of a page is collected and raised once as `PageSourceError`, a
 frontmatter fence, TOML that does not parse, an include that is missing,
 untracked, empty, unreadable, outside the theme and the project, part of a
 cycle, or nested deeper than `INCLUDE_DEPTH`. Importing this module reads no
-environment variable and no project.
+environment variable and no project, and does not import Mistune.
 
-The kit's tools read the headings of Markdown source through
-`markdown_headings`. It and the build make a heading's id with the same
-`slugify` and `unique_heading_id`; the build slugifies the rendered heading,
-so its id can still differ, as `markdown_headings` says.
+The build gives a heading its id in the renderer that `heading_renderer`
+makes, through `heading_id`; lint's anchor list and the record notes read
+the headings of Markdown through `markdown_headings`, which renders with
+that renderer and the same Mistune configuration, so all three find the
+same headings and give them the same ids.
 
 `page_source`, `PageSourceError` and its `problems` are the stable interface.
 The other names serve the build and may change.
 """
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+import bisect
+from collections.abc import Callable
 from dataclasses import dataclass
+from functools import lru_cache
+import html
 import os
 from pathlib import Path
 import re
@@ -94,13 +98,46 @@ def taken_ids(*, reader: bool = False, tree: bool = False, plot_labels: bool = F
     first. An id is taken only on a page that holds its element, which the
     three flags say: where the page has no Reference tree, a heading keeps
     `repo-tree-label` and the links to it keep working. Lint's anchor list
-    and the record notes read a Markdown file as GitHub shows it, where no
-    shell exists, and start empty. Ids that scripts create while the page
-    runs and the ids of the lock page are not reserved: no built page holds
-    them.
+    and the record notes' sections of a record read a Markdown file as GitHub
+    shows it, where no shell exists, and start empty; the record notes'
+    chapters of a topic page start from `page_taken_ids`, as the build does.
+    Ids that scripts create while the page runs and the ids of the lock page
+    are not reserved: no built page holds them.
     """
     ids = SHELL_IDS + (TREE_IDS if tree else ()) + (READER_IDS if reader else ()) + (PLOT_LABEL_IDS if plot_labels else ())
     return dict.fromkeys(ids, 0)
+
+
+READER_BAR_ID = re.compile(r"""\bid\s*=\s*["']chapter-reader["']""")
+
+
+def places_reader_bar(body: str) -> bool:
+    """Whether a page's own source places the reader's bar: the include of the component, or its id written out.
+
+    Listing the `chapter-reader` component loads its script and styles; the bar is in the page only when
+    the source puts it there. A bar that arrives through a project's own fragment is not seen here, and a
+    heading "Chapter reader" then shares the bar's id, as it did before headings were numbered past the shell.
+    """
+    return (any(match.group(1) == "components/chapter-reader.html" for match in INCLUDE_RE.finditer(body))
+            or bool(READER_BAR_ID.search(body)))
+
+
+def uses_automatic_reader(meta: dict, body: str, site: dict) -> bool:
+    """Whether the build lays the topic page out in the chapter reader itself, from its frontmatter, body and site."""
+    components = meta.get("components", ["toc", "nav"])
+    return (bool(site.get("chapter_reader")) and meta.get("reader", True) and "chapter-reader" not in components
+            and "page-redirect" not in components and "location.replace(" not in body)
+
+
+def page_taken_ids(meta: dict, body: str, site: dict, *, automatic_reader: bool, tree: bool) -> dict[str, int]:
+    """The ids that the shell of a topic page holds before its first heading, as `taken_ids` gives them.
+
+    `automatic_reader` is what `uses_automatic_reader` says of the page, `tree`
+    whether the site has a Reference tree; `body` is the page's source after
+    its frontmatter, includes not expanded.
+    """
+    plot_labels = "plot-toggles" in meta.get("components", ["toc", "nav"]) and bool(site.get("plot_toggle_labels"))
+    return taken_ids(reader=automatic_reader or places_reader_bar(body), tree=tree, plot_labels=plot_labels)
 
 
 def unique_heading_id(hid: str, seen: dict[str, int]) -> str:
@@ -124,105 +161,223 @@ def slugify(text: str) -> str:
     """The id of a heading without an explicit `{#id}`, GitHub style.
 
     Tags are dropped, then punctuation, and every white-space character becomes
-    a hyphen, so the spaces left around stripped punctuation stay as `--`. The
-    build passes the rendered heading with its character references decoded;
-    lint and the record notes pass the Markdown source text.
+    a hyphen, so the spaces left around stripped punctuation stay as `--`.
+    `heading_id` passes the rendered heading with its character references
+    decoded.
     """
     text = re.sub(r"<[^>]+>", "", text)
     text = re.sub(r"[^\w\s-]", "", text.lower())
     return re.sub(r"\s", "-", text.strip())
 
 
-# The ATX headings of Markdown source as the kit's readers have always read them. Group 1 is the run of `#`
-# that gives the level, group 2 the heading text. Lint's anchors and the changed record sections read every
-# level; the record notes' chapter index needs text on the line and separates with a space or tab only; a
-# source page's title is a level-one heading written `# `; a worklog entry is a level-two heading written `## `.
-ATX_HEADING = re.compile(r"(#{1,6})\s+(.*)")
-ATX_HEADING_WITH_TEXT = re.compile(r"(#{1,6})[ \t]+(.+?)[ \t]*$")
-TITLE_HEADING = re.compile(r"(#) (.*)")
-ENTRY_HEADING = re.compile(r"(##) (.*)")
-# A heading's explicit id, and the end of its text that is cut off before the text is used: from the first
-# `{#` to the last `}` for lint and the record notes, only the last `{#…}` for a source page's title.
-EXPLICIT_ID = re.compile(r"\{#([A-Za-z0-9][\w-]*)\}\s*$")
-ID_SUFFIX = re.compile(r"\{#.*\}\s*$")
-LAST_ID_SUFFIX = re.compile(r"\s*\{#[^}]*\}\s*$")
-_FENCE_MARKS = ("```", "~~~")
+# Mistune and the plugins the build reads Markdown with; every reader of headings goes through `markdown`.
+MARKDOWN_PLUGINS = ("table", "math")
+# A heading's explicit id at the end of its rendered text.
+EXPLICIT_ID = re.compile(r"\s*\{#([A-Za-z0-9][A-Za-z0-9_-]*)\}\s*$")
+
+
+def heading_id(text: str, seen: dict[str, int]) -> tuple[str, str]:
+    """The id of a heading whose rendered HTML is `text`, numbered through `seen`, and the HTML it shows.
+
+    An explicit `{#id}` at the end gives the id and is cut from the text;
+    otherwise the id is `slugify` of the text with its character references
+    decoded.
+    """
+    match = EXPLICIT_ID.search(text)
+    if match:
+        hid, text = match.group(1), text[:match.start()]
+    else:
+        hid = slugify(html.unescape(text))
+    return unique_heading_id(hid, seen), text
+
+
+@lru_cache(maxsize=1)
+def heading_renderer() -> type:
+    """The class of the build's Markdown renderer, as far as a heading's id and text go.
+
+    The build's renderer extends it; `markdown_headings` renders with it.
+    Mistune is imported on the first call, so a project's check imports this
+    module without it.
+    """
+    import mistune
+
+    class HeadingRenderer(mistune.HTMLRenderer):
+        def __init__(self, math_enabled: bool = False) -> None:
+            super().__init__(escape=False)
+            self.heading_ids: list[str] = []
+            # The ids of the page so far. A page rendered in several parts, one per tab, hands every part the same dict.
+            self.seen_ids: dict[str, int] = taken_ids()  # a heading never takes an id of the shell
+            self.math_enabled = math_enabled
+
+        def heading(self, text: str, level: int, **attrs) -> str:
+            hid, text = heading_id(text, self.seen_ids)  # a repeated heading: result, result-1, …
+            self.heading_ids.append(hid)
+            return f'<h{level}{self.id_attribute(hid)}>{text}</h{level}>\n'
+
+        def id_attribute(self, hid: str) -> str:
+            return f' id="{hid}"'
+
+        def inline_math(self, text: str) -> str:
+            if not self.math_enabled:
+                return f"${html.escape(text)}$"
+            # Markdown has already identified this as math. Explicit delimiters
+            # avoid interpreting arbitrary dollar signs in raw HTML as formulas.
+            return f'<span class="math-inline">\\({html.escape(text)}\\)</span>'
+
+    return HeadingRenderer
+
+
+def markdown(renderer, block=None):
+    """A Mistune reader with the build's plugins; `block` replaces its block parser."""
+    import mistune
+    return mistune.Markdown(renderer=renderer, block=block, inline=mistune.InlineParser(hard_wrap=False),
+                            plugins=[mistune.import_plugin(name) for name in MARKDOWN_PLUGINS])
 
 
 @dataclass(frozen=True)
 class Heading:
-    line: int  # 1-based, counted at the line breaks the reader was given
-    offset: int  # where the heading's line starts in the text
+    line: int  # 1-based, counted at each `\n` of the text
+    offset: int  # where the heading's first line starts in the text
     level: int
-    text: str  # without the cut-off end, stripped
-    anchor: str  # the explicit `{#id}`, or `slugify` of the text; numbered through `seen`
+    text: str  # what the heading shows, as plain text
+    anchor: str  # the id the build gives it, numbered through `seen`
 
 
-def markdown_headings(text: str, *, syntax: re.Pattern = ATX_HEADING, fences: str | None = "indented",
-                      skip: Sequence[tuple[int, int]] = (), line_breaks: str = "all", frontmatter: bool = False,
-                      id_suffix: re.Pattern | None = ID_SUFFIX, seen: dict[str, int] | None = None) -> list[Heading]:
-    """The headings of Markdown source, with the ids lint and the record notes give them, in file order.
+@lru_cache(maxsize=1)
+def _line_parser() -> type:
+    """A Mistune block parser that marks each heading token with the line of its source where it starts.
 
-    The defaults read the file as lint's anchor list does. The readers differ,
-    and each keyword keeps one reader's rule:
+    Mistune reads the inside of a block quote or a list item as a text of its
+    own, one line for each line of the source, without the quote marks or the
+    indentation. A child text is tied to the line where its quote or item
+    starts: a quote at the line where it was found, the first item of a list
+    at the line where the list was found, and each later item at the line
+    before the cursor when the item above it was read, since reading an item
+    ends past the marker line of the next one. An item whose marker line
+    holds no text starts its text at the line below.
+    """
+    import mistune
 
-    - `syntax`: which lines are headings, one of the patterns above.
-    - `fences`: `"indented"` skips the lines from a line that starts with
-      three backticks or tildes after any indentation to the next such line,
-      either character closing; `"column0"` does the same for fence lines
-      that start in the first column; None skips no lines.
-    - `skip`: (start, end) offsets, such as fenced code that
-      `worklog_entries.fenced_spans` finds; a heading whose line starts
-      inside one is skipped.
-    - `line_breaks`: `"all"` splits lines as `str.splitlines` does, at every
-      Unicode line break; `"newline"` splits at `\\n` only.
-    - `frontmatter`: skip a `+++` TOML frontmatter block at the top that is
-      closed by a second `+++` line.
-    - `id_suffix`: the end of the heading text cut off before the text is
-      used and slugified; None keeps the whole text. An explicit id is always
-      the one `EXPLICIT_ID` finds.
-    - `seen`: the ids the page holds already, for `unique_heading_id`;
-      it is updated.
+    class LineState(mistune.BlockState):
+        def __init__(self, parent=None) -> None:
+            super().__init__(parent)
+            self.first_line = 0  # the line of the whole text where this text starts, 0-based
+            self.containers: list[list] = []  # [kind, cursor where it was found, cursor after the last item]
 
-    The build reads headings with mistune instead and slugifies their rendered
-    text, so its ids can differ from these, for example for a heading that
-    holds a link.
+        def line_at(self, position: int) -> int:
+            # The line breaks of this text, found once: counting them from the start for every block
+            # made a long record cost the square of its length.
+            if getattr(self, "_breaks_of", None) is not self.src:
+                self._breaks_of, self._breaks = self.src, [m.start() for m in re.finditer("\n", self.src)]
+            return self.first_line + bisect.bisect_left(self._breaks, position)
+
+        def child_state(self, src: str, lazy_line_starts=None):
+            child = super().child_state(src, lazy_line_starts)
+            kind, start, after_item = self.containers[-1]
+            if kind == "list":
+                if after_item is not None:  # the marker line is the one that ends where the cursor stood
+                    start = self.src.rfind("\n", 0, after_item - 1) + 1
+                self.containers[-1][2] = self.cursor
+                end = self.src.find("\n", start)
+                marker = self.src[start:end if end >= 0 else len(self.src)]
+                child.first_line = self.line_at(start) + (0 if _ITEM_TEXT.match(marker) else 1)
+            else:
+                child.first_line = self.line_at(start)
+            return child
+
+        def add_paragraph(self, text: str) -> None:
+            count = len(self.tokens)
+            super().add_paragraph(text)
+            if len(self.tokens) > count:  # a new paragraph, which a setext underline may turn into a heading
+                self.tokens[-1]["line"] = self.line_at(self.cursor)
+
+    class LineParser(mistune.BlockParser):
+        state_cls = LineState
+
+        def parse_atx_heading(self, m, state):
+            line = state.line_at(state.cursor)
+            end = super().parse_atx_heading(m, state)
+            state.tokens[-1]["line"] = line
+            return end
+
+        def parse_block_quote(self, m, state):
+            return self._container("quote", super().parse_block_quote, m, state)
+
+        def parse_list(self, m, state):
+            return self._container("list", super().parse_list, m, state)
+
+        @staticmethod
+        def _container(kind, parse, m, state):
+            state.containers.append([kind, state.cursor, None])
+            try:
+                return parse(m, state)
+            finally:
+                state.containers.pop()
+
+    return LineParser
+
+
+# A list item's marker line that holds text after the marker.
+_ITEM_TEXT = re.compile(r"[ \t]*(?:[*+-]|\d{1,9}[.)])[ \t]*\S")
+_TAG = re.compile(r"<[^>]+>")
+
+
+def markdown_headings(text: str, *, seen: dict[str, int] | None = None) -> list[Heading]:
+    """The headings of Markdown text, with the ids the build gives them, in the order of their lines.
+
+    The text is read as the build reads Markdown: with Mistune, its plugins
+    and its renderer, so a setext heading counts, and so does a heading
+    indented or inside a quote or list, while a line inside code, an HTML
+    block or an HTML comment does not. The id is the build's, made from the
+    rendered text, so a heading that holds a link takes the id of the
+    link's text. A `+++` TOML frontmatter at the top, closed by a `+++` line,
+    is not Markdown: the build reads a topic page after it.
+
+    `seen` holds the ids the page holds already, from `taken_ids`, and is
+    updated. Lint's anchor list starts empty, as GitHub shows the file; the
+    record notes start a topic page from its shell, as the build does. The ids
+    are numbered in the order the build renders the headings: Mistune can
+    render a list that ends a quote's lazy text before the quote.
     """
     seen = {} if seen is None else seen
-    if line_breaks == "all":
-        lines = text.splitlines()
-        lengths = [len(line) for line in text.splitlines(keepends=True)]
-    elif line_breaks == "newline":
-        lines = text.split("\n")
-        lengths = [len(line) + 1 for line in lines]
-    else:
-        raise ValueError(f"line_breaks must be 'all' or 'newline', not {line_breaks!r}")
-    if fences not in ("indented", "column0", None):
-        raise ValueError(f"fences must be 'indented', 'column0' or None, not {fences!r}")
-    start = 0
-    if frontmatter and lines and lines[0] == "+++":
-        closing = next((i for i in range(1, len(lines)) if lines[i] == "+++"), None)
-        if closing is not None:
-            start = closing + 1
-    found, in_fence, offset = [], False, sum(lengths[:start])
-    for index in range(start, len(lines)):
-        line, line_start = lines[index], offset
-        offset += lengths[index]
-        mark = line.lstrip() if fences == "indented" else line
-        if fences is not None and mark.startswith(_FENCE_MARKS):
-            in_fence = not in_fence
-            continue
-        if in_fence or any(begin <= line_start < end for begin, end in skip):
-            continue
-        match = syntax.match(line)
-        if not match:
-            continue
-        body = match.group(2)
-        kept = id_suffix.sub("", body) if id_suffix is not None else body
-        explicit = EXPLICIT_ID.search(body)
-        anchor = unique_heading_id(explicit.group(1) if explicit else slugify(kept), seen)
-        found.append(Heading(index + 1, line_start, len(match.group(1)), kept.strip(), anchor))
-    return found
+    lines = text.split("\n")
+    starts = [0]
+    for line in lines[:-1]:
+        starts.append(starts[-1] + len(line) + 1)
+    # Mistune turns `\r\n` and a lone `\r` into `\n` before it reads; a heading's line is counted in this text.
+    source_line = [index for index, line in enumerate(lines)
+                   for _ in range((line[:-1] if line.endswith("\r") else line).count("\r") + 1)]
+    body = text
+    if text.startswith("+++\n"):
+        end = text.find("\n+++\n", 4)
+        if end >= 0:
+            body = "\n" * text.count("\n", 0, end + 5) + text[end + 5:]
+    body = body.replace("\r\n", "\n").replace("\r", "\n")
+
+    class Reader(heading_renderer()):
+        def __init__(self) -> None:
+            super().__init__()
+            self.seen_ids = seen
+            self.lines: list[int] = []
+            self.shown: list[tuple[int, str]] = []
+
+        def render_token(self, token, state):
+            if token["type"] == "heading":
+                self.lines.append(token["line"])
+            return super().render_token(token, state)
+
+        def heading(self, text: str, level: int, **attrs) -> str:
+            rendered = super().heading(text, level, **attrs)
+            self.shown.append((level, rendered[rendered.index(">") + 1:rendered.rindex("</h")]))
+            return rendered
+
+    reader = Reader()
+    markdown(reader, block=_line_parser()())(body)
+    found = []
+    for line, (level, shown), anchor in zip(reader.lines, reader.shown, reader.heading_ids, strict=True):
+        line = source_line[line]
+        found.append(Heading(line + 1, starts[line], level, " ".join(html.unescape(_TAG.sub("", shown)).split()), anchor))
+    return sorted(found, key=lambda heading: heading.line)
 
 
 DRAFT_VARIABLE = "DOCSITE_DRAFT"
