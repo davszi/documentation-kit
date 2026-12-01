@@ -25,10 +25,88 @@ project may rely on. From 3.0.0 the version number means this:
 - A **patch** release corrects a defect or relaxes a check. A project that
   passed before still passes, and it needs no migration step.
 
+A check that is corrected to report what is already broken on the built
+page, such as a link to a fragment the page does not have, does not make a
+release major. The release notes name the corrected check, and the release
+is minor, not a patch, because a project can meet a new error.
+
 The release notes list every such change, and the version's migration guide
 gives the step for each. A minor upgrade can therefore need work: the
 [project conformance check](../../../rules/conformance.md) runs strict lint and
 shows the new warnings.
+
+## 6.5.0 — result figures and a figure plan, marks on listed pages, one reader of headings
+
+6.5.0 is a minor release under
+[what a version number promises](#what-a-version-number-promises): it adds
+rules and a skill, admits one class and two tags on automatically listed
+pages, and corrects four defects. One correction makes a check stricter:
+lint can report a link to a fragment that the built page does not have and
+that it accepted before. The rule linked above says since this release that
+such a corrected check does not make a release major; the owner decided so
+on 2026-12-02. It removes one line of the shared reader that served a single
+project's figure. [New in 6.5.0](migration.md#new-in-650) has the one step
+that follows from that and says what every project meets.
+
+Rules, for work from now on:
+
+- [Result figures](../../../rules/writing/figures.md#result-figures): a
+  figure that shows measured values shows every run, single values while a
+  group holds fewer than 10, a named spread, a bar from zero, a cut axis
+  with its values in the caption, one scale across compared panels or a
+  caption that says they differ, a labelled logarithmic axis and the raw
+  values behind a smoothed curve; its claim quotes the record.
+- [Plan the figures first](../../../rules/experiments/workflow.md#plan-the-figures-first):
+  an experiment names its result figures before it runs, and a figure added
+  or changed afterwards says "made after the results". An exploratory
+  experiment that cannot name its figures yet plans none.
+  [Keep experiments small](../../../rules/experiments/workflow.md#keep-experiments-small)
+  excepts that plan by name.
+- [Blind read of a result figure](../../../rules/site/validation.md#blind-read-of-a-result-figure):
+  a reader who does not know the claim says what a figure shows, and the
+  answer is compared with the record's numbers. It is optional: an agent
+  may offer it, and only the person starts it. Its steps are the kit's first
+  skill, `skills/blind-read/SKILL.md`.
+
+Automatically listed pages:
+
+- **The keep-case mark works there.** 6.4.0 said marked text keeps its
+  letters on every page; a listed page dropped the class. A `span` now keeps
+  `class="keep-case"` when that word is the whole value. Every other class
+  is dropped as before.
+- **`<figure>` and `<figcaption>` are kept**, with `id`, `title` and
+  `align`. `<picture>`, `<source>` and `<center>` still show as text.
+- **A file whose name is not UTF-8** is not listed, and lint notes it;
+  where lint runs with `--built`, `build --notes` prints the note.
+
+The reader:
+
+- **A chapter's toolbar label carries the marks of its headline**, so a
+  marked unit reads the same in both. A label that differs from its
+  headline stays plain text.
+- **Removed:** the reader set `aria-level="5"` on
+  `#width-sampling-comparison .case h3`. The line named one project's
+  figure; that project carries the level in its own markup.
+
+Build, lint and the record notes:
+
+- **One reader of headings.** Lint's anchor list, the record notes and the
+  page numbers read headings with the build's reader, so `lint` now needs
+  Mistune, which `requirements.txt` already holds. They agree with the
+  build on a setext heading, a heading indented or inside a quote, a list
+  or an HTML block, a heading that holds a link and a heading inside a
+  comment, and the record notes number a chapter past the ids of the page's
+  whole shell. Lint can therefore report a fragment that the built page
+  does not have and that it accepted before. The build's ids are unchanged.
+- **A tracked file whose name is not UTF-8** stopped `build`, `lint` and
+  `publish` with `UnicodeDecodeError`. Every read of Git's file list now keeps or
+  skips such a name, and `docsite.py` prints it as an escape.
+
+The kit's own checks: a test scans the theme for every id its scripts look
+up and holds the list of protected ids against it, and the page-lock suite
+forces a page to be decrypted before its lock page has loaded.
+[Known open after 5.0.0](../../open/known-open-after-5.0.0.md) lists what
+stays open.
 
 ## 6.4.0 — one render per check, a draft build, capitals that leave code alone
 

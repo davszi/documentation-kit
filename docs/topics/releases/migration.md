@@ -1,6 +1,6 @@
 # Migrate to the current version
 
-This is the kit's one migration guide. The current version is 6.4.0; the
+This is the kit's one migration guide. The current version is 6.5.0; the
 [release notes](releases.md) say what each version changed. The guide holds
 every step from 5.7.0 on, and each step says which versions it is for. A
 project on a version before 5.7.0 reads the guides of its versions in the
@@ -23,7 +23,7 @@ removals.
 
    ```bash
    git -C .docs-kit fetch --tags origin
-   git -C .docs-kit checkout v6.4.0
+   git -C .docs-kit checkout v6.5.0
    ```
 
    `requirements.txt` is unchanged, so the documentation environment needs no
@@ -54,7 +54,7 @@ removals.
    path that has moved, correct the URL in `.gitmodules` and run
    `git submodule sync` first.
 
-Done when `git -C .docs-kit describe --tags` prints `v6.4.0` and the build
+Done when `git -C .docs-kit describe --tags` prints `v6.5.0` and the build
 passes. Lint fails while the pinned commit is on none of the kit's remote
 branches; a tag alone does not count. A project that comes from 5.7.0 sees
 the warning of the next step until it has decided.
@@ -244,6 +244,49 @@ Only for a project that comes from 5.7.0 or 5.8.0; 5.9.0 brought these.
   a `span`. The classes `nav-section` and `nav-group` are unchanged.
   `folded_groups` now names the groups that start closed; every other group
   starts open and can be closed.
+
+## New in 6.5.0
+
+For a project that comes from 6.4.0 or earlier. One project-specific step;
+beyond it, a project corrects a link that lint now reports, if it has one.
+
+- **Only for a project whose pages hold an element with the id
+  `width-sampling-comparison`.** The shared reader set `aria-level="5"` on
+  the `h3` of each `.case` inside it and no longer does. Before the pin
+  moves, write `aria-level="5"` on those headings in the project's own
+  markup. Check with `git grep -l 'width-sampling-comparison'`; a project
+  without a match has no step.
+
+What every project meets:
+
+- **Units on listed pages.** `class="keep-case"` on a `span` now also works
+  in a record that the site lists automatically, and a chapter's toolbar
+  label follows the marks of its headline. Mark the units that 6.4.0 left
+  in capitals there, as in `under 10 <span class="keep-case">ms</span>`.
+- **`<figure>` and `<figcaption>` in a listed record** are kept, with `id`,
+  `title` and `align`. A record that worked around them can use them.
+- **Lint reads headings with the build's reader.** Where the two disagreed, lint
+  can now report a link whose fragment the built page does not have. Such a
+  link was broken on the page; correct its fragment.
+- **A tracked file whose name is not UTF-8** no longer stops `build`, `lint`
+  or `publish`. A Markdown file with such a name is not listed, and lint
+  notes it.
+- **Rules for figures.** [Result figures](../../../rules/writing/figures.md#result-figures)
+  and the [figure plan](../../../rules/experiments/workflow.md#plan-the-figures-first)
+  apply to work from now on. No existing figure has to be redrawn; one is
+  brought in line when it is next worked on.
+- **The blind-read skill** is optional. To have its command in Claude Code,
+  link the folder once into the personal skills folder, from the project
+  root:
+
+  ```bash
+  mkdir -p ~/.claude/skills
+  [ -e ~/.claude/skills/blind-read ] || ln -s "$PWD/.docs-kit/skills/blind-read" ~/.claude/skills/blind-read
+  ```
+
+  The second line does nothing when a link is there already: one link that
+  points at a checkout of the kit serves every project.
+  Other runtimes read `skills/blind-read/SKILL.md` as a file.
 
 ## New in 6.4.0
 

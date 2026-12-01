@@ -2,6 +2,75 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-12-02 — Release 6.5.0
+
+- The owner gave the word on 2026-12-01: "push and release 6.5.0". He had
+  named the number as likely before ("we can do 6,5 but we'll see").
+- It holds everything since 6.4.0: the keep-case mark on listed pages and
+  in the toolbar label (`96aaa13`), file names that are not UTF-8
+  (`5d7b733`), the scan of protected ids (`9f76a95`), `<figure>` and
+  `<figcaption>` on listed pages (`e92ab98`), the forced order in the lock
+  suite (`439bb2c`), one reader of headings (`89b1db7`), the removal of one
+  project's line from the reader (`e060d25`), the rules for result figures
+  with the figure plan and the blind-read skill (`a549ea1`), the kit's
+  pages for the changed rule sections (`e35babd`) and three commits of
+  records only (`270ee60`, `3a21113`, `d91fc59`).
+- Minor, by the owner's decision. One change makes a check stricter: lint
+  reads headings with the build's reader and reports, as an error, a link
+  to a fragment that the built page does not have and that lint accepted
+  before.
+  [What a version number promises](topics/releases/releases.md#what-a-version-number-promises)
+  made a release major when it adds a lint error that stops a project that
+  passed before. Shown the three ways to number it, the owner chose on
+  2026-12-02 "6.5.0 with the sentence added to the rule". The rule now says
+  that a check corrected to report what is already broken on the built page
+  does not make a release major. Its known weakness: a later correction of
+  a check can stop a project under a minor number.
+- What stood behind the choice. A clone of each of the four consuming
+  projects, at its local head and with this kit in place of its pin, built
+  and passed strict lint with 0 warnings and 0 errors (Tempo `ca302eb`,
+  adaptation `c6c8e57`, safety gates `7672bed`, ADP `118a5875`). The
+  reviewer ran the old and the new reader over the kit's rules and records
+  and over three of the projects and found no anchor of a tracked file that
+  lint accepted before and loses now.
+- The removed reader line concerns one project, which carries the heading
+  level in its own markup from `118a5875` on, not yet pushed.
+  [New in 6.5.0](topics/releases/migration.md#new-in-650) gives the step
+  and a command that tells a project whether it has one.
+- An independent reviewer (Opus, high effort) read the release commit
+  against `v6.4.0` before the tag. It found no defect in the code, no rule
+  anchor removed and three added, and the build's ids unchanged. Its
+  findings, all in the release's own text, and what was done:
+  - The open-work record and its route still said "not released" and
+    "the current release is 6.4.0" inside the tree to be tagged. Both now
+    describe the release as done and keep the roll-out.
+  - The command that links the blind-read skill failed without a
+    `~/.claude/skills` folder and, with a link already there, put a second
+    link inside the linked folder. It now makes the folder and does nothing
+    when a link exists.
+  - The guide said a project has nothing else to do, while it corrects a
+    link that lint now reports. The search for the one project-specific
+    step missed a single-quoted id and markup outside `docs/`; it searches
+    the whole project now.
+  - The notes said a name that is not UTF-8 stopped the build and lint; it
+    stopped `publish` too. They left out the caption that may say panels
+    differ, the logarithmic axis, the smoothed curve, the exploratory
+    exception, the note under `lint --built`, and that lint now needs
+    Mistune. All are in the notes now.
+- Not checked by the review: the rendering of the toolbar label and of a
+  listed `<figure>` in a browser, and how a runtime follows the links
+  inside the skill through a symlink.
+- Changed for the release: `VERSION`, the
+  [release notes](topics/releases/releases.md#650--result-figures-and-a-figure-plan-marks-on-listed-pages-one-reader-of-headings),
+  the sentence in the version rule, New in 6.5.0 with the tag in the
+  guide's commands, and the version in `README.md`, `KIT_INDEX.md` and
+  `KIT_CONTEXT.md`. The dependency files are unchanged since 6.4.0.
+- Checks: `tests/run_checks.sh` with the browser suites passed on the
+  release commit before the review, exit 0, nothing skipped. The review's
+  fixes changed text only; the full script ran again on the final commit
+  before the push, and its result and the deployment are recorded with the
+  entry that follows the release.
+
 ## 2026-12-01 — The kit's pages follow the rule sections changed since 6.4.0
 
 - Before a tag, `lint --since v6.4.0` names the rule sections that changed
