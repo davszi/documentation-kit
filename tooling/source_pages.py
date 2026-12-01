@@ -519,11 +519,12 @@ ADMITTED_VALUES: dict[tuple[str, str], frozenset[str]] = {("span", "class"): fro
 # its scripts read, which an element's id or name would define. A listed file
 # gives none of them to an element, in any letter case, so its content cannot
 # stand in for a part of the kit. tests/test_listed_html.py keeps the list
-# complete against the shell and the components.
+# complete: it fails when an id that theme/ writes or looks up, by
+# getElementById, a selector string or a stylesheet rule, is missing here.
 KIT_IDS = frozenset({
     "backdrop", "menu", "sidebar", "toc", "top", "repo-tree-label", "chapter-reader", "reader-chapter-list",
     "plot-toggle-labels", "page-lock", "page-lock-data", "page-lock-form", "page-lock-keys", "page-lock-message",
-    "page-lock-password", "page-lock-remember", "page-lock-status",
+    "page-lock-password", "page-lock-remember", "page-lock-status", "width-sampling-comparison",
     "docsreferencetree", "docslockedreferencetree", "figtoggles", "module", "lb-how",
 })
 _VOID = frozenset({"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track",

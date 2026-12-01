@@ -237,21 +237,35 @@ class Addresses(unittest.TestCase):
             self.assertEqual(browser_address(value), expected, repr(value))
 
 
+HEX_COLOR = re.compile(r'[0-9A-Fa-f]{3,8}')
+
+
 class KitIds(unittest.TestCase):
     def test_kit_ids_cover_the_ids_the_shell_and_components_use(self):
+        # Every id the shell and the components write or look up, by getElementById, a selector
+        # string or a stylesheet rule, must be in KIT_IDS; a component that gains an id fails here.
         used = {TREE_LABEL_ID}
-        components = KIT / 'theme/components'
-        for path in components.glob('*.html'):
-            used |= set(re.findall(r'\bid="([A-Za-z][\w-]*)"', path.read_text()))
+        theme = [path for path in (KIT / 'theme').rglob('*') if 'vendor' not in path.parts]
+        for path in theme:
+            if path.suffix == '.html':
+                used |= set(re.findall(r'\bid="([A-Za-z][\w-]*)"', path.read_text()))
+            elif path.suffix == '.css':
+                text = re.sub(r'/\*.*?\*/', '', path.read_text(), flags=re.S)
+                while (bare := re.sub(r'\{[^{}]*\}', '', text)) != text:
+                    text = bare  # what is left are selectors and at-rule preludes
+                used |= {name for name in re.findall(r'#([A-Za-z][\w-]*)', text) if not HEX_COLOR.fullmatch(name)}
         # Globals the kit's scripts define or read by name, which an element's id would define first.
         globals_ = set()
         python = {path: path.read_text() for path in (KIT / 'tooling').glob('*.py')}
         constants = dict(re.findall(r'^([A-Z_]+)\s*=\s*[\'"]([^\'"]+)[\'"]', '\n'.join(python.values()), re.M))
         for text in python.values():
             globals_ |= {constants[name] for name in re.findall(r'window\.\{([A-Z_]+)\}\s*=', text)}
-        for path in components.glob('*.js'):
+        for path in (path for path in theme if path.suffix == '.js'):
             text = path.read_text()
             used |= set(re.findall(r'getElementById\(\s*[\'"]([^\'"]+)[\'"]', text))
+            for _, selector in re.findall(r'\b(?:querySelector(?:All)?|closest|matches)\(\s*([\'"`])(.*?)\1', text):
+                used |= set(re.findall(r'#([A-Za-z][\w-]*)', selector))
+                used |= set(re.findall(r'\[(?:id|name)\s*=\s*\\?[\'"]?([A-Za-z][\w-]*)', selector))
             used |= set(re.findall(r'\.id\s*=\s*[\'"]([^\'"]+)[\'"]', text))
             named = dict(re.findall(r'\bvar\s+([A-Z_]+)\s*=\s*[\'"]([^\'"]+)[\'"]', text))
             globals_ |= {named.get(name, name) for name in re.findall(r'window\[\s*([A-Z_]+)\s*\]', text)}
