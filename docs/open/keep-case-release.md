@@ -12,22 +12,42 @@ when the last one goes.
   headline it repeats. The
   [worklog entry of 2026-12-01](../KIT_WORKLOG.md#2026-12-01--the-keep-case-mark-works-on-listed-pages-and-in-the-reader-toolbar)
   holds the change, the checks and the review.
-- On 2026-12-01 the commit is local: not pushed, in no release. The current
+- On 2026-12-01 the commit is local: not pushed, in no release. Later
+  local commits of that day, listed in the release item below, wait with
+  it. The current
   release is 6.4.0, and every consuming project pins it.
 
 ## Open, each on the owner's word
 
-- **Push and release.** Release the commit as 6.4.1. It is a patch release
-  under [what a version number promises](../topics/releases/releases.md#what-a-version-number-promises):
+- **Push and release.** Release the local commits as 6.5.0, provisionally:
+  the owner said on 2026-12-01 "we can do 6,5 but we'll see", so the number
+  is decided at the release. The commit `96aaa13` alone was a patch for
+  6.4.1 under
+  [what a version number promises](../topics/releases/releases.md#what-a-version-number-promises):
   6.4.0 said marked text keeps its letters on every page, which did not hold
-  on listed pages and in the toolbar label, and a project needs no migration
-  step. The release commit follows the one of 6.4.0: the version in
-  `VERSION`, `README.md`, `docs/KIT_CONTEXT.md`, `docs/KIT_INDEX.md`,
-  `docs/KIT_CAPABILITY_MAP.md` and the two site rules that name it, the
-  release notes and the migration guide. Run `tests/run_checks.sh` on the
-  release commit before the push, then tag `v6.4.1`.
+  on listed pages and in the toolbar label. The release now also carries new
+  behaviour: listed pages keep `<figure>` and `<figcaption>` (`e92ab98`),
+  tracked file names that are not UTF-8 no longer stop the build
+  (`5d7b733`), and the chapter reader no longer sets `aria-level="5"` on
+  `#width-sampling-comparison .case h3`, a line that named one project's
+  figure (see the
+  [worklog entry of 2026-12-01](../KIT_WORKLOG.md#2026-12-01--the-chapter-reader-no-longer-sets-one-projects-heading-level)).
+  The release notes and the migration guide must name that removal, because a
+  project that relied on the line loses the heading level unless its own
+  markup carries it. The release commit follows the one of 6.4.0: the
+  version in `VERSION`, `README.md`, `docs/KIT_CONTEXT.md`,
+  `docs/KIT_INDEX.md`, `docs/KIT_CAPABILITY_MAP.md` and the two site rules
+  that name it, the release notes and the migration guide. Run
+  `tests/run_checks.sh` on the release commit before the push, then tag
+  `v6.5.0` (or `v6.4.1` if the owner keeps the patch number).
 - **Roll-out to the four consuming projects**, after the release:
-  - Move each project's pin to `v6.4.1` and run its check.
+  - Move each project's pin to the release and run its check.
+  - ADP, whose Norisring width-sampling figure the removed reader line
+    served, sets `aria-level="5"` on those case headings in its own
+    template since its local commit of 2026-12-01, which the worklog entry
+    linked above names. ADP needs that commit before, or with, the move of
+    its pin to the release that drops the kit line; otherwise the twelve
+    headings lose their level for screen readers.
   - Mark the units that the projects could not mark under 6.4.0, because
     they stand on listed pages: 30 table header cells in one project and 2
     spots in another. Each project's open-work record names its spots.

@@ -211,7 +211,6 @@ document.addEventListener('DOMContentLoaded', () => {
         paragraph.classList.add('fold-equation'); paragraph.dataset.readerHorizontal = '';
         paragraph.setAttribute('tabindex', '0'); paragraph.setAttribute('role', 'region'); paragraph.setAttribute('aria-label', 'Display equation');
       });
-      panel.querySelectorAll('#width-sampling-comparison .case h3').forEach(heading => heading.setAttribute('aria-level', '5'));
     });
     body.querySelectorAll('p').forEach(paragraph => {
       if (!/^\s*\$\$[\s\S]*\$\$\s*$/.test(paragraph.textContent) && !paragraph.querySelector('.katex-display')) return;

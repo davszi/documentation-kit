@@ -2,6 +2,32 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-12-01 — The chapter reader no longer sets one project's heading level
+
+- `theme/components/chapter-reader.js` set `aria-level="5"` on every
+  `#width-sampling-comparison .case h3` when a chapter opened. The line
+  served one figure of ADP (its Norisring width-sampling comparison) and
+  had been in the kit since its first commit `ffa232a`, which was taken
+  from ADP. The `KitIds` test found the id on 2026-12-01 (`9f76a95`, entry
+  below) and the question went to the owner. His decision: "Move it to
+  ADP". Shared code should not name one project's ids, and the heading
+  level belongs to the markup that writes the headings.
+- ADP's commit `118a5875` (local, not pushed) writes `aria-level="5"` on
+  the 12 case headings in its figure template and regenerated fragment.
+  It landed first, so the headings never lose their level. The kit now
+  drops the line and `width-sampling-comparison` from `KIT_IDS` in
+  `tooling/source_pages.py`; no file of `theme/` looks the id up any more.
+- A project that relied on the line keeps the heading level only through
+  its own markup. ADP needs its commit before, or with, the move of its pin
+  to the release that drops the line. The release is provisionally 6.5.0
+  instead of 6.4.1, as the owner said ("we can do 6,5 but we'll see"),
+  because it now carries new behaviour: `<figure>` and `<figcaption>` on
+  listed pages, file names that are not UTF-8, and this removal.
+  [Release and roll-out](open/keep-case-release.md) holds both points.
+- Checks: `DOCS_PYTHON=.build/docs-env/bin/python DOCS_NODE=/usr/bin/node
+  bash tests/run_checks.sh` on the final state, browser suites included;
+  its exit code is in the commit that lands this.
+
 ## 2026-12-01 — Four points known open after 5.0.0 are closed; not released
 
 - Asked "see what u can do on the known open", the owner left out the

@@ -539,7 +539,7 @@ ADMITTED_VALUES: dict[tuple[str, str], frozenset[str]] = {("span", "class"): fro
 KIT_IDS = frozenset({
     "backdrop", "menu", "sidebar", "toc", "top", "repo-tree-label", "chapter-reader", "reader-chapter-list",
     "plot-toggle-labels", "page-lock", "page-lock-data", "page-lock-form", "page-lock-keys", "page-lock-message",
-    "page-lock-password", "page-lock-remember", "page-lock-status", "width-sampling-comparison",
+    "page-lock-password", "page-lock-remember", "page-lock-status",
     "docsreferencetree", "docslockedreferencetree", "figtoggles", "module", "lb-how",
 })
 _VOID = frozenset({"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track",
