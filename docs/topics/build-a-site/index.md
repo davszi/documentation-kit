@@ -464,7 +464,7 @@ which is what the [browser check](validation.html#reusable-browser-checks) reads
 </div>
 <div id="view-markdown" data-panel="markdown">
 
-```markdown source=rules/experiments/workflow.md#L39-L41
+```markdown source=rules/experiments/workflow.md#L40-L42
 - A **qualification** gives a pass, fail or inconclusive verdict on a named
   system, build or model: platform qualification, a benchmark contract, a
   parity check, model release evaluation.

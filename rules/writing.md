@@ -8,7 +8,7 @@ Read the focused guide for each kind of page content you change. This file is on
 |---|---|
 | [Page design and review](writing/pages.md) | Page design, project-owned homepages, build-sheet pages, slide faces, completion and review |
 | [Explanations and reading layers](writing/explanations.md) | Story and reading layers |
-| [Figures, comparisons and access](writing/figures.md) | Figures and comparisons, interaction and access, run visuals and experiment lifecycle |
+| [Figures, comparisons and access](writing/figures.md) | Figures and comparisons, result figures, interaction and access, run visuals and experiment lifecycle |
 | [Mathematical explanation](writing/math.md) | Building formulas, notation and rendering |
 | [Code excerpts and diagrams](writing/code.md) | Verified excerpts and data-backed diagrams |
 

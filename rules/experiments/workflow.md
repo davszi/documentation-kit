@@ -14,10 +14,11 @@ Read first. These limits never waive the required content.
 - Before adding a run, check, document or gate, name the decision it changes
   and the error it would catch. If you cannot, do not add it.
 - Add no registries, receipts, templates, approval steps, audit files or status
-  boards beyond the running total unless the project asks.
-- Import no other field's methods (preregistration, ablation grids,
-  [learned-model practices](#learned-or-fitted-models-only)) unless the results
-  depend on them.
+  boards beyond the running total and the
+  [figure plan](#plan-the-figures-first) unless the project asks.
+- Import no other field's methods (preregistration beyond the figure plan,
+  ablation grids, [learned-model practices](#learned-or-fitted-models-only))
+  unless the results depend on them.
 - Agree the budget (time, compute, files) and when to change approach first.
   Ask before exceeding it or widening the question.
 - There is no quota. Do more only when an open question matters to the next
@@ -71,8 +72,8 @@ repeating runs does not repair leakage.
 ## Required content
 
 Every experiment, exploratory included, states before running its question and
-measured motivation, kind, the decision it informs, baseline, budget and
-stopping condition. A confirmatory investigation or qualification also fixes
+measured motivation, kind, the decision it informs, baseline, budget,
+stopping condition and [planned figures](#plan-the-figures-first). A confirmatory investigation or qualification also fixes
 its bar or expected observation, tolerances, workload, analysis and what counts
 as failure or inconclusive.
 
@@ -86,6 +87,28 @@ A failed bar is [never lowered](verification.md#respond-to-changes-and-failures)
 The run output behind the reported results is
 [tracked in the experiment directory](../records.md#numbers-and-staleness)
 before completion is reported.
+
+## Plan the figures first
+
+A figure chosen after the results shows what its author already believes.
+Before running, the plan names each
+[result figure](../writing/figures.md#result-figures) it expects:
+
+- the question the figure answers, and the metric with its unit;
+- what is compared with what, and how the baseline is set up and tuned
+  compared with the method;
+- which runs, seeds and cases it shows;
+- the aggregate, its spread and the axis: from zero, or cut and why.
+
+An exploratory experiment that cannot name its figures yet plans none. Its
+figures are then made after the results and say so.
+
+After the results, a planned figure is drawn as planned, and the record says
+why when one is dropped. A figure added or changed after the results is
+allowed. The record, and the caption on a page that shows it, say "made after
+the results", and the record gives the reason. A figure drawn later from saved
+results, for example by a page author, has no plan and carries the same
+words.
 
 ## Show the total
 

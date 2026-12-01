@@ -24,6 +24,21 @@ Review every visual change by eye before reporting it done. Capture each element
 
 For local review, follow [local review and browser access](#local-review-and-browser-access), using `.build/docs/` and `/html/<slug>.html`. Follow the [publishing gate](publication.md#publishing-gate) before deployment.
 
+## Blind read of a result figure
+
+The author of a [result figure](../writing/figures.md#result-figures) knows what
+it should show and reads that into it. In a blind read, a reader who does not
+know the claim says what the figure shows, and that answer is compared with
+the record's numbers. The [blind-read skill](../../skills/blind-read/SKILL.md)
+holds the steps, for one figure or for the result figures of one or more
+chapters.
+
+A blind read is optional and runs only on the person's word. An agent that
+judges that a figure could overstate its data offers one: it names the
+figures, the reason and how many readers would start. It never starts one
+unasked, and a yes covers the figures that the offer named. A pass is no
+proof, and it does not replace the person's own look.
+
 ## Reviewing a page against its rules
 
 Rules change and the pages that explain them stay behind unless someone looks. Lint helps to find them: it notes a changed record section with the pages that link it, a changed section that no page links although a page explains the record, which means it links two or more of its other sections, and a numbered figure the text never cites. The figure note reads the page's own source: a figure counts as cited when the same page links its id, so a figure inside an included fragment is not seen, and a mention such as "Figure 3" without a link does not count. `lint --since <tag>` lists them for everything since a release.

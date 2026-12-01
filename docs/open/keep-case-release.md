@@ -32,6 +32,12 @@ when the last one goes.
   `#width-sampling-comparison .case h3`, a line that named one project's
   figure (see the
   [worklog entry of 2026-12-01](../KIT_WORKLOG.md#2026-12-01--the-chapter-reader-no-longer-sets-one-projects-heading-level)).
+  It also carries new rules: result figures, the figure plan of an
+  experiment and the optional blind-read skill (see the
+  [worklog entry of 2026-12-01](../KIT_WORKLOG.md#2026-12-01--result-figures-the-figure-plan-and-the-blind-read-skill-not-released)).
+  The kit's own pages for those rule sections follow in the same release,
+  and the migration guide says that a project links
+  `skills/blind-read` into its runtime's skills folder to use the command.
   The release notes and the migration guide must name that removal, because a
   project that relied on the line loses the heading level unless its own
   markup carries it. The release commit follows the one of 6.4.0: the

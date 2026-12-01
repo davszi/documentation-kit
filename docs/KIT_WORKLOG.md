@@ -2,6 +2,69 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-12-01 — Result figures, the figure plan and the blind-read skill; not released
+
+- The owner on what he saw in the consuming projects, most in adaptation:
+  "the agents trick themselves and me with badly made figures". The figure
+  rules made a telling plot a completion gate and said nothing on its
+  honesty beyond matched scales in a comparison. He asked for "a proposal
+  for rules + figureplan + blind read" and settled its points one by one;
+  the hash is assigned by the landing commit.
+- **Result figures**, a new section of
+  [figures, comparisons and access](../rules/writing/figures.md#result-figures).
+  A figure that shows measured values shows every run, single values while
+  a group holds fewer than 10, a named spread, a bar from zero, a cut axis
+  with its values in the caption, one scale across compared panels, raw
+  values behind a smoothed curve, and a claim that quotes the record. The
+  name is the owner's choice: "result figure".
+- **Plan the figures first**, a new section of the
+  [experiment workflow](../rules/experiments/workflow.md#plan-the-figures-first).
+  The plan names each result figure before the run; a figure added or
+  changed afterwards says "made after the results" in the record and in its
+  caption. An exploratory experiment that cannot name its figures plans
+  none; the owner chose that over one line for each figure ("replace it").
+  "Keep experiments small" forbade preregistration and added steps; it now
+  excepts the figure plan by name.
+- **Blind read**, a short section of
+  [site validation](../rules/site/validation.md#blind-read-of-a-result-figure)
+  and the steps in `skills/blind-read/SKILL.md`, the kit's first skill. The
+  owner: "the blind read i wanna make into an optional skill i can use on
+  one or capters in a batch and agents can offer it if they think itsn
+  eeded but never exectue it without me approving it". The skill sets
+  `disable-model-invocation: true`, which keeps Claude Code from starting
+  it; the rule text is the guard in other runtimes.
+- Sources read in full by a fetching agent: Rougier and others, "Ten Simple
+  Rules for Better Figures", rule 7; Weissgerber and others, "Beyond Bar
+  and Line Graphs"; Panda 2026, "Making AI Agents Evaluate Misleading
+  Charts without Nudging" (one agent, ten charts, no statistics). Known
+  from search summaries only: Agarwal and others 2021 on runs and
+  intervals, Luo and others 2025 on research agents, and the literature on
+  preregistration. Three values are the assistant's and rest on no source:
+  the threshold of 10 values, "about a tenth" for a number estimated from
+  positions, and the words "made after the results" in the caption.
+- Test on the owner's word ("test it first"), by hand, on two figures of
+  adaptation's v3 results page, one reader each (Opus, medium effort):
+  - Figure R17, ridge against the networks: the reader's counts equal the
+    record's, and its estimates of the ridge error lie within 5 % of it.
+    Two defects under the new rules: no spread and no number of draws.
+  - Figure R13, averaged budget curves: on steps the reading fits the
+    record (ratio 0.2049). On observations the reader concluded "4x fewer",
+    where the record gives a ratio of 0.3878 and no saving in 107 of 240
+    cases. Three defects: each panel has its own scale unsaid, no number of
+    values, no spread.
+  - Each reader took about 20 s for the first question and 60 to 75 s for
+    the second, and reported about 57,000 and 61,000 tokens for both.
+  - The test changed five points of the skill's steps: a file name that
+    tells nothing, `unclip` and the figure's anchor, labelled against
+    estimated numbers, a result for each claim beside a list of defects,
+    and the reader's other remarks kept apart.
+- Not tested: the installed skill and its command; a second reader on the
+  same figure; step 8, which writes the answers into the record. Nothing
+  in adaptation was changed, and its Figure R13 is not fixed.
+- Owed with the release: the kit's own pages for the changed rule sections,
+  which `lint --since` notes.
+- Checks: build and strict lint of the kit's site.
+
 ## 2026-12-01 — The chapter reader no longer sets one project's heading level
 
 - `theme/components/chapter-reader.js` set `aria-level="5"` on every

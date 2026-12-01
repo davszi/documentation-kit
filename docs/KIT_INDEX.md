@@ -15,7 +15,7 @@ commands. [README](../README.md) owns consumer setup and upgrades.
 
 ## Experiments
 
-- [Experiment workflow](../rules/experiments/workflow.md): keeping experiments small, investigations and qualifications, baselines, stopping and required content; final runs only for learned or fitted models.
+- [Experiment workflow](../rules/experiments/workflow.md): keeping experiments small, investigations and qualifications, baselines, stopping, required content and the figure plan; final runs only for learned or fitted models.
 - [Proportionate verification](../rules/experiments/verification.md): evidence gaps, application logic, numerical correctness and regression gates.
 
 Projects keep concrete questions, recipes, decisions and accepted execution

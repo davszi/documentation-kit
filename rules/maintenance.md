@@ -7,7 +7,7 @@ Read the focused guide for the action you are taking. This file is only their in
 | Guide | Owns |
 |---|---|
 | [Site tooling and authoring](site/authoring.md) | Tooling and ownership, authoring paths, registered source pages, generated figures, slide faces and decks |
-| [Site validation and browser checks](site/validation.md) | Validation and review, local review and browser access, reusable browser checks |
+| [Site validation and browser checks](site/validation.md) | Validation and review, blind read of a result figure, local review and browser access, reusable browser checks |
 | [Site resources and evidence](site/resources.md) | Resource closure and evidence |
 | [Publication export](site/publication.md) | Publishing gate, configured publication, exporting into an existing publication |
 | [Shared reader and interactions](site/reader.md) | Shared reading layout, extending reading layers, maintaining shared interactions |
