@@ -261,11 +261,36 @@ def built_record(repo: Path) -> dict:
     return record
 
 
+def git_listed_paths(repo: Path, *options: str) -> frozenset[Path]:
+    """The files `git ls-files -z <options>` names; a name that is not UTF-8 is kept as the system reads it.
+
+    Every place that reads Git's file list goes through here, so that such a name never stops a run.
+    `os.fsdecode` keeps its bytes as surrogates: the path opens, and a check that only takes names it
+    can print skips it with `printable_name`. Raises `subprocess.CalledProcessError` outside a Git checkout.
+    """
+    result = subprocess.run(["git", "ls-files", "-z", *options], cwd=repo, capture_output=True, check=True)
+    return frozenset(repo / os.fsdecode(path) for path in result.stdout.split(b"\0") if path)
+
+
+def printable_name(path: Path, repo: Path) -> str | None:
+    """The repository-relative name of a listed path, or None when the name is not UTF-8."""
+    name = path.relative_to(repo).as_posix()
+    try:
+        name.encode()
+    except UnicodeEncodeError:
+        return None
+    return name
+
+
+def shown_name(path: Path, repo: Path) -> str:
+    """The repository-relative name of a listed path for a message; bytes that are not UTF-8 show as `\\xff`."""
+    name = path.relative_to(repo).as_posix()
+    return name.encode(errors="surrogateescape").decode(errors="backslashreplace")
+
+
 def untracked_paths(repo: Path) -> frozenset[Path]:
     """Every file in the project that Git neither tracks nor ignores."""
-    result = subprocess.run(["git", "ls-files", "-z", "--others", "--exclude-standard"], cwd=repo,
-                            capture_output=True, check=True)
-    return frozenset(repo / os.fsdecode(path) for path in result.stdout.split(b"\0") if path)
+    return git_listed_paths(repo, "--others", "--exclude-standard")
 
 
 def tracked_paths(repo: Path) -> frozenset[Path]:
@@ -274,8 +299,7 @@ def tracked_paths(repo: Path) -> frozenset[Path]:
     A draft run also takes the files Git does not track yet, so that a change can be built and read
     before it is committed. Ignored files stay out. `check` and `publish` never run as a draft.
     """
-    result = subprocess.run(["git", "ls-files", "-z"], cwd=repo, capture_output=True, check=True)
-    tracked = frozenset(repo / os.fsdecode(path) for path in result.stdout.split(b"\0") if path)
+    tracked = git_listed_paths(repo)
     return tracked | untracked_paths(repo) if is_draft() else tracked
 
 

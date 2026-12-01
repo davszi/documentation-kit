@@ -97,6 +97,9 @@ def main():
     if not (project / 'docs/site/site.toml').is_file():
         parser.error(f'No docs/site/site.toml under {project}; use init for a new project.')
     env = dict(os.environ, DOCSITE_PROJECT_ROOT=str(project))
+    # A file name that is not UTF-8 reaches a message as a lone surrogate; printing it as an escape keeps
+    # it from stopping the run. A setting in the shell is kept.
+    env.setdefault('PYTHONIOENCODING', ':backslashreplace')
     # Only build --draft and lint --draft read untracked files. A variable left in the shell never makes
     # check, publish or slides a draft.
     env.pop('DOCSITE_DRAFT', None)

@@ -24,10 +24,12 @@ so they match no text, and such a project needs its own ledger check instead.
 from __future__ import annotations
 
 import re
+import subprocess
 import tomllib
 from pathlib import Path
 
-from record_changes import PAGE_END, _chapter_at, _chapter_index, _git, masked, page_links, source_routes, topic_pages
+from page_source import git_listed_paths
+from record_changes import PAGE_END, _chapter_at, _chapter_index, masked, page_links, source_routes, topic_pages
 
 # The atomic group keeps a number whole: "2.5x" is no number at all, not a "2".
 NUMBER_RE = re.compile(r"(?<![\w.,#/-])(?>\d[\d,]*(?:\.\d+)?)(?![\w/-])")
@@ -81,10 +83,9 @@ def shown_numbers(text: str) -> list[tuple[int, str]]:
 
 def _records(root: Path) -> set[str]:
     """Markdown files of the project other than topic pages."""
-    listed = _git(root, "ls-files", "-z", "--", "*.md")
-    if listed is not None and listed.returncode == 0:
-        names = [name for name in listed.stdout.split("\0") if name]
-    else:
+    try:
+        names = [path.relative_to(root).as_posix() for path in git_listed_paths(root, "--", "*.md")]
+    except (OSError, subprocess.CalledProcessError):
         skip = {".git", ".build", ".docs-kit", "node_modules"}
         names = [path.relative_to(root).as_posix() for path in root.rglob("*.md")
                  if not skip & set(path.relative_to(root).parts)]

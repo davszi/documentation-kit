@@ -504,7 +504,10 @@ lint prints each case as a note, which never fails, not even under `--strict`:
   Markdown links, so no script runs and nothing loads from outside the bundle;
 - a file without a level-one heading takes its file name, without `.md`, as
   title;
-- bytes that are not UTF-8 show as the replacement character.
+- bytes that are not UTF-8 show as the replacement character;
+- a file whose name is not UTF-8 is not listed, since no address can carry
+  it; lint notes it. Other tracked files with such names never stop `build`,
+  `lint` or `publish`.
 
 Registered pages keep their strictness. They and topic pages are not
 filtered: the promise about raw HTML covers automatically listed files only.

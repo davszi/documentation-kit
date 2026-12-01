@@ -17,6 +17,7 @@ import codecs
 import posixpath
 import re
 import subprocess
+import sys
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -53,8 +54,9 @@ class RecordLink:
 # ------------------------------------------------------------------ Git
 def _git(root: Path, *args: str) -> subprocess.CompletedProcess | None:
     try:
-        return subprocess.run(["git", "-C", str(root), "-c", "core.quotepath=off", *args],
-                              capture_output=True, text=True)
+        # Read as os.fsdecode reads a file name, so that a name or line that is not UTF-8 never stops a run.
+        return subprocess.run(["git", "-C", str(root), "-c", "core.quotepath=off", *args], capture_output=True,
+                              encoding=sys.getfilesystemencoding(), errors=sys.getfilesystemencodeerrors())
     except OSError:
         return None
 

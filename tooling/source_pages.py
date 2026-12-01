@@ -35,7 +35,7 @@ import re
 from urllib.parse import quote, unquote, urlsplit
 
 from page_source import (LAST_ID_SUFFIX, REMOVED_GUIDE_NOTE, REMOVED_GUIDE_PROBLEM, TITLE_HEADING, markdown_headings,
-                         removed_kit_guide)
+                         printable_name, removed_kit_guide, shown_name)
 from topic_structure import is_topic_page, topic_group_folders
 from worklog_entries import HTML_HEADING, unchecked_spans, within
 
@@ -223,7 +223,11 @@ def automatic_pages(site: dict, root: Path, tracked: frozenset[Path], explicit: 
     for path in sorted(tracked):
         if path.suffix != ".md" or not path.is_relative_to(root):
             continue
-        source = path.relative_to(root).as_posix()
+        source = printable_name(path, root)
+        if source is None:
+            # No page address or link can carry such a name; the note shows its bytes.
+            notes.append(f"{shown_name(path, root)}: the file name is not valid UTF-8; the file is not listed")
+            continue
         homes = [entry for entry in roots if source == entry or source.startswith(entry + "/")]
         if source in registered:
             used.update(homes)  # the entry has a page, through its table

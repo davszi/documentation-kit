@@ -45,7 +45,7 @@ private_prefixes = ["configs/"]
         return path
 
     def publish(self):
-        with patch('publication.subprocess.check_output', return_value='\0'.join(self.tracked) + '\0'), \
+        with patch('publication.git_listed_paths', lambda root: frozenset(root / name for name in self.tracked)), \
              patch('publication.subprocess.run') as build, contextlib.redirect_stdout(io.StringIO()) as out:
             publish_project(self.root, self.output, kit=self.kit)
             build.assert_called_once()

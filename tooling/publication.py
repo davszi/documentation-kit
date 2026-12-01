@@ -31,7 +31,7 @@ from urllib.parse import unquote, urlsplit
 
 from chapter_layout import Structure
 from page_lock import prepare_lock
-from page_source import BUILT_RECORD, built_record
+from page_source import BUILT_RECORD, built_record, git_listed_paths, printable_name
 
 
 # Applied only to an actual opening tag found by Structure, never page text.
@@ -289,7 +289,8 @@ def publish_project(root: Path, destination: Path, *, kit: Path, plain_copy: Pat
     pages = [_name(page) for page in options.get('pages', [])]
     suffixes = tuple(options.get('private_suffixes', []))
     prefixes = tuple(options.get('private_prefixes', []))
-    tracked = set(filter(None, subprocess.check_output(['git', 'ls-files', '-z'], cwd=root, text=True).split('\0')))
+    # A name that is not UTF-8 matches no setting and stays out; publication never runs as a draft.
+    tracked = {name for path in git_listed_paths(root) if (name := printable_name(path, root)) is not None}
 
     def source(name):
         path = _contained(root, name)

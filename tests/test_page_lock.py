@@ -26,6 +26,13 @@ from page_lock import (ITERATIONS, PASSWORD_VARIABLES, PageLock, derive_key, der
 import page_lock_fixture
 from source_tree import TreeFile, tree_html, tree_script
 
+
+def quiet(run):
+    """`subprocess.run` with the build's output silenced. The patch replaces `subprocess.run` for every module, so a
+    call that captures its output, such as the listing of Git's files, is passed on as it is."""
+    return lambda *a, **k: run(*a, **k) if k.get('capture_output') else run(*a, **{'stdout': subprocess.DEVNULL, **k})
+
+
 try:
     from cryptography.exceptions import InvalidTag
 except ImportError:  # the lock is optional; its dependency may be absent
@@ -757,7 +764,7 @@ class PublishWithLock(unittest.TestCase):
         out = self.folder / 'plain-site'
         run = subprocess.run
         with patch('publication.prepare_lock', return_value=None), \
-             patch('publication.subprocess.run', lambda *a, **k: run(*a, **{'stdout': subprocess.DEVNULL, **k})), \
+             patch('publication.subprocess.run', quiet(run)), \
              patch.dict(os.environ), contextlib.redirect_stdout(io.StringIO()):
             os.environ.pop('GITHUB_SHA', None)  # the fixture's own publish ignores it too
             publish_project(project, out, kit=page_lock_fixture.KIT)
@@ -910,7 +917,7 @@ class PublishWithLock(unittest.TestCase):
                     raise problem
                 return rename(path, target)
 
-            with patch('publication.subprocess.run', lambda *a, **k: run(*a, **{'stdout': subprocess.DEVNULL, **k})), \
+            with patch('publication.subprocess.run', quiet(run)), \
                  patch.object(Path, 'rename', failing), \
                  patch.dict(os.environ, environment()), contextlib.redirect_stdout(io.StringIO()):
                 with self.assertRaises(type(problem)):
@@ -924,7 +931,7 @@ class PublishWithLock(unittest.TestCase):
         from publication import publish_project
         run = subprocess.run
         with patch('page_lock.PageLock.apply', side_effect=ValueError('could not open guide.html again')), \
-             patch('publication.subprocess.run', lambda *a, **k: run(*a, **{'stdout': subprocess.DEVNULL, **k})), \
+             patch('publication.subprocess.run', quiet(run)), \
              patch.dict(os.environ, environment()), contextlib.redirect_stdout(io.StringIO()):
             with self.assertRaisesRegex(ValueError, 'could not open guide.html again'):
                 publish_project(project, out, kit=page_lock_fixture.KIT, plain_copy=copy)

@@ -30,6 +30,8 @@ import urllib.parse
 import tomllib
 from pathlib import Path, PurePosixPath
 
+from page_source import git_listed_paths, printable_name
+
 DEFAULT_MAP = "docs/CAPABILITY_MAP.md"
 HEADER = ("need", "code", "state", "imported by")
 STATES = ("exists", "partly", "missing")
@@ -91,25 +93,25 @@ def site_settings(root: Path) -> dict | None:
 
 
 # ---------------------------------------------------------------- repository
+def _listed_names(root: Path, *options: str) -> list[str]:
+    # A file whose name is not UTF-8 is no tooling entry and no importable module, so it is skipped.
+    return sorted(name for path in git_listed_paths(root, *options)
+                  if (name := printable_name(path, root)) is not None)
+
+
 def tracked_files(root: Path) -> list[str]:
-    result = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True)
-    if result.returncode != 0:
-        raise ValueError("the capability map check needs a Git checkout; git ls-files failed")
-    return sorted(set(filter(None, result.stdout.decode().split("\0"))))
+    try:
+        return _listed_names(root)
+    except (OSError, subprocess.CalledProcessError):
+        raise ValueError("the capability map check needs a Git checkout; git ls-files failed") from None
 
 
 def untracked_files(root: Path) -> list[str]:
     """Files Git does not track and does not ignore: what the next `git add` would take."""
-    result = subprocess.run(["git", "ls-files", "-z", "--others", "--exclude-standard"], cwd=root, capture_output=True)
-    if result.returncode != 0:
+    try:
+        return _listed_names(root, "--others", "--exclude-standard")
+    except (OSError, subprocess.CalledProcessError):
         return []
-    names = set()
-    for raw in filter(None, result.stdout.split(b"\0")):
-        try:
-            names.add(raw.decode())
-        except UnicodeDecodeError:
-            continue  # a stray file whose name is not UTF-8 is no tooling entry and no importable module
-    return sorted(names)
 
 
 def _inside(path: str, folder: str) -> bool:
