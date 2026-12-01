@@ -332,6 +332,90 @@ async function referenceTree(page) {
     results.deepLinks = {present: 'evidence', reader: 'locked-detail', scroll: far, tab: 'second-detail'};
     await deep.close();
 
+    // 5b. A saved key opens the page before its lock page has loaded. Step 5 meets that order only when
+    //     the decryption wins the race with the lock page's last resources; here the test holds one image
+    //     of the lock page until the page is decrypted, so the order holds on every run. Written in that
+    //     state, without the wait for the load event, the page sometimes ran none of its scripts in
+    //     Chromium (5.5.1). Held past the lock's three-second limit, the image makes the lock write the
+    //     page while its lock page still loads.
+    const slow = await browser.newContext({viewport: {width: 1400, height: 900}, reducedMotion: 'reduce'});
+    await slow.addInitScript(() => {
+      const decrypt = SubtleCrypto.prototype.decrypt;
+      SubtleCrypto.prototype.decrypt = function (...args) {
+        const result = decrypt.apply(this, args);
+        result.then(() => { window.decryptedAt ??= performance.now(); }, () => {});
+        return result;
+      };
+      // The tab's name records the document state at each replacement and each written page's load event.
+      const open = Document.prototype.open;
+      Document.prototype.open = function (...args) {
+        window.name += document.readyState + ' ';
+        window.replacedAt = performance.now();
+        const result = open.apply(this, args);
+        window.addEventListener('load', () => { window.name += 'loaded '; });
+        return result;
+      };
+      // The image goes in before the lock script starts on DOMContentLoaded, and it delays the load event.
+      document.addEventListener('readystatechange', () => {
+        if (document.readyState !== 'interactive' || !document.getElementById('page-lock')) return;
+        const image = document.createElement('img');
+        image.src = 'held-lock-image.svg';
+        image.alt = '';
+        document.body.append(image);
+      });
+    });
+    const slowPage = watch(await slow.newPage());
+    let held = null;
+    await slowPage.route('**/held-lock-image.svg', async route => {
+      await held;
+      // Firefox cancels the request when the lock replaces its page.
+      await route.fulfill({contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'})
+        .catch(() => {});
+    });
+    const hold = () => { let release; held = new Promise(resolve => { release = resolve; }); return release; };
+    const sinceDecryption = () => slowPage.evaluate(() => window.decryptedAt === undefined ? null : {
+      name: window.name.trim(), title: document.title, decrypted: Math.round(performance.now() - window.decryptedAt),
+      replaced: window.replacedAt === undefined ? null : Math.round(window.replacedAt - window.decryptedAt)});
+    // Polls from Node: a replacement may end the page's script context under a waiting function.
+    const until = async (test, timeout) => {
+      for (const end = Date.now() + timeout; Date.now() < end; await new Promise(resolve => setTimeout(resolve, 50))) {
+        const state = await sinceDecryption().catch(() => null);
+        if (state && test(state)) return state;
+      }
+      throw new Error('timed out: ' + JSON.stringify(await sinceDecryption().catch(() => null)));
+    };
+    await slowPage.goto(url('widgets.html'));
+    await unlockWith(slowPage, general);
+    await waitUnlocked(slowPage);
+    // The order forced: the image is held until one second after the decryption, well above the
+    // milliseconds a replacement takes and well below the lock's limit of three seconds.
+    let release = hold();
+    await slowPage.evaluate(() => { window.name = ''; });
+    await slowPage.goto(url('guide.html#locked-detail'), {waitUntil: 'commit'});
+    const whileHeld = await until(state => state.name !== '' || state.decrypted >= 1000, 10000);
+    release();
+    await waitUnlocked(slowPage);
+    assert.equal(await activeChapter(slowPage), 'locked-detail', 'the written page ran its scripts');
+    const forced = (await slowPage.evaluate(() => window.name)).trim().split(' ');
+    assert.deepEqual({whileHeld: whileHeld.name, replaced: forced}, {whileHeld: '', replaced: ['complete', 'loaded']},
+      'decrypted before its lock page had loaded, the page was replaced only after that load');
+    // The fallback: the image is held past the limit, so the lock writes the page while its lock
+    // page still loads. Its scripts run. Whether the written page gets its load event while the
+    // image is held depends on the engine; it gets one once the image is answered.
+    release = hold();
+    await slowPage.evaluate(() => { window.name = ''; });
+    await slowPage.goto(url('widgets.html#second-detail'), {waitUntil: 'commit'});
+    const fallback = await until(state => state.replaced !== null && state.title !== 'Locked page', 10000);
+    assert.ok(fallback.replaced >= 2900, 'the lock waited for its limit: ' + JSON.stringify(fallback));
+    assert.equal(fallback.name.split(' ')[0], 'interactive', 'the fallback replaced the page while its lock page loaded');
+    await slowPage.locator('.ptab-panel[data-ptab="1"]').waitFor({state: 'visible', timeout: 10000});
+    assert.equal(await slowPage.evaluate(() => typeof window.figToggles), 'object', 'the written page ran its scripts');
+    const loadedWhileHeld = (await sinceDecryption()).name.includes('loaded');
+    release();
+    await slowPage.waitForFunction(() => window.name.includes('loaded'), null, {timeout: 10000});
+    results.lockPageStillLoading = {forced: forced.join(' '), fallbackAfterMs: fallback.replaced, loadedWhileHeld};
+    await slow.close();
+
     // 6. Remember on this device: a new tab opens without asking, also after a new publish with the
     //    same passwords; a session-only tab asks again after that publish; a changed password locks
     //    the remembered reader out too.
