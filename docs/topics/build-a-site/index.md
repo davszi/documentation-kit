@@ -289,7 +289,7 @@ toc = []
 
 [Figure 3](#fig-reader) answers two ways long pages fail readers: the point scrolls away under detail, or a definition disappears while you read its use. One chapter keeps one claim on the stage. **Two chapters** holds a definition beside its use: choose it, press `⌖` on this chapter's strip, then <kbd>→</kbd>. **All chapters** reads as one document, its slide faces hidden until **Slides** shows them. **Presentation** fills the window with each chapter's slide, or with a title card from its headline and lead.
 
-Depth lives in folds that start closed: a switch under Also show opens every fold of its kind, All opens every fold, those of no kind too, a reader's own click on a fold is remembered, and printing opens them all. A `[theme_colors]` table gives the reader a project's own colours; the build refuses colours below 4.5:1 for text or 3:1 for marks ([theme colours](authoring.html#theme-colours)). [Shared reading layout](reader.html#shared-reading-layout) owns all of it.
+Depth lives in folds that start closed: a switch under Also show opens every fold of its kind, All opens every fold, those of no kind too, a reader's own click on a fold is remembered, and printing opens them all. A `[theme_colors]` table gives the reader a project's own colours; the build refuses colours below 4.5:1 for text or 3:1 for marks ([theme colours](authoring.html#theme-colours)). On a build-sheet page headlines are set in capitals; a unit marked `<span class="keep-case">` keeps its small letters there and in the chapter's label on its strip when that label repeats the headline ([build-sheet pages](page-design.html#build-sheet-pages)). [Shared reading layout](reader.html#shared-reading-layout) owns all of it.
 
 <!-- fold: code The settings and fold markers behind it -->
 
@@ -381,7 +381,7 @@ A single scroll is still there as **All chapters**, and print and readers withou
 </ul></div>
 </div>
 
-Flows and diagrams are HTML or SVG in the page source; images are tracked files that the build packages. A claim that needs a figure gets one, drawn from data, code or geometry that exists, never from invented numbers ([figures and comparisons](figures.html#figures-and-comparisons)). In Panel A of [Figure 5](#fig-figure-paths), one run of a script writes the dark file the page shows and a light one for slides and print, and its `--check` runs in the project's checks ([generated figures](authoring.html#generated-figures)). Panel B is a [slide face](page-design.html#slide-faces), written between `<!-- slide -->` and `<!-- /slide -->` at the start of its chapter:
+Flows and diagrams are HTML or SVG in the page source; images are tracked files that the build packages. A claim that needs a figure gets one, drawn from data, code or geometry that exists, never from invented numbers ([figures and comparisons](figures.html#figures-and-comparisons)). A plot of measured values is a [result figure](figures.html#result-figures): it shows every run, draws few values as points, names its spread and starts a bar at zero. In Panel A of [Figure 5](#fig-figure-paths), one run of a script writes the dark file the page shows and a light one for slides and print, and its `--check` runs in the project's checks ([generated figures](authoring.html#generated-figures)). Panel B is a [slide face](page-design.html#slide-faces), written between `<!-- slide -->` and `<!-- /slide -->` at the start of its chapter:
 
 ```bash
 python .docs-kit/docsite.py slides --project . --select build-a-site --out overview
@@ -412,7 +412,7 @@ which is what the [browser check](validation.html#reusable-browser-checks) reads
 
 <div class="bs-grid g2">
 <figure id="fig-listing">
-<svg class="inline-fig" viewBox="0 0 600 470" role="img" aria-label="A tracked Markdown file is listed when it lies under a reference_roots entry, docs by default, and is not inside a submodule, dot-named, a file with +++ frontmatter, a symbolic link or declared private; it then becomes a Reference page at a route from its path, such as docs.x.md.html. Otherwise it is not listed. A [[source_pages]] table that names a file registers it whatever the listing decides, with its own slug, title and pin and strict checks.">
+<svg class="inline-fig" viewBox="0 0 600 500" role="img" aria-label="A tracked Markdown file is listed when it lies under a reference_roots entry, docs by default, and is not inside a submodule, dot-named, a file with +++ frontmatter, a symbolic link, a file whose name is not UTF-8 or declared private; it then becomes a Reference page at a route from its path, such as docs.x.md.html. Otherwise it is not listed. A [[source_pages]] table that names a file registers it whatever the listing decides, with its own slug, title and pin and strict checks.">
 <g font-family="'IBM Plex Sans',system-ui,sans-serif" font-size="26">
 <rect x="150" y="2" width="300" height="48" rx="24" fill="#0f1d22" stroke="#39d2c0" stroke-width="2.5"/>
 <text x="300" y="34" fill="#e6edf3" text-anchor="middle">tracked <tspan font-family="'IBM Plex Mono',ui-monospace,monospace">.md</tspan> file</text>
@@ -426,26 +426,27 @@ which is what the [browser check](validation.html#reusable-browser-checks) reads
 <text x="544" y="114" fill="#a9b4c2" text-anchor="middle">not</text><text x="544" y="146" fill="#a9b4c2" text-anchor="middle">listed</text>
 <path d="M240 164V188" stroke="#a9b4c2" stroke-width="3"/><path d="M240 196l-7-10h14z" fill="#a9b4c2"/>
 <text x="254" y="186" fill="#a9b4c2">yes</text>
-<rect x="48" y="196" width="384" height="116" rx="10" fill="#121a24" stroke="#a9b4c2" stroke-width="2"/>
+<rect x="48" y="196" width="384" height="146" rx="10" fill="#121a24" stroke="#a9b4c2" stroke-width="2"/>
 <text x="64" y="228" fill="#e6edf3">in a submodule, dot-named,</text>
 <text x="64" y="258" fill="#e6edf3"><tspan font-family="'IBM Plex Mono',ui-monospace,monospace">+++</tspan> frontmatter, a symlink,</text>
-<text x="64" y="288" fill="#e6edf3">or declared private?</text>
-<path d="M432 254H480" stroke="#7d8896" stroke-width="3"/><path d="M488 254l-10-7v14z" fill="#7d8896"/>
-<text x="458" y="244" fill="#a9b4c2" text-anchor="middle">yes</text>
-<rect x="490" y="196" width="108" height="116" rx="10" fill="none" stroke="#7d8896" stroke-width="2" stroke-dasharray="7 5"/>
-<text x="544" y="246" fill="#a9b4c2" text-anchor="middle">not</text><text x="544" y="278" fill="#a9b4c2" text-anchor="middle">listed</text>
-<path d="M400 312V350" stroke="#ffa657" stroke-width="3"/><path d="M400 358l-7-10h14z" fill="#ffa657"/>
-<text x="414" y="342" fill="#a9b4c2">no</text>
-<rect x="306" y="360" width="292" height="106" rx="12" fill="#1d1710" stroke="#ffa657" stroke-width="2.5"/>
-<text x="322" y="392" fill="#ffa657" font-weight="600">Reference page</text>
-<text x="322" y="422" fill="#e6edf3">named after its path</text>
-<text x="322" y="452" fill="#e6edf3" font-family="'IBM Plex Mono',ui-monospace,monospace">docs.x.md.html</text>
-<path d="M150 26H18V352" fill="none" stroke="#bc8cff" stroke-width="3"/><path d="M18 360l-7-10h14z" fill="#bc8cff"/>
-<text transform="translate(42 250) rotate(-90)" fill="#bc8cff" text-anchor="middle">a table names it</text>
-<rect x="2" y="360" width="290" height="106" rx="12" fill="#17142a" stroke="#bc8cff" stroke-width="2.5"/>
-<text x="18" y="392" fill="#bc8cff" font-weight="600" font-family="'IBM Plex Mono',ui-monospace,monospace">[[source_pages]]</text>
-<text x="18" y="422" fill="#e6edf3">its own slug, title,</text>
-<text x="18" y="452" fill="#e6edf3">pin; strict checks</text>
+<text x="64" y="288" fill="#e6edf3">a name not in UTF-8,</text>
+<text x="64" y="318" fill="#e6edf3">or declared private?</text>
+<path d="M432 269H480" stroke="#7d8896" stroke-width="3"/><path d="M488 269l-10-7v14z" fill="#7d8896"/>
+<text x="458" y="259" fill="#a9b4c2" text-anchor="middle">yes</text>
+<rect x="490" y="196" width="108" height="146" rx="10" fill="none" stroke="#7d8896" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="544" y="261" fill="#a9b4c2" text-anchor="middle">not</text><text x="544" y="293" fill="#a9b4c2" text-anchor="middle">listed</text>
+<path d="M400 342V380" stroke="#ffa657" stroke-width="3"/><path d="M400 388l-7-10h14z" fill="#ffa657"/>
+<text x="414" y="372" fill="#a9b4c2">no</text>
+<rect x="306" y="390" width="292" height="106" rx="12" fill="#1d1710" stroke="#ffa657" stroke-width="2.5"/>
+<text x="322" y="422" fill="#ffa657" font-weight="600">Reference page</text>
+<text x="322" y="452" fill="#e6edf3">named after its path</text>
+<text x="322" y="482" fill="#e6edf3" font-family="'IBM Plex Mono',ui-monospace,monospace">docs.x.md.html</text>
+<path d="M150 26H18V382" fill="none" stroke="#bc8cff" stroke-width="3"/><path d="M18 390l-7-10h14z" fill="#bc8cff"/>
+<text transform="translate(42 265) rotate(-90)" fill="#bc8cff" text-anchor="middle">a table names it</text>
+<rect x="2" y="390" width="290" height="106" rx="12" fill="#17142a" stroke="#bc8cff" stroke-width="2.5"/>
+<text x="18" y="422" fill="#bc8cff" font-weight="600" font-family="'IBM Plex Mono',ui-monospace,monospace">[[source_pages]]</text>
+<text x="18" y="452" fill="#e6edf3">its own slug, title,</text>
+<text x="18" y="482" fill="#e6edf3">pin; strict checks</text>
 </g>
 </svg>
 <figcaption><b>Figure 6.</b> Which tracked Markdown files become pages. The automatic listing runs down the middle; a <code>[[source_pages]]</code> table, on the left, registers the file it names whatever the listing decides. This diagram contains no measured results.</figcaption>
@@ -656,6 +657,8 @@ python3.12 -m http.server 8321 --bind 127.0.0.1 --directory .build/docs
 ```
 
 Open `http://127.0.0.1:8321/html/index.html`; the server exposes only the generated output. [Figure 10](#fig-review) is the review that a passing build, lint and browser suite still need: the kit's [browser checks](validation.html#reusable-browser-checks) measure overflow, text below 11 px and faces that do not fit, and the eye covers the rest. Review one rebuilt chapter before starting the next. The captures are [scratch files](handoffs.html#scratch-files); when a delegated agent wrote the page, the agent that delegated it looks at them itself.
+
+A result figure can also get a [blind read](validation.html#blind-read-of-a-result-figure): a reader who does not know the claim says what the figure shows, and the answer is compared with the record's numbers. It is optional and only the person starts it; an agent that judges a figure could overstate its data offers one, naming the figures, the reason and how many readers would start. A pass is no proof and does not replace the person's own look.
 
 Reuse a running server only after confirming who owns it and which checkout it serves, and stop only your own ([local review and browser access](validation.html#local-review-and-browser-access)). After the review, `publish` exports the public bundle; a feature branch never publishes production documentation ([publishing gate](publication.html#publishing-gate)).
 

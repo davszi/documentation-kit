@@ -1,0 +1,16 @@
+{
+  "result-axes.svg": {
+    "script": "docs/topics/writing-practices/draw_figures.py",
+    "inputs": [
+      "docs/topics/writing-practices/invented-values.csv"
+    ],
+    "shows": "the result-figure example of Writing pages, invented values"
+  },
+  "result-axes.light.svg": {
+    "script": "docs/topics/writing-practices/draw_figures.py",
+    "inputs": [
+      "docs/topics/writing-practices/invented-values.csv"
+    ],
+    "shows": "result-axes.svg in the light theme, for slides and print"
+  }
+}

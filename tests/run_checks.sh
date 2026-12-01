@@ -19,6 +19,8 @@ export PYTHONPATH="$TASK_KIT_ROOT/tooling"
 # The approval-failed-open record: its numbers and the figures drawn from them
 # are current with the measurement beside it (the figure check runs both).
 "$DOCS_PYTHON" -I docs/topics/approval-failed-open/draw_figures.py --check
+# The result-figure example of Writing pages is current with its invented values and its caption.
+"$DOCS_PYTHON" -I docs/topics/writing-practices/draw_figures.py --check
 # The kit's own reference website, built from the repository root.
 DOCSITE_PROJECT_ROOT="$TASK_KIT_ROOT" "$DOCS_PYTHON" docsite.py build --project .
 DOCSITE_PROJECT_ROOT="$TASK_KIT_ROOT" "$DOCS_PYTHON" docsite.py lint --project . --strict

@@ -2,6 +2,47 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-12-01 — The kit's pages follow the rule sections changed since 6.4.0
+
+- Before a tag, `lint --since v6.4.0` names the rule sections that changed
+  and the pages that explain them. An agent (Opus, high effort) read each
+  named chapter against its section and changed what was wrong or silent;
+  the hash is assigned by the landing commit.
+- New passages, one each: the figure plan on
+  [experiments](topics/experiments/index.md) and in the table of
+  [discuss, build, record](topics/discuss-build-record/index.md); result
+  figures on [writing pages](topics/writing-practices/index.md), with a
+  sentence in [build a site](topics/build-a-site/index.md); the blind read
+  in the preview chapter of build a site. Each links its rule section, so
+  lint now finds a page for every new section.
+- One new figure, Figure 4 of writing pages: the same invented values as
+  mean bars on a cut axis and as the rules ask, with every seed, the mean
+  and the range. `docs/topics/writing-practices/draw_figures.py` writes it
+  in both themes from `invented-values.csv` and stops when a sentence of
+  the caption no longer fits the values; `tests/run_checks.sh` runs its
+  `--check`. The later figures of that page are renumbered.
+- Brought in line: two figures of experiments that drew the plan and the
+  limits without the figure plan; Figure 6 of build a site, which lacked
+  "a name not in UTF-8" among the reasons a file is not listed; Figure 3 of
+  writing pages, whose cut axis now has its values in the caption; one
+  sentence on the keep-case mark in the reader chapter.
+- Read and left as they are: five chapters that link the parent of the
+  automatic reference listing and say nothing the change contradicts.
+- Review by eye: the agent captured every chapter it touched at 1600 and
+  390 px and found no overflow and no text under 11 px in its changes;
+  Figure 4's labels were 9.7 px at 390 px in its first drawing and are
+  11.8 px now. The landing session looked at Figure 4 at both widths.
+- Not captured: the views with two and with all chapters, and the two
+  chapters whose figures were only renumbered. Seen and not changed,
+  because they were so before: Figure 1 of build a site has labels of
+  10.9 px at 390 px, and one label of its Figure 5 sits on a connector.
+- Two rule sentences the agent found unclear, for the owner:
+  `rules/site/reader.md` says "a chapter's label in the toolbar" where the
+  pages say "strip"; and "single values while they are few" does not say
+  whether a line through single runs counts as a line of their mean.
+- Checks: the generator's `--check`, build and strict lint of the kit's
+  site.
+
 ## 2026-12-01 — Result figures, the figure plan and the blind-read skill; not released
 
 - The owner on what he saw in the consuming projects, most in adaptation:

@@ -1,0 +1,11 @@
+group,seed,accuracy
+baseline,1,0.78
+baseline,2,0.80
+baseline,3,0.79
+baseline,4,0.77
+baseline,5,0.81
+method,1,0.80
+method,2,0.83
+method,3,0.79
+method,4,0.82
+method,5,0.81

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 376" role="img" aria-label="The same invented accuracies drawn twice on one axis from 0.76 to 0.84. Left, marked misleading: two bars of the means, cut at 0.76, so the method&#x27;s bar looks far taller and no seed is shown. Right, as the rules ask: every seed of baseline and method as a point, with the mean as a line and the range as a whisker; the points of the two groups overlap." class="network-figure">
+<rect x="0" y="0" width="540" height="376" rx="14" fill="#121a24"/>
+<text x="12.0" y="34.0" font-size="24" fill="#ff7b72" text-anchor="start" font-weight="600" font-family="'IBM Plex Mono',ui-monospace,monospace">× MISLEADING</text>
+<text x="12.0" y="66.0" font-size="24" fill="#a9b4c2" text-anchor="start" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">mean bars, cut axis</text>
+<path d="M66 296.0H252" stroke="#2f3b4a" stroke-width="1.5"/>
+<text x="58.0" y="304.0" font-size="24" fill="#7d8896" text-anchor="end" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">0.76</text>
+<path d="M66 247.0H252" stroke="#2f3b4a" stroke-width="1.5"/>
+<text x="58.0" y="255.0" font-size="24" fill="#7d8896" text-anchor="end" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">0.78</text>
+<path d="M66 198.0H252" stroke="#2f3b4a" stroke-width="1.5"/>
+<text x="58.0" y="206.0" font-size="24" fill="#7d8896" text-anchor="end" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">0.80</text>
+<path d="M66 149.0H252" stroke="#2f3b4a" stroke-width="1.5"/>
+<text x="58.0" y="157.0" font-size="24" fill="#7d8896" text-anchor="end" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">0.82</text>
+<path d="M66 100.0H252" stroke="#2f3b4a" stroke-width="1.5"/>
+<text x="58.0" y="108.0" font-size="24" fill="#7d8896" text-anchor="end" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">0.84</text>
+<text x="104.0" y="330.0" font-size="24" fill="#a9b4c2" text-anchor="middle" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">baseline</text>
+<rect x="76" y="222.5" width="56" height="73.5" fill="#bc8cff" fill-opacity=".85"/>
+<text x="214.0" y="330.0" font-size="24" fill="#a9b4c2" text-anchor="middle" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">method</text>
+<rect x="186" y="173.5" width="56" height="122.5" fill="#39d2c0" fill-opacity=".85"/>
+<text x="292.0" y="34.0" font-size="24" fill="#e6edf3" text-anchor="start" font-weight="600" font-family="'IBM Plex Mono',ui-monospace,monospace">AS THE RULES ASK</text>
+<text x="292.0" y="66.0" font-size="24" fill="#a9b4c2" text-anchor="start" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">seeds, mean, range</text>
+<path d="M346 296.0H532" stroke="#2f3b4a" stroke-width="1.5"/>
+<text x="338.0" y="304.0" font-size="24" fill="#7d8896" text-anchor="end" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">0.76</text>
+<path d="M346 247.0H532" stroke="#2f3b4a" stroke-width="1.5"/>
+<text x="338.0" y="255.0" font-size="24" fill="#7d8896" text-anchor="end" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">0.78</text>
+<path d="M346 198.0H532" stroke="#2f3b4a" stroke-width="1.5"/>
+<text x="338.0" y="206.0" font-size="24" fill="#7d8896" text-anchor="end" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">0.80</text>
+<path d="M346 149.0H532" stroke="#2f3b4a" stroke-width="1.5"/>
+<text x="338.0" y="157.0" font-size="24" fill="#7d8896" text-anchor="end" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">0.82</text>
+<path d="M346 100.0H532" stroke="#2f3b4a" stroke-width="1.5"/>
+<text x="338.0" y="108.0" font-size="24" fill="#7d8896" text-anchor="end" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">0.84</text>
+<text x="384.0" y="330.0" font-size="24" fill="#a9b4c2" text-anchor="middle" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">baseline</text>
+<path d="M422 173.5V271.5M417 173.5H427M417 271.5H427" stroke="#a9b4c2" stroke-width="2.5" fill="none"/>
+<path d="M350 222.5H418" stroke="#e6edf3" stroke-width="3"/>
+<circle cx="358" cy="247.0" r="7" fill="#bc8cff" stroke="#121a24" stroke-width="2"/>
+<circle cx="371" cy="198.0" r="7" fill="#bc8cff" stroke="#121a24" stroke-width="2"/>
+<circle cx="384" cy="222.5" r="7" fill="#bc8cff" stroke="#121a24" stroke-width="2"/>
+<circle cx="397" cy="271.5" r="7" fill="#bc8cff" stroke="#121a24" stroke-width="2"/>
+<circle cx="410" cy="173.5" r="7" fill="#bc8cff" stroke="#121a24" stroke-width="2"/>
+<text x="384.0" y="360.0" font-size="24" fill="#7d8896" text-anchor="middle" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">5 seeds</text>
+<text x="494.0" y="330.0" font-size="24" fill="#a9b4c2" text-anchor="middle" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">method</text>
+<path d="M532 124.5V222.5M527 124.5H537M527 222.5H537" stroke="#a9b4c2" stroke-width="2.5" fill="none"/>
+<path d="M460 173.5H528" stroke="#e6edf3" stroke-width="3"/>
+<circle cx="468" cy="198.0" r="7" fill="#39d2c0" stroke="#121a24" stroke-width="2"/>
+<circle cx="481" cy="124.5" r="7" fill="#39d2c0" stroke="#121a24" stroke-width="2"/>
+<circle cx="494" cy="222.5" r="7" fill="#39d2c0" stroke="#121a24" stroke-width="2"/>
+<circle cx="507" cy="149.0" r="7" fill="#39d2c0" stroke="#121a24" stroke-width="2"/>
+<circle cx="520" cy="173.5" r="7" fill="#39d2c0" stroke="#121a24" stroke-width="2"/>
+<text x="494.0" y="360.0" font-size="24" fill="#7d8896" text-anchor="middle" font-weight="400" font-family="'IBM Plex Sans',system-ui,sans-serif">5 seeds</text>
+</svg>

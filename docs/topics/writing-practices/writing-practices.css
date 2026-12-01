@@ -65,7 +65,10 @@
   .wp-chooser { grid-template-columns: 1fr; }
 }
 
-/* Figure 5: the excerpt and the shared diagram meanings. */
+/* Figure 4: a generated file, dark on the page; its labels stay at 11px or more while it is 248px wide or more. */
+.wp-result img { display: block; width: 100%; max-width: 600px; height: auto; margin: 0 auto; }
+
+/* Figure 6: the excerpt and the shared diagram meanings. */
 #fig-excerpt .cb-chips { opacity: 1; transform: none; pointer-events: auto; }
 #fig-excerpt .codeblock pre { padding-top: 48px; }
 #fig-excerpt .wp-legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 10px; padding: 10px 14px; border: 1px solid var(--border);
