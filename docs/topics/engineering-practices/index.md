@@ -334,7 +334,7 @@ Guide: [Reporting completion](handoffs.html#reporting-completion) · [Scratch fi
 <div class="bs-node bs-violet"><span class="bs-label">Stage</span><b>Explicit paths or selected changes</b><ul><li>everything only when every change belongs</li><li>unrelated changes preserved</li></ul></div>
 <div class="bs-arrow"><span>review</span></div>
 <div class="bs-node bs-orange"><span class="bs-label">Review</span><b>The complete proposed commit</b><ul><li>deletions and earlier staged changes too</li><li>the same file versions the checks covered</li></ul></div>
-<div class="bs-back"><span>✕</span> A commit does not show that its tests passed. Run the checks on the committed state before pushing; the optional <a href="validation.html#one-command-and-a-pre-push-gate">pre-push gate</a> does so and refuses a push while tracked files have uncommitted changes.</div>
+<div class="bs-back"><span>✕</span> A commit does not show that its tests passed. Run the checks on the committed state before pushing; the optional <a href="validation.html#one-command-and-a-pre-push-gate">pre-push gate</a> does so for each commit that is pushed, whatever else the checkout holds.</div>
 </div>
 <figcaption><b>Figure 11.</b> Preparing one commit. This illustrative diagram is authored in the page source and contains no measured results.</figcaption>
 </figure>

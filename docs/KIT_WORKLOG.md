@@ -2,6 +2,80 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-12-02 — The pre-push gate checks the commit that is pushed
+
+- The fault. The gate read the checked-out files. It refused a push while
+  any tracked file had an uncommitted change, so in a checkout that several
+  sessions share, one session's staged files stopped another session's
+  push. `DOCS_GATE_ALLOW_CHANGES=1` then checked files that were not in the
+  push. When the pushed commit was not the checked-out one, the gate only
+  said so: with the old hook, a test pushed a commit with a dead link from
+  a clean checkout of another commit, and the push went through.
+- The owner's decisions on 2026-12-02: "Do both"; to the plan to keep the
+  copy between pushes, "but why not delete worktree right after"; then
+  "measure adp, then build it with delete after".
+- What the gate does now. For each pushed commit, once: the checked-out
+  files when the checkout holds that commit and nothing else that Git does
+  not ignore, which means the commit is checked out, `git status` lists no
+  changed and no untracked file, and the checkout has `.docs-kit`.
+  Otherwise `docsite.py check --commit`, new in `tooling/commit_check.py`:
+  a detached worktree of the commit under `.build/docs-gate/`, the kit that
+  the commit pins as a worktree of the local `.docs-kit` repository, the
+  project's check in that copy, and both worktrees removed, also after a
+  failure or an interrupt. A checkout that changed during its check is
+  checked again in a copy. The first failing commit stops the push. A tag
+  is checked as its commit. `DOCS_GATE_ALLOW_CHANGES` is gone; no tracked
+  file of the four projects named it.
+- Files that Git ignores. A copy has none. The new setting
+  `check_local_paths` in `docs/site/site.toml` names the ones a project's
+  checks need, and each is linked into the copy from the checkout or the
+  main checkout. The run names what the checkout has more than the copy.
+- Measured by hand before the code existed. Tempo: both worktrees added in
+  0.05 s; the check passed its 5 steps in 6.29 s with `.build/app-env`
+  linked and failed at step 4 without it. ADP: a copy of 6.4 GiB in 84,969
+  files was filled in 14.2 s, the check passed its 10 steps in 215.2 s, and
+  the removal took 0.8 s. ADP's checks need no ignored file.
+- Tried with the finished command, `check --commit HEAD`, and no push.
+  Safety gates passed its 9 steps in a copy in 5.3 s. Tempo failed at
+  step 4, as expected while its `site.toml` does not name `.build/app-env`.
+  Each project was left with one worktree and an empty `.build/docs-gate`.
+- Not measured: adaptation in a copy, where another session works; a push
+  through the new hook in any of the four projects; Git other than 2.43.0.
+- Review. One independent agent (Opus, high effort) read the change twice
+  and ran its own cases. The first round found two faults that would have
+  shipped. Removing the copy followed a `.docs-kit` that a commit tracks as
+  a link and removed the kit worktree it led to, with the uncommitted work
+  in it. And an untracked file changed the result of a check of the
+  checked-out files in both directions, which the hook did not look at.
+  Both are corrected and have a test, as have its other points: a second
+  signal or a closed output could leave the checks running in a removed
+  copy; the search for leftovers trusted a process number and a folder
+  behind a link; `GIT_INDEX_FILE` reached `git worktree add`. The second
+  round confirmed the corrections and found five smaller points, corrected
+  too: a lock file that vanishes during the search for leftovers, a process
+  a check leaves in the background, a signal during the removal, messages
+  that named the wrong cause, and a pinned kit from before 5.10.0, which
+  has no `check` command.
+- Decided against one point of the review: a commit that is already on a
+  remote branch is still checked when it is pushed again, so that a failing
+  commit cannot move from one branch to another unchecked.
+- Known and left: a change that another session makes and undoes while the
+  checked-out files are being checked is not seen. A checkout with
+  untracked files that Git does not ignore is always checked in a copy;
+  safety gates has such files today.
+- Checks on this state, before the commit: `tests/run_checks.sh` with the
+  browser suites ended with exit 0; 636 Python tests ran, and 2 were
+  skipped because matplotlib is not installed in the kit's environment.
+  The gate box of the page "Build a site" was looked at as rendered at
+  1600 and 390 px: no overflow, smallest text 12.5 px.
+- What a project does to take it, once released: move its pin. The hook in
+  `.docs-kit/hooks` comes with the pin, and ADP's own hook calls that one.
+  Tempo adds `check_local_paths = [".build/app-env"]`, or its two checks
+  fail in a copy. A project must ignore `.build/`, as the starter does;
+  all four do.
+- Not done: no release, nothing pushed. The change adds a setting and a
+  command option and changes what the hook does, so it is a minor release.
+
 ## 2026-12-02 — The pre-push gate reads the kit's own commit from a linked worktree
 
 - The fault. From a linked worktree the gate stopped a push with

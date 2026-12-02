@@ -51,6 +51,9 @@ def main():
     check = commands.add_parser('check', help='build, lint --strict, a trial publish and the checks site.toml '
                                                'declares, stopping at the first failure')
     check.add_argument('--project', type=Path, default=Path.cwd())
+    check.add_argument('--commit', metavar='REV',
+                       help='check this commit in a temporary copy that is removed afterwards, '
+                            'instead of the checked-out files')
     publish = commands.add_parser('publish', help='build, then export a fresh public bundle configured in site.toml')
     publish.add_argument('--project', type=Path, default=Path.cwd())
     publish.add_argument('--out', type=Path, default=Path('_site'))
@@ -108,6 +111,9 @@ def main():
         env['DOCSITE_DRAFT'] = '1'
     if args.command == 'check':
         sys.path.insert(0, str(KIT / 'tooling'))
+        if args.commit:
+            from commit_check import run_commit
+            return run_commit(project, args.commit)
         from project_check import run
         return run(project, KIT)
     if args.command == 'publish':

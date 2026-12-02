@@ -416,6 +416,20 @@ def built_record(repo: Path) -> dict:
     return record
 
 
+def environment_for_another_repository(environ=None) -> dict[str, str]:
+    """The environment for a Git command aimed at a repository other than the caller's.
+
+    Git names the repository to a hook in variables, `GIT_DIR` in a linked worktree, and a
+    command such as `git -C <kit>` follows them to the project instead of reading the kit.
+    This is the environment without them. Options given with `git -c` stay, as Git keeps
+    them for a submodule.
+    """
+    environ = os.environ if environ is None else environ
+    listed = subprocess.run(["git", "rev-parse", "--local-env-vars"], capture_output=True, text=True).stdout.split()
+    named = set(listed) - {"GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT"}
+    return {name: value for name, value in environ.items() if name not in named}
+
+
 def git_listed_paths(repo: Path, *options: str) -> frozenset[Path]:
     """The files `git ls-files -z <options>` names; a name that is not UTF-8 is kept as the system reads it.
 

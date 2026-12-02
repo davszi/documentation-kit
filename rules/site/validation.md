@@ -83,7 +83,44 @@ not break, in this order, and stops at the first that fails:
    has the use.
 
 It runs no browser check and replaces no review by eye. It reads the
-checked-out tree, not a commit.
+checked-out files. `--commit <revision>` checks that commit instead, in a
+temporary copy:
+
+```bash
+python .docs-kit/docsite.py check --project . --commit HEAD
+```
+
+The copy is a detached worktree of the commit, under `.build/docs-gate/` of
+the main checkout, or of the checkout the command runs in. Git must ignore
+that folder, as the starter's `.gitignore` does with `.build/`; otherwise the
+command stops and says so. The kit that the commit pins comes from the local
+`.docs-kit` repository, so nothing is fetched; when that repository does not
+hold the pinned commit, the command says so and stops. A commit without
+`docs/site/site.toml` has no checks and passes, and so does one whose
+pinned kit has no `check` command, which came with 5.10.0; the command says
+which.
+
+The copy is removed when the check ends, fails or is interrupted. Before
+that, every process of the checks is ended, also one a check left running in
+the background. Only the worktrees the run added are removed, never a folder
+that a link leads to. A run that was
+killed cannot remove its copy: each run holds a lock beside its copy, and the
+next run removes a copy whose lock nobody holds.
+
+A copy holds what the commit tracks. It has no other submodule and nothing
+that Git ignores, and the command names what the checkout has more. A check
+that needs such a path, for example a second environment, gets it when the
+project names the path in `docs/site/site.toml`, above the first table:
+
+```toml
+check_local_paths = [".build/app-env"]
+```
+
+Each named path is linked into the copy from the checkout the command runs
+in, else from the main checkout; a path found in neither is named, and the
+checks run without it. A link is not a copy: a check that writes there
+writes into the checkout. The project's workflow runs from a fresh clone and
+has none of these paths, so a check that needs one skips or fails there.
 
 The gate is opt-in, per clone. `hooks/pre-push` in the kit calls the command
 before a push and stops the push when it fails. Switch it on once, in the
@@ -95,14 +132,19 @@ git config core.hooksPath "$(git rev-parse --show-toplevel)/.docs-kit/hooks"
 
 The path is absolute, so linked worktrees use the same hook; set it again
 when the clone moves. `core.hooksPath` replaces the clone's hooks folder: a
-project with hooks of its own copies `.docs-kit/hooks/pre-push` into its
-tracked hooks folder and points the setting there. The hook:
+project with hooks of its own points the setting at its tracked hooks folder
+and calls `.docs-kit/hooks/pre-push` from its own `pre-push`, or copies the
+file there and copies it again after a kit upgrade. The hook:
 
-- refuses the push while tracked files have uncommitted changes, because the
-  checks would then not read what is pushed; `DOCS_GATE_ALLOW_CHANGES=1`
-  checks the tree as it is;
-- refuses it in a checkout without `.docs-kit`, such as a new worktree before
-  `git submodule update --init .docs-kit`;
+- checks each commit that is pushed, once. It checks the checked-out files
+  when the checkout holds that commit and nothing else that Git does not
+  ignore: the commit is checked out, `git status` lists no changed and no
+  untracked file, and the checkout has `.docs-kit`. Otherwise it checks the
+  commit in a temporary copy, as `--commit` does, and says why. A checkout
+  that changed while it was checked is checked again in a copy. Work of
+  another session in a shared checkout, committed or not, therefore neither
+  stops a push nor is read by its checks;
+- stops at the first commit that fails;
 - uses `$DOCS_PYTHON`, else `.build/docs-env/bin/python` of the checkout or of
   the main checkout;
 - drops the variables with which Git names the repository to a hook, such
@@ -110,8 +152,8 @@ tracked hooks folder and points the setting there. The hook:
   to the same repository. Each Git command of the checks then finds its
   repository from its folder, the kit's in `.docs-kit` included. Options
   given with `git -c` stay;
-- runs nothing for a push that only deletes, and says so when a pushed commit
-  is not the checked-out one.
+- runs nothing for a push that only deletes, and checks a tag as the commit
+  it names.
 
 `git push --no-verify` skips it once. The project's workflow stays the check
 that counts; the gate finds the failure before the push.

@@ -534,7 +534,8 @@ One slug belongs to one page. With `reader = true`, the file's opening joins its
 </figure>
 <div class="bs-part bs-violet"><span class="bs-label">The pre-push gate</span><h3>Opt-in, once per clone</h3><ul>
 <li>switched on by the last command below; a failing <code>check</code> stops the push</li>
-<li>refuses a push while tracked files have uncommitted changes, so that the checks read what is pushed</li>
+<li>checks each commit that is pushed: the checked-out files when the checkout holds that commit and nothing else that Git does not ignore, else a temporary copy that it removes afterwards</li>
+<li>another session's files in a shared checkout, changed or new, neither stop the push nor are read by its checks</li>
 <li>runs <code>$DOCS_PYTHON</code>, else the checkout's <code>.build/docs-env/bin/python</code></li>
 <li><code>git push --no-verify</code> skips it once; the project's workflow stays the check that counts</li>
 </ul></div>
@@ -553,6 +554,7 @@ One slug belongs to one page. With `reader = true`, the file's opening joins its
 | `lint --strict` | Checks the records and the built pages; [lint](#lint) |
 | `lint --built` | Skips the render that proves the built site current, and with it the notes on automatically listed reference pages, which `build --notes` prints; for a run right after `build`, as `check` does. Refuses a draft build |
 | `check` | [Figure 8](#fig-check) |
+| `check --commit <rev>` | Runs `check` on that commit in a temporary copy, removed afterwards; `check_local_paths` in `site.toml` names the paths Git ignores that the checks need |
 | `slides` | A deck of slide faces; [figures and slides](#figures-and-slides) |
 | `publish --out _site` | Builds and exports the public bundle that `[publication]` configures; does not deploy |
 | `publish --built` | Exports the site as built, without building again; for a run right after `build`, as `check` does. Refuses a draft build |

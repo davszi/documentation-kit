@@ -22,8 +22,9 @@ before the page lock, in the folder that the environment variable
 `DOCSITE_PLAIN_BUNDLE` names; the folder is removed when the checks end.
 Without a trial publish the variable is unset, whatever the caller's
 environment holds. The lock's two passwords reach the trial publish only.
-The checks read the working tree, not a commit; the hook refuses a push while
-tracked files have uncommitted changes.
+The checks read the checked-out files. `check --commit`, in `commit_check.py`,
+runs them on a commit instead, and the hook uses it when the checkout does not
+hold exactly what is pushed.
 """
 from __future__ import annotations
 

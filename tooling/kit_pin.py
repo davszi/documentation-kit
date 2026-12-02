@@ -6,21 +6,10 @@ See rules/engineering/git.md#the-shared-kit-submodule.
 """
 from __future__ import annotations
 
-import os
 import subprocess
 from pathlib import Path
 
-
-def _environment() -> dict[str, str]:
-    """The caller's environment without the variables that name a Git repository.
-
-    Git hands a hook such variables, `GIT_DIR` in a linked worktree, and `git -C <kit>`
-    follows them to the project instead of reading the kit. Options given with `git -c`
-    stay, as Git keeps them for a submodule.
-    """
-    listed = subprocess.run(['git', 'rev-parse', '--local-env-vars'], capture_output=True, text=True).stdout.split()
-    named = set(listed) - {'GIT_CONFIG_PARAMETERS', 'GIT_CONFIG_COUNT'}
-    return {name: value for name, value in os.environ.items() if name not in named}
+from page_source import environment_for_another_repository
 
 
 def _git(kit: Path, environment: dict[str, str], *args: str) -> str | None:
@@ -39,7 +28,7 @@ def unpublished_pin(kit: Path, project: Path) -> str | None:
     kit, project = Path(kit).resolve(), Path(project).resolve()
     if kit == project or not kit.is_relative_to(project):
         return None
-    environment = _environment()
+    environment = environment_for_another_repository()
     if _git(kit, environment, 'rev-parse', '--show-toplevel') != str(kit):
         return None
     if _git(kit, environment, 'rev-parse', '--is-shallow-repository') != 'false':

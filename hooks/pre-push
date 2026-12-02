@@ -5,8 +5,12 @@
 #     git config core.hooksPath "$(git rev-parse --show-toplevel)/.docs-kit/hooks"
 #
 # The path is absolute so that linked worktrees use the same hook. A project
-# with hooks of its own copies this file into its hooks folder instead.
-# The checks read the checked-out tree. Skip once with `git push --no-verify`.
+# with hooks of its own calls this file from its hook, or copies it into its
+# hooks folder.
+# The checks read each commit that is pushed: the checked-out files when the
+# checkout holds that commit and nothing else that Git does not ignore, else a
+# temporary copy of it that is removed afterwards. Skip once with
+# `git push --no-verify`.
 root=$(git rev-parse --show-toplevel) || exit 1
 
 # Git names the repository to a hook in variables: GIT_DIR in a linked worktree, and
@@ -29,24 +33,34 @@ if [ "$found" = "$gitdir" ]; then
 fi
 
 # Git lists what is pushed: <local ref> <local sha> <remote ref> <remote sha>.
-head=$(git rev-parse HEAD 2>/dev/null)
-pushed=0
-other=0
+# Each commit is checked once; a deleted ref has no commit, and a tag may name none.
+commits=
 while read -r local_ref local_sha remote_ref remote_sha; do
   case $local_sha in
-    *[!0]*) pushed=1; [ "$local_sha" = "$head" ] || other=1 ;;
+    *[!0]*) ;;
+    *) continue ;;
+  esac
+  commit=$(git rev-parse --verify --quiet "$local_sha^{commit}") || continue
+  case " $commits " in
+    *" $commit "*) ;;
+    *) commits="$commits $commit" ;;
   esac
 done
-[ "$pushed" = 1 ] || exit 0  # only deletions, or nothing to push
+[ -n "$commits" ] || exit 0  # only deletions, or nothing to push
 
-if [ ! -f "$root/.docs-kit/docsite.py" ]; then
-  echo "pre-push: this checkout has no .docs-kit, so its checks cannot run; run: git submodule update --init .docs-kit" >&2
+# A linked worktree may have no kit and no environment of its own; use the main checkout's.
+main=$(cd "$root" && cd "$(git rev-parse --git-common-dir)/.." && pwd)
+# A copy is made by the kit this hook belongs to, which knows `check --commit`.
+kit=
+for candidate in "$(dirname "$0")/.." "$root/.docs-kit" "$main/.docs-kit"; do
+  if [ -f "$candidate/docsite.py" ]; then kit=$candidate; break; fi
+done
+if [ -z "$kit" ]; then
+  echo "pre-push: no .docs-kit in this checkout or in the main one, so the checks cannot run; run: git submodule update --init .docs-kit" >&2
   exit 1
 fi
 python=${DOCS_PYTHON:-}
 if [ -z "$python" ]; then
-  # A linked worktree may have no environment of its own; use the main checkout's.
-  main=$(cd "$root" && cd "$(git rev-parse --git-common-dir)/.." && pwd)
   for candidate in "$root/.build/docs-env/bin/python" "$main/.build/docs-env/bin/python"; do
     if [ -x "$candidate" ]; then python=$candidate; break; fi
   done
@@ -55,14 +69,27 @@ if [ -z "$python" ]; then
   echo "pre-push: no documentation interpreter; create .build/docs-env as in .docs-kit/README.md, or set DOCS_PYTHON" >&2
   exit 1
 fi
-changed=$(git -C "$root" status --porcelain --untracked-files=no 2>/dev/null)
-if [ -n "$changed" ] && [ -z "${DOCS_GATE_ALLOW_CHANGES:-}" ]; then
-  echo "pre-push: tracked files have uncommitted changes, so the checks would not read what is pushed:" >&2
-  printf '%s\n' "$changed" | head -n 5 >&2
-  echo "pre-push: commit or stash them, or set DOCS_GATE_ALLOW_CHANGES=1 to check the tree as it is" >&2
-  exit 1
-fi
-if [ "$other" = 1 ]; then
-  echo "pre-push: a pushed commit is not the checked-out one; the checks read the checked-out tree" >&2
-fi
-exec "$python" "$root/.docs-kit/docsite.py" check --project "$root" </dev/null
+
+# What the checkout holds besides the commit: a changed or untracked file, a submodule at another commit.
+# A check reads such a file too, so only a checkout without any is checked as it is.
+state() { git -C "$root" status --porcelain --ignore-submodules=none 2>/dev/null; }
+for commit in $commits; do
+  why=
+  if [ "$commit" != "$(git rev-parse --verify --quiet HEAD)" ]; then
+    why="it is not the checked-out commit"
+  elif [ -n "$(state)" ]; then
+    why="the checkout has uncommitted changes or untracked files"
+  elif [ ! -f "$root/.docs-kit/docsite.py" ]; then
+    why="this checkout has no .docs-kit"
+  fi
+  if [ -z "$why" ]; then
+    "$python" "$root/.docs-kit/docsite.py" check --project "$root" </dev/null || exit $?
+    # Another session may have changed the checkout while the checks read it.
+    if [ "$commit" = "$(git rev-parse --verify --quiet HEAD)" ] && [ -z "$(state)" ]; then
+      continue
+    fi
+    why="the checkout changed while it was checked"
+  fi
+  echo "pre-push: checking $commit in a temporary copy, because $why" >&2
+  "$python" "$kit/docsite.py" check --project "$root" --commit "$commit" </dev/null || exit $?
+done

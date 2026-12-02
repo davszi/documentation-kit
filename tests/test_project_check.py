@@ -253,25 +253,34 @@ class Hook(unittest.TestCase):
     """The hook finds an interpreter and hands over to `docsite.py check`; a stub stands in for the kit."""
 
     ZERO = '0' * 40
+    STUB = 'import sys\nprint("ARGS", *sys.argv[1:])\nsys.exit(5)\n'
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory(prefix='docs-kit hook-')  # a space in the path
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name).resolve()
         self.git('init', '-q')
-        (self.root / '.docs-kit').mkdir()
-        (self.root / '.docs-kit/docsite.py').write_text('import sys\nprint("ARGS", *sys.argv[1:])\nsys.exit(5)\n')
+        (self.root / '.docs-kit/hooks').mkdir(parents=True)
+        self.hook = self.root / '.docs-kit/hooks/pre-push'  # the kit a hook belongs to makes the copies
+        shutil.copy2(HOOK, self.hook)
+        (self.root / '.docs-kit/docsite.py').write_text(self.STUB)
         (self.root / '.gitignore').write_text('.build/\n')
         self.git('add', '-A')
-        self.git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-q', '-m', 'Start')
-        self.head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=self.root, capture_output=True, text=True).stdout.strip()
+        self.commit('Start')
+        self.head = self.revision('HEAD')
 
     def git(self, *args):
         subprocess.run(['git', *args], cwd=self.root, check=True, capture_output=True)
 
+    def commit(self, message):
+        self.git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-q', '-m', message)
+
+    def revision(self, name):
+        return subprocess.run(['git', 'rev-parse', name], cwd=self.root, capture_output=True, text=True).stdout.strip()
+
     def push(self, lines=None, **env):
         lines = [f'refs/heads/main {self.head} refs/heads/main {self.ZERO}'] if lines is None else lines
-        return subprocess.run(['sh', str(HOOK)], cwd=self.root, capture_output=True, text=True,
+        return subprocess.run(['sh', str(self.hook)], cwd=self.root, capture_output=True, text=True,
                               input=''.join(line + '\n' for line in lines), env=clean_env(**env))
 
     def test_it_is_executable_and_runs_the_check_with_the_named_interpreter(self):
@@ -295,28 +304,50 @@ class Hook(unittest.TestCase):
         self.assertIn('no documentation interpreter', result.stderr)
         self.assertEqual(result.stdout, '')
 
-    def test_it_stops_when_the_checkout_has_no_kit(self):
-        (self.root / '.docs-kit/docsite.py').unlink()
-        result = self.push(DOCS_PYTHON=sys.executable, DOCS_GATE_ALLOW_CHANGES='1')
-        self.assertEqual(result.returncode, 1)
-        self.assertIn('this checkout has no .docs-kit', result.stderr)
-        self.assertIn('git submodule update --init .docs-kit', result.stderr)
-
-    def test_it_stops_while_tracked_files_have_uncommitted_changes(self):
-        (self.root / '.docs-kit/docsite.py').write_text('import sys\nprint("ARGS", *sys.argv[1:])\n')
+    def test_it_stops_when_no_checkout_has_a_kit(self):
+        self.git('rm', '-q', '.docs-kit/docsite.py')
+        self.commit('Without the kit')
+        self.head = self.revision('HEAD')
         result = self.push(DOCS_PYTHON=sys.executable)
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stdout, '')
-        self.assertIn('tracked files have uncommitted changes', result.stderr)
-        self.assertIn('.docs-kit/docsite.py', result.stderr)
-        allowed = self.push(DOCS_PYTHON=sys.executable, DOCS_GATE_ALLOW_CHANGES='1')
-        self.assertEqual(allowed.returncode, 0, allowed.stderr)
-        self.assertIn('ARGS check --project', allowed.stdout)
+        self.assertIn('no .docs-kit in this checkout or in the main one', result.stderr)
+        self.assertIn('git submodule update --init .docs-kit', result.stderr)
 
-    def test_an_untracked_file_does_not_stop_it(self):
-        (self.root / 'scratch.txt').write_text('notes\n')
+    def test_uncommitted_changes_send_the_commit_to_a_temporary_copy(self):
+        (self.root / '.gitignore').write_text('.build/\nscratch/\n')
+        for stage in (False, True):
+            if stage:
+                self.git('add', '-A')
+            result = self.push(DOCS_PYTHON=sys.executable)
+            self.assertEqual(result.returncode, 5, result.stderr)
+            self.assertEqual(result.stdout.strip(), f'ARGS check --project {self.root} --commit {self.head}')
+            self.assertIn(f'checking {self.head} in a temporary copy, because the checkout has uncommitted changes or '
+                          'untracked files', result.stderr)
+
+    def test_an_untracked_file_sends_the_commit_to_a_copy_and_an_ignored_one_does_not(self):
+        (self.root / '.build').mkdir()
+        (self.root / '.build/output.txt').write_text('ignored\n')
+        result = self.push(DOCS_PYTHON=sys.executable)
+        self.assertEqual(result.stdout.strip(), f'ARGS check --project {self.root}')
+        (self.root / 'scratch.txt').write_text('a check may read this\n')
         result = self.push(DOCS_PYTHON=sys.executable)
         self.assertEqual(result.returncode, 5, result.stderr)
+        self.assertEqual(result.stdout.strip(), f'ARGS check --project {self.root} --commit {self.head}')
+
+    def test_a_checkout_that_changes_during_the_check_is_checked_again_in_a_copy(self):
+        # The stub stands for another session: while the checks run, a file appears in the checkout.
+        (self.root / '.docs-kit/docsite.py').write_text(
+            'import pathlib, sys\nprint("ARGS", *sys.argv[1:])\n'
+            'if "--commit" not in sys.argv:\n    pathlib.Path("appeared.txt").write_text("new")\n')
+        self.git('add', '-A')
+        self.commit('A check during which the checkout changes')
+        self.head = self.revision('HEAD')
+        result = self.push(DOCS_PYTHON=sys.executable)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [f'ARGS check --project {self.root}',
+                                                      f'ARGS check --project {self.root} --commit {self.head}'])
+        self.assertIn('because the checkout changed while it was checked', result.stderr)
 
     def test_a_push_that_only_deletes_runs_no_check(self):
         result = self.push([f'(delete) {self.ZERO} refs/heads/old 1234567890123456789012345678901234567890'],
@@ -324,11 +355,44 @@ class Hook(unittest.TestCase):
         self.assertEqual((result.returncode, result.stdout, result.stderr), (0, '', ''))
         self.assertEqual(self.push([], DOCS_PYTHON='/nonexistent/python').returncode, 0)
 
-    def test_it_says_when_a_pushed_commit_is_not_the_checked_out_one(self):
-        other = 'a' * 40
+    def other_commit(self):
+        """A commit on top of the checked-out one that no checkout holds."""
+        made = subprocess.run(['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit-tree',
+                               'HEAD^{tree}', '-p', 'HEAD', '-m', 'Another'], cwd=self.root, capture_output=True, text=True)
+        return made.stdout.strip()
+
+    def test_a_commit_that_is_not_checked_out_goes_to_a_temporary_copy(self):
+        other = self.other_commit()
         result = self.push([f'refs/heads/other {other} refs/heads/other {self.ZERO}'], DOCS_PYTHON=sys.executable)
         self.assertEqual(result.returncode, 5)
-        self.assertIn('a pushed commit is not the checked-out one', result.stderr)
+        self.assertEqual(result.stdout.strip(), f'ARGS check --project {self.root} --commit {other}')
+        self.assertIn(f'checking {other} in a temporary copy, because it is not the checked-out commit', result.stderr)
+
+    def test_each_pushed_commit_is_checked_once_and_a_tag_as_its_commit(self):
+        (self.root / '.docs-kit/docsite.py').write_text('import sys\nprint("ARGS", *sys.argv[1:])\n')
+        self.git('add', '-A')
+        self.commit('A check that passes')
+        self.head, other = self.revision('HEAD'), self.other_commit()
+        self.git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'tag', '-a', '-m', 'A tag', 'v1', other)
+        tag = self.revision('v1')
+        self.assertNotEqual(tag, other)  # an annotated tag is an object of its own
+        self.git('tag', 'tree', self.revision('HEAD^{tree}'))  # a tag of something that is no commit
+        result = self.push([f'refs/heads/main {self.head} refs/heads/main {self.ZERO}',
+                            f'refs/heads/copy {self.head} refs/heads/copy {self.ZERO}',
+                            f'refs/tags/v1 {tag} refs/tags/v1 {self.ZERO}',
+                            f'refs/heads/other {other} refs/heads/other {self.ZERO}',
+                            f'refs/tags/tree {self.revision("tree")} refs/tags/tree {self.ZERO}'],
+                           DOCS_PYTHON=sys.executable)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [f'ARGS check --project {self.root}',
+                                                      f'ARGS check --project {self.root} --commit {other}'])
+
+    def test_the_first_failing_commit_stops_the_push(self):
+        other = self.other_commit()
+        result = self.push([f'refs/heads/other {other} refs/heads/other {self.ZERO}',
+                            f'refs/heads/main {self.head} refs/heads/main {self.ZERO}'], DOCS_PYTHON=sys.executable)
+        self.assertEqual(result.returncode, 5)
+        self.assertEqual(len(result.stdout.splitlines()), 1)
 
     SHOW = ('import os\nfor name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_PREFIX"):\n'
             '    print(name, os.environ.get(name))\nprint("CONFIG", "GIT_CONFIG_PARAMETERS" in os.environ)\n')
@@ -336,7 +400,7 @@ class Hook(unittest.TestCase):
     def test_the_check_does_not_get_the_variables_that_name_the_repository(self):
         # Git sets GIT_DIR for a hook in a linked worktree; a caller may have set the others.
         (self.root / '.docs-kit/docsite.py').write_text(self.SHOW)
-        result = self.push(DOCS_PYTHON=sys.executable, DOCS_GATE_ALLOW_CHANGES='1', GIT_DIR=str(self.root / '.git'),
+        result = self.push(DOCS_PYTHON=sys.executable, GIT_DIR=str(self.root / '.git'),
                            GIT_WORK_TREE=str(self.root), GIT_INDEX_FILE=str(self.root / '.git/other-index'),
                            GIT_COMMON_DIR=str(self.root / '.git'), GIT_PREFIX='', GIT_CONFIG_PARAMETERS="'core.quotepath=off'")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -350,7 +414,7 @@ class Hook(unittest.TestCase):
         apart = self.root.parent / (self.root.name + '-git')
         self.addCleanup(shutil.rmtree, apart, True)
         (self.root / '.git').rename(apart)
-        result = self.push(DOCS_PYTHON=sys.executable, DOCS_GATE_ALLOW_CHANGES='1', GIT_DIR=str(apart),
+        result = self.push(DOCS_PYTHON=sys.executable, GIT_DIR=str(apart),
                            GIT_WORK_TREE=str(self.root))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.split('\n')[:2], [f'GIT_DIR {apart}', f'GIT_WORK_TREE {self.root}'])
@@ -406,10 +470,21 @@ class Gate(unittest.TestCase):
     def pushed(self, branch):
         return self.git(self.project.parent / 'project.git', 'rev-parse', '--verify', '--quiet', branch, check=False).stdout
 
+    def copies(self):
+        """What a check in a temporary copy may leave behind: folders, and worktrees of the project and of the kit."""
+        folder = self.project / '.build/docs-gate'
+        left = sorted(path.name for path in folder.iterdir()) if folder.is_dir() else []
+        trees = [line for repository in (self.project, self.project / '.docs-kit')
+                 for line in self.git(repository, 'worktree', 'list').stdout.splitlines() if 'docs-gate' in line]
+        return left + trees
+
+    DEAD_LINK = '# Worklog\n\nSee [the plan](missing.md).\n'  # strict lint fails on it
+
     def test_a_push_from_the_main_checkout_passes(self):
         done = self.git(self.project, 'push', 'origin', 'HEAD:refs/heads/from-main', check=False)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn('check passed: 2 step(s)', done.stdout + done.stderr)
+        self.assertNotIn('temporary copy', done.stdout + done.stderr)  # clean and checked out: checked in place
         self.assertTrue(self.pushed('from-main'))
 
     def test_a_push_from_a_linked_worktree_passes(self):
@@ -417,6 +492,7 @@ class Gate(unittest.TestCase):
         done = self.git(tree, 'push', 'origin', 'linked', check=False)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn('check passed: 2 step(s)', done.stdout + done.stderr)
+        self.assertNotIn('temporary copy', done.stdout + done.stderr)
         self.assertTrue(self.pushed('linked'))
 
     def test_a_linked_worktree_whose_kit_pin_is_not_published_is_refused(self):
@@ -430,6 +506,332 @@ class Gate(unittest.TestCase):
         self.assertIn(f'kit pin {pin[:12]} in .docs-kit is on no remote branch', done.stdout + done.stderr)
         self.assertFalse(self.pushed('unpublished'))
 
+    def test_a_clean_commit_passes_while_the_checkout_holds_a_change_that_fails_the_checks(self):
+        tree = self.linked('shared')
+        (tree / 'docs/worklog.md').write_text(self.DEAD_LINK)  # another session's work, not committed
+        here = subprocess.run([sys.executable, str(KIT / 'docsite.py'), 'check', '--project', str(tree)],
+                              capture_output=True, text=True, env=clean_env())
+        self.assertIn('check failed at step 2: lint --strict', here.stderr)  # the checked-out files do fail
+        for staged in (False, True):
+            if staged:
+                self.git(tree, 'add', 'docs/worklog.md')
+            done = self.git(tree, 'push', 'origin', f'shared:refs/heads/shared-{staged}', check=False)
+            said = done.stdout + done.stderr
+            self.assertEqual(done.returncode, 0, said)
+            self.assertIn('in a temporary copy, because the checkout has uncommitted changes or untracked files', said)
+            self.assertIn('check passed: 2 step(s)', said)
+            self.assertIn('the temporary copy is removed', said)
+            self.assertTrue(self.pushed(f'shared-{staged}'))
+            self.assertEqual(self.copies(), [])
+            self.assertEqual((tree / 'docs/worklog.md').read_text(), self.DEAD_LINK)  # the change is untouched
+        self.assertEqual(self.git(tree, 'status', '--porcelain').stdout, 'M  docs/worklog.md\n')
+
+    def test_a_clean_commit_passes_while_the_checkout_holds_an_untracked_page_that_fails(self):
+        tree = self.linked('new-page')
+        (tree / 'docs/new.md').write_text('# New\n\nSee [the plan](missing.md).\n')  # not tracked yet
+        here = subprocess.run([sys.executable, str(KIT / 'docsite.py'), 'check', '--project', str(tree)],
+                              capture_output=True, text=True, env=clean_env())
+        self.assertNotEqual(here.returncode, 0, here.stdout)  # checked as it is, the checkout fails
+        done = self.git(tree, 'push', 'origin', 'new-page', check=False)
+        said = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 0, said)
+        self.assertIn('in a temporary copy, because the checkout has uncommitted changes or untracked files', said)
+        self.assertTrue(self.pushed('new-page'))
+        self.assertTrue((tree / 'docs/new.md').is_file())
+        self.assertEqual(self.copies(), [])
+
+    def test_an_untracked_file_cannot_make_a_failing_commit_pass(self):
+        tree = self.linked('rescued')
+        (tree / 'docs/worklog.md').write_text(self.DEAD_LINK)
+        self.git(tree, 'commit', '-q', '-am', 'A dead link')
+        (tree / 'docs/missing.md').write_text('# The plan\n')  # the link's target, in the checkout only
+        here = subprocess.run([sys.executable, str(KIT / 'docsite.py'), 'check', '--project', str(tree)],
+                              capture_output=True, text=True, env=clean_env())
+        self.assertEqual(here.returncode, 0, here.stdout + here.stderr)  # checked as it is, the checkout passes
+        done = self.git(tree, 'push', 'origin', 'rescued', check=False)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn('check failed at step 2: lint --strict', done.stdout + done.stderr)
+        self.assertFalse(self.pushed('rescued'))
+        self.assertEqual(self.copies(), [])
+
+    def test_a_commit_that_fails_the_checks_is_refused_from_any_checkout(self):
+        tree = self.linked('failing')
+        (tree / 'docs/worklog.md').write_text(self.DEAD_LINK)
+        self.git(tree, 'commit', '-q', '-am', 'A dead link')
+        # From its own clean checkout, checked in place.
+        done = self.git(tree, 'push', 'origin', 'failing', check=False)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertNotIn('temporary copy', done.stdout + done.stderr)
+        self.assertIn('check failed at step 2: lint --strict', done.stderr)
+        # From the main checkout, which is clean, passes its own checks and holds another commit.
+        done = self.git(self.project, 'push', 'origin', 'failing', check=False)
+        said = done.stdout + done.stderr
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn('in a temporary copy, because it is not the checked-out commit', said)
+        self.assertIn('check failed at step 2: lint --strict', said)
+        self.assertIn('the temporary copy is removed', said)
+        # From its own checkout once that holds a correction that is not committed.
+        (tree / 'docs/worklog.md').write_text('# Worklog\n')
+        done = self.git(tree, 'push', 'origin', 'failing', check=False)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn('check failed at step 2: lint --strict', done.stdout + done.stderr)
+        self.assertFalse(self.pushed('failing'))
+        self.assertEqual(self.copies(), [])
+
+    def test_a_worktree_without_a_kit_is_checked_with_the_main_checkouts(self):
+        tree = self.project.parent / 'bare-tree'
+        self.git(self.project, 'worktree', 'add', '-q', '-b', 'bare-tree', str(tree))  # .docs-kit is not initialized
+        done = self.git(tree, 'push', 'origin', 'bare-tree', check=False)
+        said = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 0, said)
+        self.assertIn('in a temporary copy, because this checkout has no .docs-kit', said)
+        self.assertIn(f'from {self.project / ".docs-kit"}', said)
+        self.assertTrue(self.pushed('bare-tree'))
+        self.assertEqual(self.copies(), [])
+
+    def commit_check(self, tree, **env):
+        return subprocess.run([sys.executable, str(KIT / 'docsite.py'), 'check', '--project', str(tree), '--commit', 'HEAD'],
+                              capture_output=True, text=True, env=clean_env(**env))
+
+    def test_paths_that_git_ignores_are_linked_when_the_project_names_them(self):
+        tree = self.linked('local')
+        config = tree / 'docs/site/site.toml'
+        read = ('\n[[checks]]\nname = "read a local file"\n'
+                'command = ["{python}", "-c", "print(open(\\".build/local/token\\").read())"]\n')
+        config.write_text(config.read_text() + read)
+        self.git(tree, 'commit', '-q', '-am', 'A check that reads a file Git ignores')
+        (tree / '.build/local').mkdir(parents=True)
+        (tree / '.build/local/token').write_text('a local value\n')
+        without = self.commit_check(tree)
+        self.assertEqual(without.returncode, 1, without.stdout + without.stderr)
+        self.assertIn('check failed at step 3: read a local file', without.stderr)
+        self.assertIn('ignored by Git and not in the copy: .build/', without.stdout)
+        config.write_text(config.read_text().replace(  # above the first table, below the lines the guide quotes
+            'tooling_roots = []', 'tooling_roots = []\ncheck_local_paths = [".build/local", ".build/absent", "docs"]'))
+        self.git(tree, 'commit', '-q', '-am', 'Name the local path')
+        named = self.commit_check(tree)
+        self.assertEqual(named.returncode, 0, named.stdout + named.stderr)
+        self.assertIn(f'.build/local: linked from {tree / ".build/local"}', named.stdout)
+        self.assertIn('.build/absent: not found in', named.stdout)
+        self.assertIn('docs: the commit holds it, so nothing is linked', named.stdout)
+        self.assertIn('a local value', named.stdout)
+        self.assertEqual((tree / '.build/local/token').read_text(), 'a local value\n')  # removing the copy kept it
+        self.assertEqual(self.copies(), [])
+        # The main checkout supplies the path when the checkout that pushes has none.
+        shutil.move(tree / '.build/local', self.project / '.build/local')
+        self.addCleanup(shutil.rmtree, self.project / '.build/local', True)
+        named = self.commit_check(tree)
+        self.assertEqual(named.returncode, 0, named.stdout + named.stderr)
+        self.assertIn(f'.build/local: linked from {self.project / ".build/local"}', named.stdout)
+
+    def test_a_wrong_setting_and_a_wrong_revision_are_named(self):
+        tree = self.linked('wrong')
+        config = tree / 'docs/site/site.toml'
+        for value in ('"../outside"', '"/etc"', '".git/config"', '".docs-kit/theme"', '"a//b"', '7',
+                      '".build"', '".build/docs/html"', '".build/docs-gate"'):
+            config.write_text(f'check_local_paths = [{value}]\n' + config.read_text())
+            self.git(tree, 'commit', '-q', '-am', 'A wrong setting')
+            done = self.commit_check(tree)
+            self.assertEqual(done.returncode, 2, value)
+            self.assertIn('site.toml: check_local_paths', done.stderr)
+            self.git(tree, 'reset', '-q', '--hard', 'HEAD~1')
+        for revision in ('no-such-branch', '--help', 'HEAD^{tree}'):
+            done = subprocess.run([sys.executable, str(KIT / 'docsite.py'), 'check', '--project', str(tree),
+                                   f'--commit={revision}'], capture_output=True, text=True, env=clean_env())
+            self.assertEqual(done.returncode, 2, revision)
+            self.assertIn('names no commit', done.stderr)
+        self.assertEqual(self.copies(), [])
+
+    def test_a_kit_commit_that_is_not_local_is_named(self):
+        tree = self.linked('elsewhere')
+        absent = 'ab' * 20
+        self.git(tree, 'update-index', '--cacheinfo', f'160000,{absent},.docs-kit')
+        self.git(tree, 'commit', '-q', '-m', 'Pin a kit commit nobody here has')
+        done = self.commit_check(tree)
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn(f'the commit pins the kit {absent[:12]}, which no local .docs-kit holds', done.stderr)
+        self.assertIn('git -C .docs-kit fetch', done.stderr)
+        self.assertEqual(self.copies(), [])
+
+    def test_an_interrupted_check_ends_its_processes_and_removes_the_copy(self):
+        import signal
+        import time
+        tree = self.linked('slow')
+        config = tree / 'docs/site/site.toml'
+        started, survived = tree.parent / 'slow-started', tree.parent / 'slow-survived'
+        # The check ignores the first request to end, as a process in the middle of its work may.
+        config.write_text(config.read_text() + '\n[[checks]]\nname = "slow"\ncommand = ["{python}", "-c", '
+                          '"import pathlib, signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); '
+                          f'pathlib.Path({str(started)!r}).write_text(str(pathlib.Path.cwd())); '
+                          f'time.sleep(9); pathlib.Path({str(survived)!r}).write_text(str())"]\n')
+        self.git(tree, 'commit', '-q', '-am', 'A slow check')
+        # One signal; a second one while the processes are being ended; nobody left to read what the run says.
+        for signals, deaf in (((signal.SIGINT,), False), ((signal.SIGTERM, signal.SIGTERM), False),
+                              ((signal.SIGHUP,), True)):
+            started.unlink(missing_ok=True)
+            run = subprocess.Popen([sys.executable, str(KIT / 'docsite.py'), 'check', '--project', str(tree), '--commit',
+                                    'HEAD'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=clean_env())
+            for _ in range(600):
+                if started.is_file() or run.poll() is not None:
+                    break
+                time.sleep(0.05)
+            self.assertTrue(started.is_file(), 'the slow check did not start')
+            copy = Path(started.read_text())
+            self.assertTrue(copy.is_dir())
+            if deaf:
+                run.stdout.close()
+                run.stderr.close()
+            for number in signals:
+                run.send_signal(number)
+                time.sleep(1)
+            if deaf:
+                self.assertNotEqual(run.wait(timeout=30), 0)
+            else:
+                out, err = run.communicate(timeout=30)
+                self.assertEqual(run.returncode, 130, out + err)
+                self.assertIn('the temporary copy is removed', out)
+                self.assertIn('check: interrupted', err)
+            self.assertFalse(copy.exists())
+            self.assertEqual(self.copies(), [])
+        time.sleep(9.5)
+        self.assertFalse(survived.exists(), 'a process of the interrupted check ran on')
+
+    def test_removing_the_copy_leaves_a_worktree_alone_that_the_commit_links_as_its_kit(self):
+        tree = self.linked('linked-kit')
+        elsewhere = tree.parent / 'kit-elsewhere'  # a worktree of the kit with work in it, as a kit developer has
+        self.git(self.project / '.docs-kit', 'worktree', 'add', '-q', '--detach', str(elsewhere), 'HEAD')
+        self.addCleanup(self.git, self.project / '.docs-kit', 'worktree', 'remove', '--force', str(elsewhere), check=False)
+        (elsewhere / 'work-in-progress.txt').write_text('not committed\n')
+        self.git(tree, 'submodule', '-q', 'deinit', '-f', '.docs-kit')
+        self.git(tree, 'rm', '-q', '--cached', '.docs-kit')
+        (tree / '.docs-kit').rmdir()
+        (tree / '.docs-kit').symlink_to(elsewhere, target_is_directory=True)
+        self.git(tree, 'add', '.docs-kit')
+        self.git(tree, 'commit', '-q', '-m', 'Track the kit as a link')
+        done = self.commit_check(tree)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('kit: the files the commit tracks', done.stdout)
+        self.assertIn('the temporary copy is removed', done.stdout)
+        self.assertEqual((elsewhere / 'work-in-progress.txt').read_text(), 'not committed\n')
+        self.assertIn(str(elsewhere), self.git(self.project / '.docs-kit', 'worktree', 'list').stdout)
+        self.assertEqual(self.copies(), [])
+
+    def test_a_process_that_a_check_leaves_running_is_ended_before_the_copy_goes(self):
+        import time
+        tree = self.linked('background')
+        config = tree / 'docs/site/site.toml'
+        survived = tree.parent / 'background-survived'
+        import json
+        later = f'import pathlib, time; time.sleep(3); pathlib.Path({str(survived)!r}).write_text(str())'
+        leave = f'import subprocess, sys; subprocess.Popen([sys.executable, "-c", {later!r}])'
+        config.write_text(config.read_text() + '\n[[checks]]\nname = "leaves a process"\n'
+                          f'command = ["{{python}}", "-c", {json.dumps(leave)}]\n')  # a JSON string is a TOML string
+        self.git(tree, 'commit', '-q', '-am', 'A check that leaves a process running')
+        done = self.commit_check(tree)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('check passed: 3 step(s)', done.stdout)
+        time.sleep(3.5)
+        self.assertFalse(survived.exists(), 'a process of the checks ran on after the copy was removed')
+        self.assertEqual(self.copies(), [])
+
+    def test_a_commit_whose_kit_has_no_check_command_has_nothing_to_check(self):
+        tree = self.linked('old-kit')
+        kit = tree / '.docs-kit'
+        (kit / 'docsite.py').write_text('import argparse\nparser = argparse.ArgumentParser()\n'
+                                        'parser.add_subparsers(dest="command", required=True).add_parser("build")\n'
+                                        'parser.parse_args()\n')
+        self.git(kit, 'commit', '-q', '-am', 'A kit from before the check command')
+        self.git(kit, 'push', '-q', 'origin', 'HEAD:refs/heads/old')  # published, as an old release is
+        self.git(tree, 'commit', '-q', '-am', 'Pin the old kit')
+        done = self.commit_check(tree)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('the kit this commit pins has no check command', done.stdout)
+        self.assertIn('the temporary copy is removed', done.stdout)
+        self.assertEqual(self.copies(), [])
+
+    def test_the_callers_git_variables_do_not_reach_the_copy(self):
+        tree = self.linked('variables')
+        (tree / 'staged.txt').write_text('staged\n')
+        self.git(tree, 'add', 'staged.txt')
+        before = self.git(tree, 'status', '--porcelain').stdout
+        index = self.git(tree, 'rev-parse', '--absolute-git-dir').stdout.strip() + '/index'
+        done = self.commit_check(tree, GIT_INDEX_FILE=index)  # as a commit hook or a tool would have it set
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('check passed: 2 step(s)', done.stdout)
+        self.assertEqual(self.git(tree, 'status', '--porcelain').stdout, before)
+        self.assertEqual(before, 'A  staged.txt\n')
+
+    def test_a_commit_without_a_site_has_nothing_to_check(self):
+        tree = self.linked('before-the-kit')
+        self.git(tree, 'rm', '-q', '-r', 'docs/site')
+        self.git(tree, 'commit', '-q', '-m', 'As before the project had a site')
+        empty = self.git(tree, 'rev-parse', 'HEAD')
+        self.git(tree, 'reset', '-q', '--hard', 'HEAD~1')
+        done = subprocess.run([sys.executable, str(KIT / 'docsite.py'), 'check', '--project', str(tree), '--commit',
+                               empty.stdout.strip()], capture_output=True, text=True, env=clean_env())
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('it has no docs/site/site.toml, so there is nothing to check', done.stdout)
+        self.assertEqual(self.copies(), [])
+
+    def test_no_copy_is_made_through_a_link_or_where_git_does_not_ignore_it(self):
+        base = self.project.parent / 'no-place'
+        self.git(base.parent, 'clone', '-q', '--recurse-submodules', str(self.project), str(base))
+        shared = base.parent / 'shared-folder'
+        (shared / '0123456789abcdef/keep').mkdir(parents=True)  # named as a copy would be
+        (shared / '0123456789abcdef.lock').write_text('')
+        (base / '.build').mkdir()
+        (base / '.build/docs-gate').symlink_to(shared, target_is_directory=True)
+        done = self.commit_check(base)
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn(f'no place for a temporary copy: in {base}, .build or .build/docs-gate is a link', done.stderr)
+        self.assertTrue((shared / '0123456789abcdef/keep').is_dir())
+        (base / '.build/docs-gate').unlink()
+        (base / '.gitignore').write_text('')
+        done = self.commit_check(base)
+        self.assertEqual(done.returncode, 2)
+        self.assertIn('Git does not ignore .build/docs-gate; add the line .build/ to .gitignore', done.stderr)
+        self.assertFalse((base / '.build/docs-gate').exists())
+        plain = base.parent / 'plain'  # a project folder that is no checkout
+        shutil.copytree(base / 'docs', plain / 'docs')
+        outside = self.commit_check(plain)
+        self.assertEqual(outside.returncode, 2)
+        self.assertIn('is no Git checkout', outside.stderr + outside.stdout)
+
+    def test_the_next_run_removes_what_a_killed_run_left_and_follows_no_link(self):
+        import fcntl
+        tree = self.linked('killed')
+        base = self.project / '.build/docs-gate'
+        base.mkdir(parents=True, exist_ok=True)
+        left, running, unknown = base / ('0' * 15 + '1'), base / ('0' * 15 + '2'), base / ('0' * 15 + '3')
+        other = base / 'notes'  # nothing the kit made
+        for folder in (left, running, unknown):
+            self.git(self.project, 'worktree', 'add', '-q', '--detach', str(folder), 'HEAD')
+            self.addCleanup(self.git, self.project, 'worktree', 'remove', '--force', str(folder), check=False)
+        (base / (left.name + '.lock')).write_text('')  # the run that held it was killed
+        held = open(base / (running.name + '.lock'), 'w')  # this run is alive; `unknown` has no lock at all
+        self.addCleanup(held.close)
+        self.addCleanup((base / (running.name + '.lock')).unlink, True)
+        fcntl.flock(held, fcntl.LOCK_EX)
+        pin = self.git(self.project, 'rev-parse', 'HEAD:.docs-kit').stdout.strip()
+        self.git(self.project / '.docs-kit', 'worktree', 'add', '-q', '--detach', str(left / '.docs-kit'), pin)
+        outside = tree.parent / 'kept-outside'
+        (outside / 'deep').mkdir(parents=True)
+        (outside / 'deep/file.txt').write_text('keep\n')
+        (left / '.build').mkdir()
+        (left / '.build/linked').symlink_to(outside, target_is_directory=True)
+        other.mkdir()
+        self.addCleanup(shutil.rmtree, other, True)
+        done = self.commit_check(tree)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertFalse(left.exists())
+        self.assertFalse((base / (left.name + '.lock')).exists())
+        self.assertTrue(running.is_dir())
+        self.assertTrue(unknown.is_dir())
+        self.assertTrue(other.is_dir())
+        self.assertEqual((outside / 'deep/file.txt').read_text(), 'keep\n')
+        listed = self.git(self.project, 'worktree', 'list').stdout + self.git(self.project / '.docs-kit', 'worktree',
+                                                                             'list').stdout
+        self.assertNotIn(left.name, listed)
 
 if __name__ == '__main__':
     unittest.main()
