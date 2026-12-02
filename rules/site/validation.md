@@ -105,6 +105,11 @@ tracked hooks folder and points the setting there. The hook:
   `git submodule update --init .docs-kit`;
 - uses `$DOCS_PYTHON`, else `.build/docs-env/bin/python` of the checkout or of
   the main checkout;
+- drops the variables with which Git names the repository to a hook, such
+  as `GIT_DIR` in a linked worktree, when the checkout's folder alone leads
+  to the same repository. Each Git command of the checks then finds its
+  repository from its folder, the kit's in `.docs-kit` included. Options
+  given with `git -c` stay;
 - runs nothing for a push that only deletes, and says so when a pushed commit
   is not the checked-out one.
 

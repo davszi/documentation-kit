@@ -9,6 +9,25 @@
 # The checks read the checked-out tree. Skip once with `git push --no-verify`.
 root=$(git rev-parse --show-toplevel) || exit 1
 
+# Git names the repository to a hook in variables: GIT_DIR in a linked worktree, and
+# more when the push was started with them set. A Git command aimed at another
+# repository, such as the kit in .docs-kit, would follow them to this one. When the
+# folder alone leads to the same repository, drop them, so that every command of the
+# checks finds its repository from its folder. Options given with `git -c` stay, as
+# Git keeps them for a submodule.
+gitdir=$(git rev-parse --absolute-git-dir) || exit 1
+named=$(git rev-parse --local-env-vars)
+found=$(for name in $named; do unset "$name"; done; cd "$root" && git rev-parse --absolute-git-dir 2>/dev/null)
+if [ "$found" = "$gitdir" ]; then
+  for name in $named; do
+    case $name in
+      GIT_CONFIG_PARAMETERS|GIT_CONFIG_COUNT) ;;
+      *) unset "$name" ;;
+    esac
+  done
+  cd "$root" || exit 1
+fi
+
 # Git lists what is pushed: <local ref> <local sha> <remote ref> <remote sha>.
 head=$(git rev-parse HEAD 2>/dev/null)
 pushed=0

@@ -2,6 +2,57 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-12-02 — The pre-push gate reads the kit's own commit from a linked worktree
+
+- The fault. From a linked worktree the gate stopped a push with
+  `kit pin <commit> in .docs-kit is on no remote branch of the kit`, and
+  the commit it named was the project's, not the kit's. The owner brought it on
+  2026-12-02 with two such commits of a project, `507c336` and `b423b40`.
+- The cause, observed with Git 2.43.0 and a hook that prints its
+  environment: Git hands `pre-push` an absolute `GIT_DIR` in a linked
+  worktree and no `GIT_DIR` in the main checkout. The hook passed its
+  environment on, and `git -C .docs-kit rev-parse HEAD` in
+  `tooling/kit_pin.py` followed `GIT_DIR` to the project. `GIT_COMMON_DIR`
+  alone misled it the same way. With `GIT_DIR` and `GIT_WORK_TREE` together
+  the pin check skipped itself, so an unpublished pin would have passed.
+- The correction has two parts, and each alone lets the push through.
+  `hooks/pre-push` drops the variables that `git rev-parse --local-env-vars`
+  lists, except the two that carry `git -c` options, when the checkout's
+  folder alone leads to the same repository; a repository kept apart from
+  its files, named with `--git-dir`, keeps them. `tooling/kit_pin.py` runs
+  its Git commands without those variables, which also covers a project
+  whose own hook calls `docsite.py` directly.
+- The other Git calls of the gate were read. `tooling/page_source.py`
+  (`git_listed_paths`), `tooling/record_changes.py` and
+  `tooling/project_extensions.py` all address the project at its root, so
+  the variables name the right repository for them; they are unchanged.
+- Tests. `tests/test_project_check.py` has a class `Gate` that makes a
+  project with this working tree's kit as its submodule and pushes for
+  real: from the main checkout, from a linked worktree, and from a linked
+  worktree whose kit pin is not published, which is refused with the kit's
+  commit in the message. Before the correction the two worktree tests
+  failed. Two tests of the hook alone show which variables the check
+  receives, and one in `tests/test_kit_pin.py` sets each variable.
+- [One command and a pre-push gate](../rules/site/validation.md#one-command-and-a-pre-push-gate)
+  has one more item for the hook. The two pages that explain the section,
+  "Build a site" and "Engineering practices", were read against it and say
+  nothing that changed.
+- Checks on this state, before the commit: `tests/run_checks.sh` with the
+  browser suites ended with exit 0; 617 Python tests ran, and 2 were
+  skipped because matplotlib is not installed in the kit's environment,
+  as before this change.
+- Not done: no release. This correction alone is a patch. A project takes
+  it by moving its pin; a project that copied the hook into its own hooks
+  folder copies it again. ADP's `tools/git-hooks/pre-push` calls the pinned
+  kit's hook and holds no copy, so it needs the pin only.
+- Second fault, open: the gate reads the checked-out tree and not the
+  pushed commit. A probe in Tempo checked its pushed commit in a detached
+  worktree, with the kit as a worktree of the local `.docs-kit` repository
+  and no network: the check passed in 6.29 s once the Git-ignored
+  `.build/app-env` was linked in, and failed at the first step that needs
+  it without the link. Both probe worktrees are removed. The shape is the
+  owner's decision.
+
 ## 2026-12-02 — 6.5.0 is live; the roll-out is prepared in the four projects
 
 - The release. `tests/run_checks.sh` with the browser suites passed on the

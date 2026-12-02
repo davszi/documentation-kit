@@ -1,7 +1,9 @@
+import os
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from kit_pin import unpublished_pin
 
@@ -58,6 +60,22 @@ class KitPinTest(unittest.TestCase):
         shallow = self.project / 'shallow-kit'
         git(self.project, 'clone', '--depth', '1', f'file://{self.upstream}', str(shallow))
         self.assertIsNone(unpublished_pin(shallow, self.project))
+
+    def test_the_callers_git_variables_do_not_name_the_kit(self):
+        # Git hands a hook in a linked worktree GIT_DIR, which `git -C <kit>` would follow to the project.
+        git(self.project, 'init')
+        git(self.project, 'commit', '--allow-empty', '-m', 'A project commit')
+        index = self.project / 'other-index'
+        for variables in ({'GIT_DIR': str(self.project / '.git')},
+                          {'GIT_DIR': str(self.project / '.git'), 'GIT_WORK_TREE': str(self.project)},
+                          {'GIT_COMMON_DIR': str(self.project / '.git')},
+                          {'GIT_INDEX_FILE': str(index)}):
+            with self.subTest(variables=sorted(variables)), patch.dict(os.environ, variables):
+                self.assertIsNone(unpublished_pin(self.kit, self.project))
+        (self.kit / 'VERSION').write_text('2\n')
+        git(self.kit, 'commit', '-am', 'Change the kit inside the project')
+        with patch.dict(os.environ, {'GIT_DIR': str(self.project / '.git')}):
+            self.assertIn('on no remote branch', unpublished_pin(self.kit, self.project))
 
     def test_copy_without_git_metadata_is_skipped(self):
         copy = self.project / 'vendored'

@@ -2,6 +2,7 @@
 import importlib.util
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -328,6 +329,106 @@ class Hook(unittest.TestCase):
         result = self.push([f'refs/heads/other {other} refs/heads/other {self.ZERO}'], DOCS_PYTHON=sys.executable)
         self.assertEqual(result.returncode, 5)
         self.assertIn('a pushed commit is not the checked-out one', result.stderr)
+
+    SHOW = ('import os\nfor name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_PREFIX"):\n'
+            '    print(name, os.environ.get(name))\nprint("CONFIG", "GIT_CONFIG_PARAMETERS" in os.environ)\n')
+
+    def test_the_check_does_not_get_the_variables_that_name_the_repository(self):
+        # Git sets GIT_DIR for a hook in a linked worktree; a caller may have set the others.
+        (self.root / '.docs-kit/docsite.py').write_text(self.SHOW)
+        result = self.push(DOCS_PYTHON=sys.executable, DOCS_GATE_ALLOW_CHANGES='1', GIT_DIR=str(self.root / '.git'),
+                           GIT_WORK_TREE=str(self.root), GIT_INDEX_FILE=str(self.root / '.git/other-index'),
+                           GIT_COMMON_DIR=str(self.root / '.git'), GIT_PREFIX='', GIT_CONFIG_PARAMETERS="'core.quotepath=off'")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.split('\n')[:5], [f'{name} None' for name in (
+            'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_PREFIX')])
+        self.assertIn('CONFIG True', result.stdout)  # options given with `git -c` stay
+
+    def test_the_variables_stay_when_the_folder_alone_does_not_lead_to_the_repository(self):
+        # A repository kept apart from its files, as `git --git-dir=<a> --work-tree=<b> push` names it.
+        (self.root / '.docs-kit/docsite.py').write_text(self.SHOW)
+        apart = self.root.parent / (self.root.name + '-git')
+        self.addCleanup(shutil.rmtree, apart, True)
+        (self.root / '.git').rename(apart)
+        result = self.push(DOCS_PYTHON=sys.executable, DOCS_GATE_ALLOW_CHANGES='1', GIT_DIR=str(apart),
+                           GIT_WORK_TREE=str(self.root))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.split('\n')[:2], [f'GIT_DIR {apart}', f'GIT_WORK_TREE {self.root}'])
+
+
+class Gate(unittest.TestCase):
+    """A real push through the hook, with the kit as the project's submodule `.docs-kit`.
+
+    The submodule holds the kit as it is in this working tree, so the hook and the tooling under test run.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        base = Path(cls.enterClassContext(tempfile.TemporaryDirectory(prefix='docs-kit-gate-'))).resolve()
+        source, cls.project = base / 'kit-source', base / 'project'
+        listed = subprocess.run(['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+                                cwd=KIT, capture_output=True, check=True).stdout
+        for name in filter(None, listed.split(b'\0')):
+            name = os.fsdecode(name)
+            if (KIT / name).is_file():  # a deleted file is still listed
+                (source / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(KIT / name, source / name, follow_symlinks=False)
+        cls.git(base, 'init', '-q', str(source))
+        cls.git(source, 'add', '-A')
+        cls.git(source, 'commit', '-q', '-m', 'The kit under test')
+        cls.git(base, 'clone', '-q', '--bare', str(source), str(base / 'kit.git'))
+        cls.git(base, 'init', '-q', '--bare', str(base / 'project.git'))
+        cls.git(base, 'init', '-q', str(cls.project))
+        subprocess.run([sys.executable, str(KIT / 'docsite.py'), 'init', str(cls.project)],
+                       check=True, capture_output=True, env=clean_env())
+        cls.git(cls.project, 'submodule', '-q', 'add', str(base / 'kit.git'), '.docs-kit')
+        cls.git(cls.project, 'add', '-A')
+        cls.git(cls.project, 'commit', '-q', '-m', 'Start the project')
+        cls.git(cls.project, 'remote', 'add', 'origin', str(base / 'project.git'))
+        cls.git(cls.project, 'config', 'core.hooksPath', str(cls.project / '.docs-kit/hooks'))
+
+    @staticmethod
+    def git(cwd, *args, check=True):
+        done = subprocess.run(['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+                               '-c', 'init.defaultBranch=main', '-c', 'protocol.file.allow=always', *args],
+                              cwd=cwd, capture_output=True, text=True, env=clean_env(DOCS_PYTHON=sys.executable))
+        if check and done.returncode:
+            raise AssertionError(f'git {" ".join(args)}: {done.stdout}{done.stderr}')
+        return done
+
+    def linked(self, name):
+        """A linked worktree on a branch of its own, with `.docs-kit` initialized."""
+        tree = self.project.parent / name
+        self.git(self.project, 'worktree', 'add', '-q', '-b', name, str(tree))
+        self.git(tree, 'submodule', '-q', 'update', '--init', '.docs-kit')
+        return tree
+
+    def pushed(self, branch):
+        return self.git(self.project.parent / 'project.git', 'rev-parse', '--verify', '--quiet', branch, check=False).stdout
+
+    def test_a_push_from_the_main_checkout_passes(self):
+        done = self.git(self.project, 'push', 'origin', 'HEAD:refs/heads/from-main', check=False)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('check passed: 2 step(s)', done.stdout + done.stderr)
+        self.assertTrue(self.pushed('from-main'))
+
+    def test_a_push_from_a_linked_worktree_passes(self):
+        tree = self.linked('linked')
+        done = self.git(tree, 'push', 'origin', 'linked', check=False)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('check passed: 2 step(s)', done.stdout + done.stderr)
+        self.assertTrue(self.pushed('linked'))
+
+    def test_a_linked_worktree_whose_kit_pin_is_not_published_is_refused(self):
+        tree = self.linked('unpublished')
+        (tree / '.docs-kit/VERSION').write_text('0.0.0\n')
+        self.git(tree / '.docs-kit', 'commit', '-q', '-am', 'A kit commit made inside the project')
+        pin = self.git(tree / '.docs-kit', 'rev-parse', 'HEAD').stdout.strip()
+        self.git(tree, 'commit', '-q', '-am', 'Pin it')
+        done = self.git(tree, 'push', 'origin', 'unpublished', check=False)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn(f'kit pin {pin[:12]} in .docs-kit is on no remote branch', done.stdout + done.stderr)
+        self.assertFalse(self.pushed('unpublished'))
 
 
 if __name__ == '__main__':
