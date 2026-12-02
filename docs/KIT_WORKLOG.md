@@ -2,6 +2,49 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-12-02 — Release 6.6.0
+
+- The owner said "Release 6.6.0" after both corrections of the pre-push
+  gate stood as local commits. The release holds `d7623bf` and `f84cab5`,
+  which the two entries below describe.
+- Minor, under "What a version number promises": it adds the option
+  `check --commit` and the setting `check_local_paths`, changes what the
+  opt-in hook does and removes the variable `DOCS_GATE_ALLOW_CHANGES`,
+  which no release listed among the stable interfaces. A project that
+  passed `check` before still passes it.
+- In the release commit: `VERSION`, the release notes, New in 6.6.0 with
+  the tag in the guide's commands, and the version in `README.md`,
+  `KIT_INDEX.md` and `KIT_CONTEXT.md`. The open-work record gains the
+  roll-out of 6.6.0.
+- One number corrected before the release: the entry below and the command
+  said that `check` came with 5.10.0. It came with 5.2.0; `v5.1.0` has no
+  such command and `v5.2.0` has it. The command, the rule, the notes and
+  that entry say 5.2.0 now.
+- `lint --since v6.5.0` named three changed sections. For the gate's rule
+  section and for the bullet in the Git guide, the pages "Build a site" and
+  "Engineering practices" were changed with them, and "Discuss, build,
+  record" says nothing about the gate. The third is the version in the
+  README, which no page repeats.
+- Review of the release text. The agent that had reviewed the code read
+  the notes, New in 6.6.0, the rule section and the page against the code.
+  Its points are taken. The texts said the gate checks each pushed commit;
+  it checks the commit each pushed ref points to and not the commits below
+  it, as before, and they say so now. The notes name the pushes the gate
+  can now refuse that 6.5.0 let through. The guide gained what a project
+  meets: the main checkout's pin decides which hook every worktree runs, a
+  project's own hook must pass on its standard input, `.build` must be an
+  ignored folder and no link, and a push of old tags is checked with their
+  old kits. One defect in the code: any failure of the pinned kit to start
+  counted as a kit without `check`, so a commit with a broken kit passed.
+  Only the message of a missing `check` command passes now, and a test
+  holds a broken kit against it.
+- The agent's own second report had named 5.10.0 as the version; it found
+  the cause, tags sorted as text, and confirmed 5.2.0.
+- The run of `tests/run_checks.sh` on the release commit and the
+  publication are recorded in the entry that follows this release.
+- Not done: the roll-out. No project has 6.6.0, and none has pushed through
+  the new hook.
+
 ## 2026-12-02 — The pre-push gate checks the commit that is pushed
 
 - The fault. The gate read the checked-out files. It refused a push while
@@ -54,7 +97,7 @@ Chronology is append-only, newest first. Shared policy stays in `rules/`.
   round confirmed the corrections and found five smaller points, corrected
   too: a lock file that vanishes during the search for leftovers, a process
   a check leaves in the background, a signal during the removal, messages
-  that named the wrong cause, and a pinned kit from before 5.10.0, which
+  that named the wrong cause, and a pinned kit from before 5.2.0, which
   has no `check` command.
 - Decided against one point of the review: a commit that is already on a
   remote branch is still checked when it is pushed again, so that a failing

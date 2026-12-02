@@ -745,8 +745,16 @@ class Gate(unittest.TestCase):
         self.git(tree, 'commit', '-q', '-am', 'Pin the old kit')
         done = self.commit_check(tree)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertIn('the kit this commit pins has no check command', done.stdout)
+        self.assertIn('the kit of this commit has no check command', done.stdout)
         self.assertIn('the temporary copy is removed', done.stdout)
+        # A kit that does not start is no old kit: the commit is not passed.
+        (kit / 'docsite.py').write_text('def broken(:\n')
+        self.git(kit, 'commit', '-q', '-am', 'A kit that does not start')
+        self.git(kit, 'push', '-q', 'origin', 'HEAD:refs/heads/broken')
+        self.git(tree, 'commit', '-q', '-am', 'Pin the broken kit')
+        done = self.commit_check(tree)
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn('the kit of this commit does not start: SyntaxError', done.stderr)
         self.assertEqual(self.copies(), [])
 
     def test_the_callers_git_variables_do_not_reach_the_copy(self):

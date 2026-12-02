@@ -21,7 +21,7 @@ repository's validation requirements and publication permissions.
   fail on the commit. `docsite.py check --commit <revision>` runs them on a
   commit, in a temporary copy. A project can switch on the kit's
   [pre-push gate](../site/validation.md#one-command-and-a-pre-push-gate),
-  which runs them on each pushed commit before a push.
+  which runs them before a push, on the commit each pushed ref points to.
 
 ## Commit messages
 

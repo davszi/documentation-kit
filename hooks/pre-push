@@ -5,12 +5,12 @@
 #     git config core.hooksPath "$(git rev-parse --show-toplevel)/.docs-kit/hooks"
 #
 # The path is absolute so that linked worktrees use the same hook. A project
-# with hooks of its own calls this file from its hook, or copies it into its
-# hooks folder.
-# The checks read each commit that is pushed: the checked-out files when the
-# checkout holds that commit and nothing else that Git does not ignore, else a
-# temporary copy of it that is removed afterwards. Skip once with
-# `git push --no-verify`.
+# with hooks of its own calls this file from its hook and passes on the hook's
+# arguments and standard input, or copies it into its hooks folder.
+# The checks read the commit each pushed ref points to: the checked-out files
+# when the checkout holds that commit and nothing else that Git does not
+# ignore, else a temporary copy of it that is removed afterwards. Skip once
+# with `git push --no-verify`.
 root=$(git rev-parse --show-toplevel) || exit 1
 
 # Git names the repository to a hook in variables: GIT_DIR in a linked worktree, and

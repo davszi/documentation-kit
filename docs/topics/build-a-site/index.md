@@ -534,7 +534,7 @@ One slug belongs to one page. With `reader = true`, the file's opening joins its
 </figure>
 <div class="bs-part bs-violet"><span class="bs-label">The pre-push gate</span><h3>Opt-in, once per clone</h3><ul>
 <li>switched on by the last command below; a failing <code>check</code> stops the push</li>
-<li>checks each commit that is pushed: the checked-out files when the checkout holds that commit and nothing else that Git does not ignore, else a temporary copy that it removes afterwards</li>
+<li>checks the commit each pushed ref points to: the checked-out files when the checkout holds that commit and nothing else that Git does not ignore, else a temporary copy that it removes afterwards</li>
 <li>another session's files in a shared checkout, changed or new, neither stop the push nor are read by its checks</li>
 <li>runs <code>$DOCS_PYTHON</code>, else the checkout's <code>.build/docs-env/bin/python</code></li>
 <li><code>git push --no-verify</code> skips it once; the project's workflow stays the check that counts</li>

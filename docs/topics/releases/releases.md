@@ -35,6 +35,76 @@ gives the step for each. A minor upgrade can therefore need work: the
 [project conformance check](../../../rules/conformance.md) runs strict lint and
 shows the new warnings.
 
+## 6.6.0 — the pre-push gate checks the commit that is pushed
+
+6.6.0 is a minor release under
+[what a version number promises](#what-a-version-number-promises): it adds
+an option to `check` and a setting, changes what the opt-in pre-push gate
+does and corrects one defect of it. A project that passed `check` before
+still passes it, unless its kit pin is not published and the check ran
+with Git's variables `GIT_DIR` and `GIT_WORK_TREE` set. What the hook does,
+beyond its path, is no stable interface, and the gate can refuse a push
+that 6.5.0 let through: of a commit that is not checked out and fails its
+checks; from a checkout with other files in it when the checks read a path
+that Git ignores; from a project where Git does not ignore `.build/` or
+where `.build` is a link; and of old tags or branches.
+[New in 6.6.0](migration.md#new-in-660) has the steps and says what every
+project meets.
+
+The pre-push gate:
+
+- **It checks the commit that is pushed.** Up to 6.5.0 the hook checked
+  the checked-out files. It refused a push while a tracked file had an
+  uncommitted change, so one session's files stopped another session's push
+  in a shared checkout, and it only said so when the pushed commit was not
+  the checked-out one, so such a commit went out unchecked. The hook now
+  checks the checked-out files when the checkout holds the pushed commit
+  and nothing else that Git does not ignore: no changed and no untracked
+  file. Otherwise it checks the commit in a temporary copy and removes the
+  copy afterwards. The commit is the one a pushed ref points to; the
+  commits below it are not checked, as before. A push of several refs
+  checks each commit once, a tag as the commit it names, and stops at the
+  first that fails.
+- **Removed:** the variable `DOCS_GATE_ALLOW_CHANGES`, which made the hook
+  check a checkout with uncommitted changes as it was. The hook no longer
+  reads it.
+- **Corrected: a push from a linked worktree.** There the gate stopped
+  with "kit pin … in .docs-kit is on no remote branch of the kit" and
+  named the project's commit. Git hands a hook in a linked worktree the
+  variable `GIT_DIR`, and the check of the kit's pin followed it to the
+  project. The hook now drops the variables with which Git names the
+  repository, when the checkout's folder alone leads to that repository,
+  and the pin check runs without them. With `GIT_DIR` and
+  `GIT_WORK_TREE` both set, the pin check had skipped itself, so a pin that
+  is not published passed; it is reported now.
+- **A linked worktree without `.docs-kit` can push.** Its commit is
+  checked in a copy, with the kit the commit pins, taken from the main
+  checkout's `.docs-kit` repository.
+
+Commands and settings:
+
+- **New option `check --commit <revision>`.** It runs a project's checks on
+  that commit instead of the checked-out files: a detached worktree of the
+  commit under `.build/docs-gate/`, the kit that the commit pins taken from
+  the local `.docs-kit` repository without a fetch, the checks in that
+  copy, and the copy removed afterwards, also after a failure or an
+  interrupt. The next run removes the copy of a run that was killed. Git
+  must ignore `.build/`, as the starter's `.gitignore` does, and `.build`
+  must be a folder of the checkout, not a link; otherwise the command stops
+  and says so. A commit without `docs/site/site.toml`, or whose kit is
+  older than 5.2.0 and has no `check` command, has nothing to check and
+  passes.
+- **New setting `check_local_paths`.** A copy holds what the commit tracks
+  and nothing that Git ignores. A project names the ignored paths its
+  checks read, such as a second environment, as a top-level list in
+  `docs/site/site.toml`; each is linked into the copy from the checkout or
+  the main checkout. The run names what the checkout has more than the
+  copy.
+
+The option and the setting join the stable interfaces.
+[One command and a pre-push gate](../../../rules/site/validation.md#one-command-and-a-pre-push-gate)
+has the rule.
+
 ## 6.5.0 — result figures and a figure plan, marks on listed pages, one reader of headings
 
 6.5.0 is a minor release under

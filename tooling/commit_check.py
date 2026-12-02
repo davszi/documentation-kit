@@ -317,9 +317,14 @@ def run_commit(project: Path, revision: str) -> int:
         for line in [*lines, *_left_out(project, tree, linked, own, clean)]:
             _say("  " + line)
         docsite = [sys.executable, str(tree / KIT_PATH / "docsite.py"), "check"]
-        if subprocess.run([*docsite, "--help"], capture_output=True, env=clean, stdin=subprocess.DEVNULL).returncode:
-            _say("  the kit this commit pins has no check command, which came with 5.10.0, so there is nothing to check")
+        probe = subprocess.run([*docsite, "--help"], capture_output=True, encoding="utf-8", errors="replace", env=clean,
+                               stdin=subprocess.DEVNULL)
+        stop.check()
+        if probe.returncode == 2 and "invalid choice: 'check'" in probe.stderr:
+            _say("  the kit of this commit has no check command, which came with 5.2.0, so there is nothing to check")
             status = 0
+        elif probe.returncode:
+            raise Refused(f"the kit of this commit does not start: {(probe.stderr.strip().splitlines() or ['no message'])[-1]}")
         else:
             # A session of its own, so that every process of the checks can be ended before the copy goes.
             child = subprocess.Popen([*docsite, "--project", str(tree)], cwd=tree, env=clean, stdin=subprocess.DEVNULL,

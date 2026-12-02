@@ -92,17 +92,18 @@ python .docs-kit/docsite.py check --project . --commit HEAD
 
 The copy is a detached worktree of the commit, under `.build/docs-gate/` of
 the main checkout, or of the checkout the command runs in. Git must ignore
-that folder, as the starter's `.gitignore` does with `.build/`; otherwise the
-command stops and says so. The kit that the commit pins comes from the local
-`.docs-kit` repository, so nothing is fetched; when that repository does not
-hold the pinned commit, the command says so and stops. A commit without
-`docs/site/site.toml` has no checks and passes, and so does one whose
-pinned kit has no `check` command, which came with 5.10.0; the command says
-which.
+that folder, as the starter's `.gitignore` does with `.build/`, and `.build`
+and `.build/docs-gate` must be folders of the checkout, not links; otherwise
+the command stops and says so. The kit that the commit pins comes from the
+local `.docs-kit` repository, so the kit is not fetched; when that
+repository does not hold the pinned commit, the command says so and stops.
+A commit without `docs/site/site.toml` has no checks and passes, and so does
+one whose kit has no `check` command, which came with 5.2.0; the command
+says which. A kit that does not start stops the command.
 
 The copy is removed when the check ends, fails or is interrupted. Before
-that, every process of the checks is ended, also one a check left running in
-the background. Only the worktrees the run added are removed, never a folder
+that, every process in the session of the checks is ended, also one a check
+left running in the background. Only the worktrees the run added are removed, never a folder
 that a link leads to. A run that was
 killed cannot remove its copy: each run holds a lock beside its copy, and the
 next run removes a copy whose lock nobody holds.
@@ -134,17 +135,27 @@ The path is absolute, so linked worktrees use the same hook; set it again
 when the clone moves. `core.hooksPath` replaces the clone's hooks folder: a
 project with hooks of its own points the setting at its tracked hooks folder
 and calls `.docs-kit/hooks/pre-push` from its own `pre-push`, or copies the
-file there and copies it again after a kit upgrade. The hook:
+file there and copies it again after a kit upgrade. A hook that calls it
+passes on its arguments and its standard input, on which Git lists what is
+pushed; a hook that has read that list itself hands it on, or the gate sees
+nothing to check and lets the push through. A linked worktree runs the hook
+of the main checkout's `.docs-kit`, whatever its own pin is. `core.hooksPath`
+also replaces the hook that `git lfs install` writes, so a project with Git
+LFS calls `git lfs pre-push` from its own hook. The hook:
 
-- checks each commit that is pushed, once. It checks the checked-out files
+- checks the commit that each pushed ref points to, once for each commit;
+  it does not check the commits below it. It checks the checked-out files
   when the checkout holds that commit and nothing else that Git does not
   ignore: the commit is checked out, `git status` lists no changed and no
   untracked file, and the checkout has `.docs-kit`. Otherwise it checks the
   commit in a temporary copy, as `--commit` does, and says why. A checkout
-  that changed while it was checked is checked again in a copy. Work of
-  another session in a shared checkout, committed or not, therefore neither
-  stops a push nor is read by its checks;
-- stops at the first commit that fails;
+  that changed while it was checked is checked again in a copy. Another
+  session's changed or new files in a shared checkout, which are no part of
+  the pushed commit, therefore neither stop a push nor are read by its
+  checks;
+- stops at the first commit that fails. A push of old tags or branches
+  checks each with the kit it pins, which can fail with today's environment
+  or miss a kit commit; `git push --no-verify` is for such a push;
 - uses `$DOCS_PYTHON`, else `.build/docs-env/bin/python` of the checkout or of
   the main checkout;
 - drops the variables with which Git names the repository to a hook, such

@@ -31,10 +31,19 @@ when it is done, and this record with its route when the last one goes.
   The project's full check fails on that base in one test, on a file that
   the project's `main` gained on 2026-12-02 and that the upgrade does not
   touch. After `main` corrects the file: rerun the check on the branch,
-  then merge it.
+  then merge it. Seen on 2026-12-02: the project's `main` and its remote
+  both pin `v6.5.0`, so this item is done and waits for the owner's word to
+  be deleted.
 - One fragment of that project still shows a unit in capitals and waits for
   the owner's decision on a test's list of tags; the project's own record
   holds it.
+
+- **Roll out 6.6.0.** Released on 2026-12-02; no project has it yet. Each
+  project moves its pin as [New in 6.6.0](../topics/releases/migration.md#new-in-660)
+  says. One project's checks read a second environment under `.build/`, so
+  it adds `check_local_paths`. No project has pushed through the new hook
+  yet; the first push from each, from a checkout with other files in it, is
+  the trial.
 
 ## Known limits of the fix
 

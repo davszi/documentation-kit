@@ -1,6 +1,6 @@
 # Migrate to the current version
 
-This is the kit's one migration guide. The current version is 6.5.0; the
+This is the kit's one migration guide. The current version is 6.6.0; the
 [release notes](releases.md) say what each version changed. The guide holds
 every step from 5.7.0 on, and each step says which versions it is for. A
 project on a version before 5.7.0 reads the guides of its versions in the
@@ -23,7 +23,7 @@ removals.
 
    ```bash
    git -C .docs-kit fetch --tags origin
-   git -C .docs-kit checkout v6.5.0
+   git -C .docs-kit checkout v6.6.0
    ```
 
    `requirements.txt` is unchanged, so the documentation environment needs no
@@ -54,7 +54,7 @@ removals.
    path that has moved, correct the URL in `.gitmodules` and run
    `git submodule sync` first.
 
-Done when `git -C .docs-kit describe --tags` prints `v6.5.0` and the build
+Done when `git -C .docs-kit describe --tags` prints `v6.6.0` and the build
 passes. Lint fails while the pinned commit is on none of the kit's remote
 branches; a tag alone does not count. A project that comes from 5.7.0 sees
 the warning of the next step until it has decided.
@@ -244,6 +244,72 @@ Only for a project that comes from 5.7.0 or 5.8.0; 5.9.0 brought these.
   a `span`. The classes `nav-section` and `nav-group` are unchanged.
   `folded_groups` now names the groups that start closed; every other group
   starts open and can be closed.
+
+## New in 6.6.0
+
+For a project that comes from 6.5.0 or earlier. Two steps, each for some
+projects only; a project that has not switched the pre-push gate on has
+none.
+
+- **For a project with the gate on: move the pin in the main checkout
+  first.** `core.hooksPath` names the hooks folder of the main checkout's
+  `.docs-kit`, so every linked worktree runs that hook, whatever its own
+  branch pins. Until the main checkout has 6.6.0, a worktree keeps the old
+  gate.
+- **Only for a project with a `[[checks]]` command that reads a path Git
+  ignores**, such as a second environment under `.build/`. The pre-push
+  gate now checks a commit in a temporary copy whenever the checkout holds
+  anything besides that commit, and a copy has no ignored file. Name each
+  such path in `docs/site/site.toml`, above the first table:
+
+  ```toml
+  check_local_paths = [".build/app-env"]
+  ```
+
+  Find them by running the checks on the committed state once:
+
+  ```bash
+  python .docs-kit/docsite.py check --project . --commit HEAD
+  ```
+
+  The run lists what Git ignores in the checkout, and a check that misses
+  a path fails or skips. Done when that command passes as `check` does
+  without `--commit`. A check that only skips without the path, as it does
+  in the project's workflow, needs no entry.
+
+What every project meets:
+
+- **The gate checks the pushed commit.** A push from a checkout with
+  changed or untracked files is no longer refused: the hook checks the
+  commit in a copy and says why. A commit that is not checked out is
+  checked too, where 6.5.0 let it through with a note. The commit is the
+  one a pushed ref points to, as before. The hook comes with the main
+  checkout's pin; a project that copied `hooks/pre-push` into its own hooks
+  folder copies it again. One whose own hook calls
+  `.docs-kit/hooks/pre-push` checks once that it passes on the hook's
+  arguments and standard input: a hook that reads the list of pushed refs
+  itself, as one that runs `git lfs pre-push` first does, hands the list
+  on, or the gate sees nothing and lets every push through.
+- **A push of old tags or branches**, such as `git push --tags` to a new
+  remote, checks each in a copy with the kit it pins. That can fail with
+  today's environment, or stop because the local `.docs-kit` lacks that kit
+  commit. Use `git push --no-verify` for such a push.
+- **`DOCS_GATE_ALLOW_CHANGES` is gone.** Remove it from any script or note
+  that sets it; `git grep DOCS_GATE_ALLOW_CHANGES` finds them.
+- **Git must ignore `.build/`, and `.build` must be a folder, not a
+  link.** The starter's `.gitignore` has the line. Without it, `.build` is
+  an untracked folder, so every push is checked in a copy, and the copy has
+  no place to go: the gate refuses every push and says why. Check with
+  `git check-ignore .build/docs-gate`, which prints the path when Git
+  ignores it.
+- **A push from a linked worktree** no longer stops at the kit pin, and a
+  worktree without `.docs-kit` can push.
+- **A file in the checkout that Git neither tracks nor ignores** sends
+  every push through a copy, which costs the time to write the project's
+  files once more and to build the site from nothing. Commit such a file,
+  or have Git ignore it. Copies are made under `.build/docs-gate/` of the
+  main checkout, also for a push from a linked worktree, and are removed
+  after each check.
 
 ## New in 6.5.0
 
