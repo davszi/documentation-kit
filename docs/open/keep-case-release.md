@@ -19,26 +19,22 @@ when it is done, and this record with its route when the last one goes.
 
 ## Open, each on the owner's word
 
-- **Roll-out to the four consuming projects:**
-  - Move each project's pin to `v6.5.0`, following
-    [New in 6.5.0](../topics/releases/migration.md#new-in-650), and run its
-    check.
-  - ADP, whose Norisring width-sampling figure the removed reader line
-    served, sets `aria-level="5"` on those case headings in its own
-    template since its local commit of 2026-12-01, which the
-    [worklog entry of that day](../KIT_WORKLOG.md#2026-12-01--the-chapter-reader-no-longer-sets-one-projects-heading-level)
-    names. ADP needs that commit before, or with, the move of its pin;
-    otherwise the twelve headings lose their level for screen readers.
-  - Mark the units that the projects could not mark under 6.4.0, because
-    they stand on listed pages: 30 table header cells in one project and 2
-    spots in another. Each project's open-work record names its spots.
-  - Three toolbar labels of a third project need no edit: their headlines
-    are marked, and the labels follow with the release.
-  - The fourth project needs the pin only. Its two marked headlines have
-    short toolbar labels that hold no unit (looked at on 2026-12-01).
-- **Push the projects' own commits.** On 2026-12-01 three projects hold
-  local commits with the marks made under 6.4.0. They do not depend on the
-  release and are pushed on the owner's word.
+- **Push the third project's roll-out.** Two projects are pushed, as the
+  [worklog entry of 2026-12-02](../KIT_WORKLOG.md#2026-12-02--650-is-live-the-roll-out-is-prepared-in-the-four-projects)
+  records. One still holds the move of its pin to `v6.5.0` as a local
+  commit, with its check run, on top of the earlier local commits with the
+  marks made under 6.4.0. One of those earlier commits also changed three
+  selectors of a stylesheet and six page hashes, which the owner has not
+  confirmed; the push waits for that.
+- **Merge the fourth project's branch.** Its checkout was in use by another
+  session, so the pin move and two unit marks are on a branch of their own.
+  The project's full check fails on that base in one test, on a file that
+  the project's `main` gained on 2026-12-02 and that the upgrade does not
+  touch. After `main` corrects the file: rerun the check on the branch,
+  then merge it.
+- One fragment of that project still shows a unit in capitals and waits for
+  the owner's decision on a test's list of tags; the project's own record
+  holds it.
 
 ## Known limits of the fix
 

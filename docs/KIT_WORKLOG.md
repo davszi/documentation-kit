@@ -2,6 +2,55 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-12-02 — 6.5.0 is live; the roll-out is prepared in the four projects
+
+- The release. `tests/run_checks.sh` with the browser suites passed on the
+  final release commit `f2666a3`, exit 0, nothing skipped. `main` went to
+  the remote (`0898fce..f2666a3`), the annotated tag `v6.5.0` followed, and
+  the workflow "Publish the kit website" ended with success in both jobs,
+  check and publish, at 14:52 UTC.
+- The owner then said "roll it out to the projects". One agent for each
+  project (Opus, medium effort) followed
+  [New in 6.5.0](topics/releases/migration.md#new-in-650). Every commit
+  below is local; nothing is pushed.
+- Tempo: pin `0d06fb6`, and the 30 header cells of two listed result files
+  marked `67506ae`. Its check passed with 5 steps and 0 lint warnings, in
+  the checkout and in a fresh clone. The cells read with small letters at
+  1600 px.
+- Safety gates: pin `2a22d5b`. Its check passed with 9 steps and 0
+  warnings, in the checkout and in a fresh clone. The three toolbar labels
+  read "p95", "226 ms" and "20.61 mm", where 6.4.0 showed "P95", "226 MS"
+  and "20.61 MM". No page hash changed.
+- ADP: pin `b710a7fc` on top of `118a5875`. Its check passed with 10 steps
+  and 0 warnings, in the checkout and in a fresh clone. All 12 case
+  headings carry `aria-level="5"` as rendered, and Chromium's accessibility
+  tree gives the four visible ones level 5; the eight in closed tabs were
+  checked by attribute only.
+- Adaptation: another session was working in its checkout, so the pin and
+  two unit marks are on the branch `kit-6.5.0` (`790dfca`) in a worktree of
+  its own. Build and strict lint pass there with the output of 6.4.0. The
+  project's full check fails in one test, on a tracked file that holds a
+  home directory path and that its `main` gained in a commit of the same
+  day; the upgrade does not touch it. The branch is merged after `main`
+  corrects the file and the check is rerun.
+- No project had a link that lint now reports, and only ADP had the
+  project-specific step.
+- The trial of 2026-12-01 left clones of the four projects in the session's
+  scratch folder, 18 GB; they are deleted, and their logs are kept there.
+- Asked which to push, the owner said "Push those three": Tempo, ADP and
+  this record.
+  - Tempo's remote `main` had gained six commits from two other
+    contributors, with new proposal pages written under 6.4.0. They were
+    merged into the local `main` (`5a1b689`; one conflict, in its worklog,
+    all entries kept). Its check passed on the merge commit, 5 steps and 0
+    warnings, and again in its pre-push gate. Pushed, `e90210e..5a1b689`.
+  - ADP: pushed, `5009d1b3..b710a7fc`, both commits together; its pre-push
+    gate passed the 10 steps.
+- [The roll-out record](open/keep-case-release.md) holds what remains: the
+  push of safety gates and the merge of adaptation's branch, each on the
+  owner's word.
+- Checks: build and strict lint of the kit's site.
+
 ## 2026-12-02 — Release 6.5.0
 
 - The owner gave the word on 2026-12-01: "push and release 6.5.0". He had
