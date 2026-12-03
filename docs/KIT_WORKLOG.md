@@ -2,6 +2,35 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-12-03 — The fullscreen check waits for the label; the scroll bars are pushed
+
+- The push. On the owner's word "Check and push", `tests/run_checks.sh`
+  ran on `9395d67`. The first run ended with exit 1 in
+  `tests/own_site_review.cjs`: the fullscreen button's label read "Enter
+  fullscreen" where "Leave fullscreen" was expected. The Python tests of
+  that run passed, 636 with 2 skipped. The suite alone then passed three
+  times, and a second run of the whole script on the same commit ended with
+  exit 0. `main` went to the remote (`fec3b64..9395d67`) after it, and the
+  workflow "Publish the kit website" ended with success in both jobs at
+  17:59 UTC. No tag.
+- The cause of the failed run. The check waited for
+  `document.fullscreenElement` and read the label at once. The reader
+  changes the label when the browser sends `fullscreenchange`. A probe on
+  the kit's own page sampled both in Chromium: in 30 of 30 runs the element
+  was set while the label was still the old one, for 14.5 to 17.9 ms in the
+  first ten. A read placed like the check's did not fall into that gap in
+  those 30 runs, which fits a failure that is rare. The failed run itself
+  was not reproduced.
+- The correction is in the check alone: it waits up to 3 s until the
+  element is set and the label reads "Leave fullscreen". A copy of the
+  suite that waits for another label ends with a timeout, so the check can
+  still fail. The reader is unchanged; a label that is one frame late is
+  not seen by a person.
+- Checks: `tests/own_site_review.cjs` passed three times after the
+  correction; build and strict lint with 0 warnings. `tests/run_checks.sh`
+  was not run as a whole on this commit.
+- Not checked: the same gap in WebKit and Firefox.
+
 ## 2026-12-03 — Scroll bars in the theme's colours; an edge chapter draws none
 
 - The owner's two points on the reader: the scroll bars are not in the

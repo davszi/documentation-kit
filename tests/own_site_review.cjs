@@ -242,8 +242,9 @@ async function reviewPresentation(page, origin, viewport, failures) {
     assert.equal(await page.evaluate(() => document.body.classList.contains('present-idle')), false, 'pointer movement brings the controls back');
     if (await page.evaluate(() => document.fullscreenEnabled)) {
       await page.keyboard.press('f');
-      await page.waitForFunction(() => !!document.fullscreenElement, null, {timeout: 3000});
-      assert.equal(await page.getAttribute('.present-bar .present-button[aria-pressed]', 'aria-label'), 'Leave fullscreen');
+      // The browser names the fullscreen element one frame before it sends the event that changes the label.
+      await page.waitForFunction(() => !!document.fullscreenElement
+        && document.querySelector('.present-bar .present-button[aria-pressed]').getAttribute('aria-label') === 'Leave fullscreen', null, {timeout: 3000});
       await page.keyboard.press('Escape');
       await page.waitForTimeout(150);
       assert.equal((await presentState(page)).view, 'present', 'Escape in fullscreen does not leave the view');
