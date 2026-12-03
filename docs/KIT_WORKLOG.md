@@ -2,6 +2,22 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-12-02 — 6.6.0 is live
+
+- `tests/run_checks.sh` with the browser suites passed on the release
+  commit `fec3b64`: exit 0, 636 Python tests, 2 of them skipped because
+  matplotlib is not installed in the documentation environment, and a
+  clean tree afterwards.
+- `main` went to the remote (`fe51858..fec3b64`) and the annotated tag
+  `v6.6.0` followed. The tag's message reads "Release 6.6.0"; that of
+  `v6.5.0` reads "Documentation kit 6.5.0".
+- The workflow "Publish the kit website" ended with success in both jobs,
+  check and publish, at 22:47 UTC.
+- Not done: no project has 6.6.0. The roll-out waits for the owner's word
+  and is listed under
+  [Open, each on the owner's word](open/keep-case-release.md#open-each-on-the-owners-word).
+  No project has pushed through the new hook yet.
+
 ## 2026-12-02 — Release 6.6.0
 
 - The owner said "Release 6.6.0" after both corrections of the pre-push
