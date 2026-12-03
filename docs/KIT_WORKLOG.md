@@ -2,6 +2,41 @@
 
 Chronology is append-only, newest first. Shared policy stays in `rules/`.
 
+## 2026-12-03 — Scroll bars in the theme's colours; an edge chapter draws none
+
+- The owner's two points on the reader: the scroll bars are not in the
+  style of the site, and after a move to the next chapter the scroll bar of
+  the previous one still shows.
+- Both seen in a capture of "Build a site" at 1600 px with Chromium's
+  scroll bars drawn: white system bars, 15 px wide, in the menu and in the
+  chapter, and one more at the visible edge of the previous chapter. No
+  stylesheet of the theme set a scroll bar colour.
+- `theme/components/base.css` sets a thin scroll bar for every scrolling
+  area: a thumb mixed from `--muted` at 65 %, no track, and a thumb mixed
+  from `--accent` while the pointer is over the area. Both follow a
+  project's `[theme_colors]`. Computed from the kit's colour values and not
+  read from pixels: the resting thumb stands at 3.26 to 1 against `--bg`
+  and 3.14 to 1 against `--panel`, the thumb under the pointer at 6.04 and
+  5.69 to 1.
+- `theme/components/chapter-reader.css`: a chapter that is not open, and
+  only shows its edge, draws no scroll bar. Its room stays, so its text
+  does not move when it opens. In the view with two chapters both are open
+  and both keep theirs.
+- Tests. `tests/own_site_review.cjs` reads the open chapter and the others
+  on the kit's own site; `tests/test_browser_checks.cjs` reads the reader's
+  rule in its fixture. Before the change every scroll bar colour read
+  `auto`, which both now refuse.
+- Checks: the two suites and `tests/test_theme_colors.py` passed; build and
+  strict lint with 0 warnings. Captures at 1600 px and 390 px were looked
+  at and sent to the owner. Playwright's WebKit 26.5 and Firefox 153 report
+  the same colours for the open chapter and its neighbours.
+- Limits. A browser without `scrollbar-color` keeps its own scroll bars;
+  a rule for it was written and taken out again, because no browser here
+  could run it. Chromium on Linux still draws its small arrow at each end
+  of a thin bar. `tests/run_checks.sh` was not run as a whole on this
+  commit.
+- Not released. It changes only the look, so it is a patch.
+
 ## 2026-12-02 — 6.6.0 is live
 
 - `tests/run_checks.sh` with the browser suites passed on the release

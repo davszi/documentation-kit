@@ -120,6 +120,8 @@ async function reviewReaderEdges(browser) {
     await page.goto(url, {waitUntil:'load'});
     await settle(page);
     const shown = selector => page.evaluate(selector => [...document.querySelectorAll(selector)].map(node => getComputedStyle(node).display !== 'none'), selector);
+    assert.deepEqual(await page.evaluate(() => ['one', 'two'].map(id => getComputedStyle(document.querySelector(`#${id} .chapter-body`)).scrollbarColor)),
+      ['auto', 'rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)'], 'Only the open chapter draws a scroll bar');
     assert.deepEqual(await shown('.topic-peek'), [false, true], 'The first chapter shows no previous click zone');
     await page.click('[data-reader-view="full"]');
     await settle(page);

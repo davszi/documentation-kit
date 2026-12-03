@@ -83,6 +83,17 @@ async function reviewPresentation(page, origin, viewport, failures) {
   // From the current chapter: the view opens on that chapter's slide.
   await page.goto(`${url}#${PLAIN_CHAPTERS[0]}`, {waitUntil: 'networkidle'});
   await settle(page);
+  const bars = await page.evaluate(() => [...document.querySelectorAll('[data-reader-chapter] .chapter-body')].map(body => {
+    const style = getComputedStyle(body);
+    return {open: body.closest('[data-reader-chapter]').classList.contains('topic-visible'), color: style.scrollbarColor, width: style.scrollbarWidth};
+  }));
+  const clear = 'rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)';
+  assert.ok(bars.some(bar => bar.open) && bars.some(bar => !bar.open), 'the page has an open chapter and others');
+  for (const bar of bars) {
+    assert.equal(bar.width, 'thin', 'a chapter has a thin scroll bar');
+    if (bar.open) assert.ok(bar.color !== 'auto' && bar.color !== clear && bar.color.endsWith(' rgba(0, 0, 0, 0)'), 'the open chapter has a scroll bar in a theme colour, without a track: ' + bar.color);
+    else assert.equal(bar.color, clear, 'a chapter beside the open one draws no scroll bar');
+  }
   await page.locator('[data-reader-chapter].topic-active .chapter-body').evaluate(node => { node.scrollTop = 400; });
   await setView(page, 'present');
   let state = await waitPresent(page, PLAIN_CHAPTERS[0]);

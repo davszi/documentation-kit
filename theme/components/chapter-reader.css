@@ -73,6 +73,8 @@ body.topic-deck {overflow:hidden;}
 .chapter-pin[aria-pressed="true"] {background:rgba(var(--secondary-rgb),.1)!important;border-color:rgba(var(--secondary-rgb),.28)!important;}
 .topic-pinned .chapter-header {background:linear-gradient(110deg,rgba(var(--secondary-rgb),.07),transparent 70%),var(--panel);}
 .chapter-body {flex:1;min-height:0;min-width:0;overflow:auto;padding:16px 22px 24px;scrollbar-gutter:stable;overscroll-behavior:contain;scroll-behavior:auto;overflow-anchor:none;}
+/* A chapter that only shows its edge beside the open one draws no scroll bar; its room stays, so the text does not move. */
+.topic-strip > .topic-card:not(.topic-visible) .chapter-body {scrollbar-color:transparent transparent;}
 .chapter-body > :first-child {margin-top:0;}
 .reader-enabled [data-reader-host] {display:contents;}
 /* The adapter retains original card elements and anchors inside its chapters. */
